@@ -97,7 +97,7 @@ namespace LunarCleanup.Core
                 var u = new UpgDef { id = J.S(o, "id"), cat = J.S(o, "cat"), name = J.S(o, "name"), res = J.S(o, "res"), label = J.S(o, "label"), loc = J.B(o, "loc"), hide = J.B(o, "hide"), done = J.B(o, "done"), rad = J.B(o, "rad"), baseCost = J.F(o, "base"), grow = J.F(o, "grow"), max = J.I(o, "max"), stage = J.I(o, "stage"), vals = J.Dv(J.G(o, "vals")), show = ToStrings(J.G(o, "show")) };
                 Upg.Add(u); Up[u.id] = u;
             }
-            AddCarUpgrades();
+            AddCarUpgrades(); AddSquadUpgrades();
             foreach (var kv in J.O(J.G(root, "vt")))
             {
                 var o = kv.Value; VehOrder.Add(kv.Key);
@@ -213,6 +213,19 @@ namespace LunarCleanup.Core
 
         public static UpgDef U(string id) => Up[id];
         /// <summary>Fabian 02.12.: Upgrades für den Putzflitzer – auf jedem Planeten eigene Stufen (loc). Der Putzgleiter ist die letzte Ausbaustufe.</summary>
+        /// <summary>Fabian 02.12.: Upgrades fürs Einsatz-Squad (je Planet eigene Stufen).</summary>
+        static void AddSquadUpgrades()
+        {
+            void A(string id, string name, string label, float b, float g, int max, float step)
+            {
+                var vals = new double[max + 1]; var show = new string[max + 1];
+                for (int i = 0; i <= max; i++) { vals[i] = 1 + step * i; show[i] = "×" + vals[i].ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("de-DE")); }
+                var u = new UpgDef { id = id, cat = "Einsatz", name = name, label = label, res = "", loc = true, baseCost = b, grow = g, max = max, stage = 3, vals = vals, show = show }; Upg.Add(u); Up[id] = u;
+            }
+            A("sqdmg", "Hochdruckdüsen", "Wasserstrahl", 3000, 1.6f, 10, .2f);
+            A("sqhp", "Panzerung", "Ausdauer der Einheiten", 2500, 1.6f, 10, .2f);
+            A("sqspd", "Turbinen", "Tempo der Einheiten", 2000, 1.7f, 6, .1f);
+        }
         static void AddCarUpgrades()
         {
             void A(string id, string name, string label, float b, float g, int max, int stage, float step, float v0 = 1)

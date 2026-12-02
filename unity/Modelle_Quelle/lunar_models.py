@@ -3066,6 +3066,159 @@ def w_bestelllager():
     return m
 
 
+# =========================== Fabian 02.12.: Planetenmonster und Einsatz-Squad ===============================
+# Comic-Stil: Monster aus Schrott und Dreck, das Squad löst sie mit Wasser auf (Wasserwerfer, Sprühnebel). Vorne = −Y, oben = +Z.
+def m_rostgolem():
+    """Rostgolem (Mars): ca. 4,6 m hoher Schrotthaufen auf zwei Stummelbeinen. Teile: Kopf, Arm_0/1, Bein_0/1 zum Animieren."""
+    m = Model("rostgolem", "Rostgolem", "Monster"); M = m.body
+    # Rumpf: schiefe Schrottkiste mit Fass-Bauch und Platten
+    M.box("rost", (0, 0, 2.45), (2.2, 1.6, 2.0), rot=(0, 4, 3))
+    M.cyl("rot", (0, -0.62, 1.75), 0.55, 1.1, 18, rot=(90, 0, 0))
+    M.cyl("dunkel", (0, -0.7, 1.75), 0.58, 0.12, 18, rot=(90, 0, 0))
+    for (x, z, a) in ((-0.7, 3.1, 12), (0.6, 2.9, -18), (0.1, 3.35, 5), (-0.9, 2.2, -8), (0.85, 2.0, 20)):
+        M.box("stahl" if a > 0 else "rost", (x, -0.82, z), (0.7, 0.08, 0.5), rot=(0, a, 0))
+    for (x, z) in ((-0.95, 3.2), (0.95, 3.15), (0, 3.5)):
+        M.cyl("dunkel", (x, 0.2, z), 0.08, 0.45, 8, rot=(0, 0, 0))
+    M.pipe("kupfer", [(0.7, 0.75, 1.8), (0.9, 0.9, 2.6), (0.5, 0.95, 3.3)], 0.08)
+    M.cyl("gummi", (-0.2, 0.95, 2.7), 0.6, 0.25, 20, rot=(90, 0, 0))  # Reifen auf dem Rücken
+    M.cyl("dunkel", (-0.2, 1.0, 2.7), 0.32, 0.27, 16, rot=(90, 0, 0))
+    beacon(M, (0.55, 0.4, 3.45), 0.9, "warn")
+    # Kopf
+    H = m.part("Kopf", (0, -0.1, 3.5))
+    H.box("rost", (0, -0.15, 3.95), (1.1, 0.95, 0.85), rot=(0, -5, 0))
+    H.box("dunkel", (0, -0.64, 3.72), (0.95, 0.06, 0.25))  # Mund
+    for k in range(5):
+        H.box("stahl", (-0.36 + k * 0.18, -0.68, 3.78), (0.09, 0.05, 0.1))  # Zähne (Schraubenköpfe)
+    for sx in (-1, 1):
+        H.cyl("dunkel", (sx * 0.27, -0.6, 4.08), 0.17, 0.08, 14, rot=(90, 0, 0))
+        H.sphere("glut", (sx * 0.27, -0.66, 4.08), 0.12, 12, 6)
+    H.box("stahl", (0, -0.2, 4.42), (0.3, 0.3, 0.12))
+    H.tube("stahl", (0.2, -0.1, 4.4), (0.45, 0.1, 4.95), 0.03, 6)
+    H.sphere("glut", (0.45, 0.1, 5.0), 0.07, 8, 4)
+    # Arme (Drehpunkt an der Schulter)
+    for i, sx in enumerate((-1, 1)):
+        A = m.part("Arm_%d" % i, (sx * 1.2, 0, 3.0))
+        A.sphere("stahl", (sx * 1.25, 0, 3.0), 0.3, 12, 6)
+        A.box("rost", (sx * 1.45, -0.05, 2.35), (0.42, 0.45, 1.2), rot=(0, sx * -10, 0))
+        A.box("stahl", (sx * 1.55, -0.1, 1.65), (0.6, 0.6, 0.55), rot=(8, sx * 12, 0))  # Faust
+        for k in range(3):
+            A.box("rost", (sx * 1.55 + (k - 1) * 0.17, -0.42, 1.62), (0.14, 0.1, 0.32))
+    # Stummelbeine (Drehpunkt an der Hüfte)
+    for i, sx in enumerate((-1, 1)):
+        B = m.part("Bein_%d" % i, (sx * 0.55, 0, 1.45))
+        B.box("dunkel", (sx * 0.55, 0, 0.95), (0.55, 0.55, 1.0))
+        B.box("rost", (sx * 0.58, -0.12, 0.22), (0.8, 1.0, 0.44))  # Fuß
+        B.box("stahl", (sx * 0.58, -0.6, 0.22), (0.7, 0.08, 0.3))
+    return m
+
+
+def e_panzer():
+    """Wasserwerfer-Panzer: Kettenwanne, Wassertank hinten, drehbarer Turm mit Wasserkanone (Teil „Turm“)."""
+    m = Model("panzer", "Wasserwerfer-Panzer", "Einsatz"); M = m.body
+    L, W = 3.0, 1.9
+    for sx in (-1, 1):
+        x = sx * (W / 2 - 0.22)
+        M.extrude("gummi", (x, 0, 0), [(-L / 2, 0.25), (-L / 2 + 0.25, 0.0), (L / 2 - 0.25, 0.0), (L / 2, 0.25), (L / 2 - 0.2, 0.55), (-L / 2 + 0.2, 0.55)], 0.42, "YZ")
+        for k in range(5):
+            m.part("Rad_%d" % (k + (0 if sx < 0 else 5)), (x, -L / 2 + 0.4 + k * 0.55, 0.27)).cyl("stahl", (x - 0.23, -L / 2 + 0.4 + k * 0.55, 0.27), 0.2, 0.46, 12, rot=(0, 90, 0))
+        M.box("akzent2", (x, 0, 0.6), (0.48, L * 0.92, 0.08))
+    M.box("hell", (0, 0.05, 0.75), (W - 0.5, L * 0.9, 0.55))
+    M.extrude("hell", (0, 0, 0.75), [(-L * 0.47, 0.0), (-L * 0.5, 0.28), (-L * 0.38, 0.28)], W - 0.5, "YZ")
+    M.box("rot", (0, -L * 0.47, 0.95), (W - 0.6, 0.06, 0.12))
+    lights(M, -L * 0.5, (-0.45, 0.45), 0.85, L * 0.46, (-0.5, 0.5), 0.9, 0.07)
+    M.cyl("wasser", (0, L * 0.3, 1.0), 0.45, 0.9, 20, rot=(0, 90, 0))  # Wassertank quer
+    M.cyl("glas", (-0.46, L * 0.3, 1.0), 0.47, 0.92, 20, rot=(0, 90, 0))
+    for sx in (-1, 1):
+        M.cyl("stahl", (sx * 0.47, L * 0.3, 1.0), 0.48, 0.04, 20, rot=(0, 90, 0))
+    beacon(M, (0.55, L * 0.42, 1.3), 0.35, "glas")
+    T = m.part("Turm", (0, -0.25, 1.05))
+    T.cyl("weiss", (0, -0.25, 1.02), 0.6, 0.32, 20)
+    T.box("akzent", (0, -0.2, 1.38), (0.7, 0.8, 0.12))
+    T.tube("stahl", (0, -0.45, 1.25), (0, -1.75, 1.45), 0.09, 12)
+    T.cyl("mint", (0, -1.75, 1.45), 0.12, 0.1, 12, R=None, rot=(90, 0, 0))
+    T.sphere("glas", (0.25, 0.05, 1.45), 0.2, 12, 6, zcut=0.0)
+    return m
+
+
+def e_heli():
+    """Sprüh-Helikopter: Kanzel, Heckausleger, Hauptrotor (Rotor_0), Heckrotor, Kufen, Sprühbalken unten."""
+    m = Model("heli", "Sprüh-Helikopter", "Einsatz"); M = m.body
+    z0 = 0.6
+    M.sphere("weiss", (0, -0.1, z0 + 0.65), 0.85, 20, 10)
+    M.sphere("glas", (0, -0.55, z0 + 0.75), 0.6, 18, 8, zcut=-0.2)
+    M.box("akzent2", (0, 0.1, z0 + 0.4), (1.2, 1.2, 0.12))
+    M.tube("weiss", (0, 0.6, z0 + 0.8), (0, 2.6, z0 + 1.05), 0.2, 12, r2=0.09)
+    M.extrude("akzent", (0, 0, 0), [(2.4, z0 + 1.0), (2.75, z0 + 1.65), (2.85, z0 + 1.65), (2.7, z0 + 1.0)], 0.06, "YZ")
+    for sx in (-1, 1):
+        M.tube("stahl", (sx * 0.45, -0.4, z0 + 0.15), (sx * 0.6, -0.5, 0.05), 0.04, 6)
+        M.tube("stahl", (sx * 0.45, 0.4, z0 + 0.15), (sx * 0.6, 0.4, 0.05), 0.04, 6)
+        M.tube("dunkel", (sx * 0.6, -0.95, 0.06), (sx * 0.6, 0.8, 0.04), 0.05, 8)
+    M.tube("stahl", (-0.9, -0.2, z0 - 0.05), (0.9, -0.2, z0 - 0.05), 0.04, 8)  # Sprühbalken
+    for k in range(5):
+        M.sphere("glas", (-0.8 + k * 0.4, -0.2, z0 - 0.1), 0.06, 8, 4)
+    M.cyl("stahl", (0, 0, z0 + 1.45), 0.1, 0.3, 10)
+    R = m.part("Rotor_0", (0, 0, z0 + 1.78))
+    R.cyl("dunkel", (0, 0, z0 + 1.72), 0.15, 0.1, 12)
+    for k in range(4):
+        a = math.pi / 2 * k
+        R.box("hell", (1.15 * math.cos(a), 1.15 * math.sin(a), z0 + 1.78), (2.2, 0.16, 0.03), rot=(0, 0, math.degrees(a)))
+    Rt = m.part("Heckrotor", (0.12, 2.65, z0 + 1.15))
+    for k in range(2):
+        Rt.box("hell", (0.12, 2.65, z0 + 1.15), (0.03, 0.08, 0.6), rot=(90 * k, 0, 0))
+    lights(M, -0.95, (0.0,), z0 + 0.25, 2.6, (0.0,), z0 + 1.05, 0.06)
+    return m
+
+
+def e_jet():
+    """Lösch-Jet: schlanker Rumpf, Deltaflügel mit Wassertanks, Glaskanzel, Triebwerksglühen hinten."""
+    m = Model("jet", "Lösch-Jet", "Einsatz"); M = m.body
+    z0 = 0.7
+    M.tube("weiss", (0, -2.3, z0 + 0.35), (0, 1.6, z0 + 0.4), 0.38, 16, r2=0.42)
+    M.cyl("weiss", (0, -2.3, z0 + 0.35), 0.38, 0.6, 16, R=None, rot=(90, 0, 0), r2=0.02)
+    M.sphere("glas", (0, -1.2, z0 + 0.65), 0.33, 14, 6, zcut=0.0)
+    for sx in (-1, 1):
+        M.extrude("hell", (0, 0, z0 + 0.25), [(sx * 0.3, -0.5), (sx * 2.2, 1.0), (sx * 2.2, 1.35), (sx * 0.3, 1.3)], 0.1, "XY")
+        M.box("akzent2", (sx * 1.9, 1.15, z0 + 0.36), (0.55, 0.3, 0.04))
+        M.tube("wasser", (sx * 1.2, -0.2, z0 + 0.12), (sx * 1.2, 1.0, z0 + 0.12), 0.15, 12)  # Wassertank
+        M.extrude("hell", (0, 0, z0 + 0.4), [(sx * 0.05, 1.0), (sx * 0.9, 1.75), (sx * 0.9, 1.95), (sx * 0.05, 1.8)], 0.06, "XY")
+    M.extrude("akzent", (0, 0, 0), [(0.9, z0 + 0.6), (1.6, z0 + 1.45), (1.85, z0 + 1.45), (1.75, z0 + 0.6)], 0.08, "YZ")
+    M.cyl("dunkel", (0, 1.6, z0 + 0.4), 0.3, 0.25, 14, rot=(-90, 0, 0))
+    M.cyl("glut", (0, 1.86, z0 + 0.4), 0.22, 0.04, 14, rot=(-90, 0, 0))
+    M.box("akzent2", (0, -0.4, z0 + 0.74), (0.12, 1.4, 0.04))
+    for sx in (-1, 1):  # Fahrwerk
+        M.tube("stahl", (sx * 0.5, 0.4, z0 + 0.2), (sx * 0.55, 0.4, 0.15), 0.03, 6)
+        M.cyl("gummi", (sx * 0.5, 0.4, 0.13), 0.13, 0.1, 10, rot=(0, 90, 0))
+    M.tube("stahl", (0, -1.6, z0 + 0.1), (0, -1.6, 0.15), 0.03, 6)
+    M.cyl("gummi", (-0.05, -1.6, 0.13), 0.12, 0.1, 10, rot=(0, 90, 0))
+    return m
+
+
+def b_zentrale():
+    """Einsatzzentrale: Fahrzeughalle mit zwei Toren, Leitturm mit Sirene, Wassertank und Hubschrauber-Landeplatz auf dem Dach. Grundkreis 2,6 m."""
+    m = Model("zentrale", "Einsatzzentrale", "Einsatz", 2.6); M = m.body
+    h0 = pad(M, 2.6)
+    M.box("hell", (-0.3, 0.2, h0 + 0.85), (3.2, 2.6, 1.7))
+    M.box("akzent", (-0.3, 0.2, h0 + 1.75), (3.3, 2.7, 0.12))
+    for x in (-1.1, 0.5):
+        M.box("dunkel", (x, -1.12, h0 + 0.65), (1.2, 0.06, 1.25))
+        for k in range(5):
+            M.box("stahl", (x, -1.16, h0 + 0.12 + k * 0.25), (1.15, 0.03, 0.05))
+        for k in range(6):
+            M.box("rot" if k % 2 else "weiss", (x - 0.55 + k * 0.22, -1.14, h0 + 1.38), (0.2, 0.04, 0.12))
+    M.cyl("platte", (-0.3, 0.2, h0 + 1.81), 1.05, 0.04, 28)
+    M.lathe("mint", (-0.3, 0.2, h0 + 1.85), [(0.95, 0), (0.95, 0.02), (0.8, 0.02), (0.8, 0)], 28, closed_loop=True)
+    M.box("weiss", (-0.3, 0.2, h0 + 1.87), (0.12, 0.7, 0.01)); M.box("weiss", (-0.3, 0.2, h0 + 1.87), (0.7, 0.12, 0.01))
+    M.cyl("dunkel", (1.75, 0.7, h0), 0.45, 2.6, 16)
+    M.box("glas", (1.75, 0.7, h0 + 2.75), (1.1, 1.1, 0.5))
+    M.box("akzent", (1.75, 0.7, h0 + 3.05), (1.2, 1.2, 0.1))
+    beacon(M, (1.75, 0.7, h0 + 3.1), 0.4, "warn")
+    M.cyl("wasser", (1.6, -1.2, h0), 0.5, 1.4, 20)
+    M.cyl("glas", (1.6, -1.2, h0 - 0.01), 0.52, 1.42, 20)
+    M.cyl("stahl", (1.6, -1.2, h0 + 1.42), 0.53, 0.06, 20)
+    M.pipe("stahl", [(1.6, -0.7, h0 + 0.3), (1.2, -0.7, h0 + 0.3), (1.2, -0.3, h0 + 0.3)], 0.05)
+    return m
+
+
 SOFT_MODELS = {"riesenmeteor", "brocken_1", "brocken_2", "brocken_3", "bohrsockel", "erzader_fels", "moos_1", "moos_2", "moos_3", "muellberg", "busch_1", "busch_2"}
 
 # Alle Modelle, die nach dem ersten Paket dazugekommen sind (Build 34–38)
@@ -3085,7 +3238,7 @@ def all_models():
         ("energy", b_energy), ("rtg", b_rtg), ("geo", b_geo), ("reactor", b_reactor),
         ("werkstatt", b_werkstatt), ("research", b_research), ("hangar", b_hangar), ("lifter", b_lifter), ("port", b_port),
         ("rig", b_rig), ("bagger", b_bagger),
-        ("staubi", v_staubi), ("buggy", v_buggy), ("flitzer", v_flitzer), ("gleiter", v_gleiter), ("sauger", v_sauger), ("truck", v_truck),
+        ("staubi", v_staubi), ("buggy", v_buggy), ("flitzer", v_flitzer), ("gleiter", v_gleiter), ("rostgolem", m_rostgolem), ("panzer", e_panzer), ("heli", e_heli), ("jet", e_jet), ("zentrale", b_zentrale), ("sauger", v_sauger), ("truck", v_truck),
         ("eisfraese", v_eisfraese), ("schlammraupe", v_schlammraupe), ("lavapanzer", v_lavapanzer),
         ("schwebe", v_schwebe), ("magnetgleiter", v_magnetgleiter), ("kryokoloss", v_kryokoloss),
         ("suchtrupp", lambda: v_buggy("suchtrupp", "Suchtrupp", "orange", crane=True)),

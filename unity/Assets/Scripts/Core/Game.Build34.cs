@@ -59,7 +59,7 @@ namespace LunarCleanup.Core
         // ----- Top-Upgrades: die letzten zwei Stufen großer Upgrades brauchen Güter anderer Planeten -----
         public static (string g, int n)[] UGoods(string id, PState ps = null)
         {
-            ps = ps ?? Cur; var u = GameData.Up[id]; if (!u.loc || u.max < 5 || u.cat == "Putzflitzer") return new (string, int)[0];
+            ps = ps ?? Cur; var u = GameData.Up[id]; if (!u.loc || u.max < 5 || u.cat == "Putzflitzer" || u.cat == "Einsatz") return new (string, int)[0];
             int l = Lvl(id, ps); if (l < u.max - 2 || l >= u.max) return new (string, int)[0];
             return new[] { (GoodOf(Needs(ps.pid)[0]).id, 10 * (l - u.max + 3)) };
         }

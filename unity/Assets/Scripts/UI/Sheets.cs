@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace LunarCleanup.UI
 {
-    public static class Sheets
+    public static partial class Sheets
     {
         static string Cr(double c) => Game.Fmt(c) + " Cr";
         static PState ps => Game.Cur;
@@ -30,6 +30,7 @@ namespace LunarCleanup.UI
                 case "energy": title = "Energie"; Energy(h); break;
                 case "research": title = "Forschung"; Research(h); break;
                 case "hazard": title = "Gefahren"; Hazard(h); break;
+                case "squad": title = "Einsatzzentrale"; SquadSheet(h); break; /* 02.12.: Planetenmonster */
                 case "outpost": title = "Außenlager"; Outpost(h, int.Parse(arg)); BuildingUpgrades(h, "outpost"); break;
                 case "rig": title = "Tiefenabbau"; Rig(h, int.Parse(arg)); BuildingUpgrades(h, "rig"); break;
                 case "settings": title = "Einstellungen"; Settings(h); break;
@@ -160,7 +161,7 @@ namespace LunarCleanup.UI
         }
         /// <summary>Upgrades für Systeme, die in Unity noch fehlen (Tiefenabbau), bleiben bis dahin ausgeblendet – kein Knopf ohne Wirkung.</summary>
         static readonly string[] NotPorted = { };
-        static bool UpVisible(UpgDef u) => Game.HardUpgOk(u) && (!u.hide || (Game.Hard && u.id == "cartspd")) && /* 03.11.: Hard Mode */ System.Array.IndexOf(NotPorted, u.id) < 0 && (!u.done || Game.CleanPct(ps) >= .999f) && (!u.rad || ps.P.rad > 0) && (u.stage == 0 || Game.Gs(ps) >= u.stage) && (string.IsNullOrEmpty(u.res) || Game.ResDone(u.res));
+        static bool UpVisible(UpgDef u) => Game.HardUpgOk(u) && (u.cat != "Einsatz" || (Game.MonOpen(ps) && ps.sv.sqHq)) && (!u.hide || (Game.Hard && u.id == "cartspd")) && /* 03.11.: Hard Mode */ System.Array.IndexOf(NotPorted, u.id) < 0 && (!u.done || Game.CleanPct(ps) >= .999f) && (!u.rad || ps.P.rad > 0) && (u.stage == 0 || Game.Gs(ps) >= u.stage) && (string.IsNullOrEmpty(u.res) || Game.ResDone(u.res));
 
         static readonly Color AccVeh = new Color(.43f, .95f, .82f), AccBld = new Color(1f, .75f, .3f), AccDrone = new Color(.5f, .7f, 1f);
         static void Vehicles(Hud h)
@@ -373,6 +374,13 @@ namespace LunarCleanup.UI
         static void Protect(Hud h)
         {
             var sv = ps.sv; string pn = ps.P.name;
+            var mdef = Game.MonOf(ps.pid); /* 02.12.: Planetenmonster */
+            if (mdef != null && !Game.Hard && !Game.Tut)
+            {
+                h.Section("Planetenmonster");
+                h.Row("Einsatzzentrale", () => Game.MonOpen(ps) ? (sv.sqHq ? "Squad " + sv.squad.Count + "/" + Game.SQUAD_MAX + (Game.MonActive(ps) ? " · " + mdef.name + " ist da!" : " · alles ruhig") : "Noch nicht gebaut – gegen den " + mdef.name) : "Ab Basisstufe 3 taucht der " + mdef.name + " auf",
+                    () => "Öffnen", null, () => h.OpenSheet("squad"), false, rebuild: false);
+            }
             h.Section("Riesenmeteor");
             h.Note("Ab und zu trifft ein Riesenmeteor einen deiner Planeten. Ohne Abwehr wird die Basis schwer verwüstet (Krater, kaputte Fahrzeuge, gedrosselte Produktion) – gebaut bleibt alles. Keine Abwehr hält immer.", () => Game.DoomActive ? "RIESENMETEOR im Anflug auf " + GameData.Planets[Game.S.doomPid].name + " – Einschlag in " + Mathf.CeilToInt(Game.S.doomT) + " s" : "Ab und zu trifft ein Riesenmeteor einen deiner Planeten. Ohne Abwehr wird die Basis schwer verwüstet (Krater, kaputte Fahrzeuge, gedrosselte Produktion) – gebaut bleibt alles. Keine Abwehr hält immer. Bisher: " + Game.S.doomN + " Riesenmeteore, " + Game.S.doomHits + " Brocken abgefangen.");
             h.Row("Meteorschild", () => "Stufe " + sv.msLv + "/" + Game.MS_MAX + " · " + Game.ShieldState(ps) + " · lenkt den Riesenmeteor mit bis zu " + Pc(Game.ShieldMax(ps)) + " ab und wehrt " + Pc(Game.ShowerBlockChance(ps)) + " der Meteoritenschauer ab (je Abwehr " + Mathf.RoundToInt(Game.ShowerBlockCost(ps)) + " Energie). Schwächer bei Sturm, wenig Energie und fehlenden Lieferungen, aus bei leeren Batterien. Nach jedem abgelenkten Meteor 30 min Nachladen. Kostet " + Dec(.5f * sv.msLv, 1) + " Energie/s" + (sv.msLv < Game.MS_MAX ? " · nächste Stufe (" + Pc(.85f * (sv.msLv + 1) / Game.MS_MAX) + "): " + (Game.MsGoods(ps).Length > 0 ? Game.GoodsTxt(Game.MsGoods(ps)) : "nur Credits") : ""),
@@ -437,7 +445,7 @@ namespace LunarCleanup.UI
         static void Upgrades(Hud h)
         {
             h.Tabs("Hand", "Fahrzeuge", "Anlagen", "Wirtschaft");
-            string[][] groups = { new[] { "Handgerät", "Basis" }, new[] { "Putzflitzer", "Fahrzeuge", "Drohnen" }, new[] { "Entladestationen", "Förderbänder", "Maschinen", "Lager", "Außenlager" }, new[] { "Wirtschaft", "Verkauf", "Tiefenabbau", "Strahlenschutz" } };
+            string[][] groups = { new[] { "Handgerät", "Basis" }, new[] { "Putzflitzer", "Fahrzeuge", "Einsatz", "Drohnen" }, new[] { "Entladestationen", "Förderbänder", "Maschinen", "Lager", "Außenlager" }, new[] { "Wirtschaft", "Verkauf", "Tiefenabbau", "Strahlenschutz" } };
             int tab = Mathf.Clamp(h.Tab, 0, groups.Length - 1);
             if (tab == 0) h.Note("Handgerät und Wirtschaft gelten überall. Fahrzeug- und Anlagen-Upgrades baust du auf jedem Planeten neu auf.");
             var maxed = new List<string>();
