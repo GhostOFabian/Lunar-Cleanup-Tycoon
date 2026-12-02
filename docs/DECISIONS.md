@@ -384,3 +384,4 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 02.12. (Fabian): Putzflitzer-Steuerung bildschirmbezogen (Stick-Richtung = Fahrtrichtung) statt Gas/Lenken; Kamera fährt mit, dreht aber nicht – so bleibt „oben“ immer oben.
 - 02.12. (Fabian): Putzflitzer-Upgrades sind lokal (jeder Planet neu), ohne Warenbedarf; der Putzgleiter ist ein Upgrade (Basisstufe 4) und ersetzt auf diesem Planeten den Flitzer – kein zweites Fahrzeug.
 - 02.12. (Fabian): Erste TestFlight-Version mit echten Käufen, Game Center und iPad. Käufe direkt über StoreKit statt Unity IAP (keine Unity-Dienste, keine Datensammlung). Öffentliche Kontakt-E-Mail = Fabians normale Adresse. „Mit Apple anmelden“ entfällt.
+- 02.12. (Fabian): Ab TestFlight Version 1.0, Build-Nummern neu ab 0.1 (0.1, 0.2, … – IosBuild.NextBuild). TestFlight-Gruppen: „Team“ (intern, automatisch) und „Freunde“ (extern, Hendrik; jeder neue Build muss dort zur Beta-Prüfung).
