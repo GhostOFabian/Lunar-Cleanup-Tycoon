@@ -16,7 +16,7 @@ namespace LunarCleanup.EditorTools
         const string BundleId = "com.fabian.lunarcleanup";
         const string OutDir = "Builds/iOS";
         const string IconPath = "Assets/Icons/AppIcon.png"; // 1024 × 1024, ohne Transparenz – iOS rundet die Ecken selbst
-        internal const string Version = "0.5"; // Fabian 04.11.: einheitlich überall (iPhone, Browser, Webseite); 0.5 = Hard Mode, Planetenkassen, Perks (ab Build 53). Buildnummer zählt bei jedem iPhone-Build hoch
+        internal const string Version = "1.0"; /* Fabian 02.12.: ab TestFlight 1.0, Build-Nummer neu ab 0.1 */ // // Fabian 04.11.: einheitlich überall (iPhone, Browser, Webseite); 0.5 = Hard Mode, Planetenkassen, Perks (ab Build 53). Buildnummer zählt bei jedem iPhone-Build hoch
         internal const string TeamKey = "LunarCleanup.AppleTeamId";
 
         [MenuItem("Lunar Cleanup/iPhone-Version bauen und aufs iPhone")]
@@ -27,6 +27,8 @@ namespace LunarCleanup.EditorTools
         public static void BuildRelease() => Run(false, false);
         [MenuItem("Lunar Cleanup/iPhone-Version für den Simulator bauen (Mac)")]
         public static void BuildSim() => Run(false, true, true);
+        [MenuItem("Lunar Cleanup/iPhone: Zählung neu starten (Version 1.0, nächster Build 0.1)")]
+        public static void RestartCount() { PlayerSettings.bundleVersion = Version; PlayerSettings.iOS.buildNumber = "0.0"; AssetDatabase.SaveAssets(); Debug.Log("Lunar Cleanup: Version " + Version + ", nächster Build 0.1"); }
         [MenuItem("Lunar Cleanup/iPhone: Nachbearbeitung prüfen")]
         public static void PostCheck()
         {
@@ -120,13 +122,19 @@ namespace LunarCleanup.EditorTools
             if (team.Length > 0) PlayerSettings.iOS.appleDeveloperTeamID = team;
 
             // Jede neue Fassung braucht eine höhere Build-Nummer (TestFlight lehnt doppelte ab)
-            int.TryParse(PlayerSettings.iOS.buildNumber, out var n);
-            PlayerSettings.iOS.buildNumber = (n + 1).ToString(); WriteBuildInfo();
+            PlayerSettings.iOS.buildNumber = NextBuild(PlayerSettings.iOS.buildNumber); WriteBuildInfo();
 
             AssetDatabase.SaveAssets();
             Debug.Log("Lunar Cleanup: iOS-Einstellungen gesetzt (" + BundleId + ", Hochformat, iOS 15+, Team " + (team.Length > 0 ? team : "– noch keins, in Xcode wählen") + ").");
         }
 
+        /// <summary>Fabian 02.12.: Build-Nummern zählen ab Version 1.0 klein: 0.1, 0.2, … (letzte Stelle +1). Alte ganze Zahlen: +1.</summary>
+        internal static string NextBuild(string cur)
+        {
+            if (string.IsNullOrEmpty(cur)) return "0.1";
+            int dot = cur.LastIndexOf('.'); if (dot < 0) { int.TryParse(cur, out var n0); return (n0 + 1).ToString(); }
+            int.TryParse(cur.Substring(dot + 1), out var n); return cur.Substring(0, dot + 1) + (n + 1);
+        }
         /// <summary>App-Icon für alle Größen und Arten (Homescreen, Spotlight, Einstellungen, App Store 1024) aus einer Datei.</summary>
         static void SetIcon()
         {

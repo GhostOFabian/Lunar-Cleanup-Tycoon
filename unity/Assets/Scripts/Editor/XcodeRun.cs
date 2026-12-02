@@ -25,6 +25,12 @@ namespace LunarCleanup.EditorTools
             Run("-project \"" + Proj + "\" -scheme Unity-iPhone -configuration Release -destination generic/platform=iOS -archivePath \"" + arch + "\" archive -allowProvisioningUpdates DEVELOPMENT_TEAM=" + team,
                 "-exportArchive -archivePath \"" + arch + "\" -exportPath \"" + exp + "\" -exportOptionsPlist \"" + plist + "\" -allowProvisioningUpdates");
         }
+        [MenuItem("Lunar Cleanup/Xcode: nur hochladen (vorhandenes Archiv)")]
+        public static void UploadOnly()
+        {
+            string arch = Path.GetFullPath("Builds/LunarCleanup.xcarchive"), exp = Path.GetFullPath("Builds/Export"), plist = Path.GetFullPath("Builds/ExportOptions.plist");
+            Run("-exportArchive -archivePath \"" + arch + "\" -exportPath \"" + exp + "\" -exportOptionsPlist \"" + plist + "\" -allowProvisioningUpdates", null);
+        }
         static void Run(string args, string then)
         {
             string log = Path.GetFullPath("Temp/xcode.log"), done = Path.GetFullPath("Temp/xcode_done.txt"), cwd = Path.GetFullPath(".");
