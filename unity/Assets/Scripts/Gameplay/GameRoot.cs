@@ -417,9 +417,16 @@ namespace LunarCleanup.Gameplay
             }
             if (Game.DevStick != Vector2.zero) st = Game.DevStick;
             if (menu || Hud.I.SheetOpen) st = Vector2.zero;
-            float got = Game.DriveStep(st, dt); Sfx.Wipe(Mathf.Abs(Game.DriveV) > .5f, Mathf.Abs(Game.DriveV) * 2f, got > 0);
-            var ps = Game.Cur; Game.CarPose(ps, out var d, out var h); float R = ps.pd.R;
-            var look = (d + h * (4f / R)).normalized; cd = look; north = h; altGoal = 17;
+            st = Vector2.ClampMagnitude(st, 1);
+            /* Fabian 02.12.: der Stick zeigt die Richtung auf dem Bildschirm – oben ist oben. Die Kamera dreht sich nicht mit, sie fährt nur mit. */
+            var ps = Game.Cur; float R = ps.pd.R; Game.CarPose(ps, out var d0, out _);
+            var up0 = (north - d0 * Vector3.Dot(north, d0)).normalized; var right0 = Vector3.Cross(up0, d0).normalized;
+            if (Vector3.Dot(right0, cam.transform.right) < 0) right0 = -right0;
+            float got = Game.DriveStep(up0 * st.y + right0 * st.x, st.magnitude, dt);
+            Sfx.Wipe(Game.DriveV > .5f, Game.DriveV * 2f, got > 0);
+            Game.CarPose(ps, out var d, out var h);
+            var nd = (d + h * (Game.DriveV * .35f / R) + north * (3f / R)).normalized; /* etwas voraus schauen, Fahrzeug im unteren Bilddrittel */
+            north = Quaternion.FromToRotation(cd, nd) * north; cd = nd; altGoal = 19;
         }
         void Twist(float deg) { if (Mathf.Abs(deg) < 1e-4f) return; north = Quaternion.AngleAxis(deg, cd) * north; }
         void Zoom(float f) { float R = VP.pd.R; altGoal = Mathf.Clamp(altGoal * f, 9, R * 4.5f); mapMode = altGoal > R * 1.5f; } /* weit raus: ganzer Planet mit Atmosphäre, Lichtern und Kometen */

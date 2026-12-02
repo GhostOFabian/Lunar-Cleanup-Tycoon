@@ -1350,14 +1350,24 @@ def v_flitzer():
     # Staubbehälter hinten
     tank_h(M, (0, L * 0.3, 0.92), 0.16, 0.6, "akzent", 90, 1)
     # breite Bürste vorne und zwei Seitenbesen
-    tool_brush(m, (0, -L * 0.62, 0.2), W * 1.15, 0.2)
+    # Fabian 02.12.: Walze mit Borstenleisten (Drehung sichtbar) und zwei drehende Seitenbesen als eigene Teile
+    rw, rr, ry, rz = W * 1.15, 0.2, -L * 0.62, 0.2
+    for x in (-rw / 2 - 0.04, rw / 2 + 0.04):
+        M.box("stahl", (x, ry + 0.12, rz + 0.08), (0.05, 0.36, 0.06), rot=(25, 0, 0))  # Halter
+    T = m.part("Werkzeug", (0, ry, rz))
+    T.cyl("dunkel", (-rw / 2, ry, rz), rr * 0.55, rw, 14, rot=(0, 90, 0))
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        T.box("akzent2" if k % 2 else "mint", (0, ry + rr * 0.72 * math.cos(a), rz + rr * 0.72 * math.sin(a)), (rw * 0.97, 0.07, rr * 0.62), rot=(math.degrees(a) - 90, 0, 0))
     for sx in (-1, 1):
         x, y = sx * (W * 0.55), -L * 0.42
-        M.tube("stahl", (sx * W * 0.3, -L * 0.35, 0.36), (x, y, 0.12), 0.03, 8)
-        M.cyl("dunkel", (x, y, 0.04), 0.22, 0.05, 16)
-        for k in range(12):
-            a = 2 * math.pi * k / 12
-            M.box("akzent2" if k % 2 else "hell", (x + 0.2 * math.cos(a), y + 0.2 * math.sin(a), 0.03), (0.16, 0.025, 0.02), rot=(0, 0, math.degrees(a)))
+        M.tube("stahl", (sx * W * 0.3, -L * 0.35, 0.36), (x, y, 0.2), 0.03, 8)
+        B = m.part("Besen_%d" % (0 if sx < 0 else 1), (x, y, 0.06))
+        B.cyl("dunkel", (x, y, 0.06), 0.09, 0.14, 12)
+        B.cyl("hell", (x, y, 0.04), 0.2, 0.03, 16)
+        for k in range(6):
+            a = 2 * math.pi * k / 6
+            B.box("akzent2" if k % 2 else "mint", (x + 0.2 * math.cos(a), y + 0.2 * math.sin(a), 0.025), (0.24, 0.06, 0.035), rot=(0, 0, math.degrees(a)))
     for i, (x, y) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
         wheel(m, i, (x * (W / 2 - ww / 2 + 0.06), y * L * 0.33, wr), wr, ww)
     return m

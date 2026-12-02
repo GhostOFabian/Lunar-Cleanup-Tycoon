@@ -7,7 +7,7 @@ namespace LunarCleanup.Gameplay
 {
     public partial class WorldView
     {
-        Models.VehicleParts car; string carFor; Vector3 carLast;
+        Models.VehicleParts car; string carFor; Vector3 carLast; float carSpin;
         public Vector3 CarPos => car != null && car.root ? car.root.transform.position : Vector3.zero;
         void UpdateCar()
         {
@@ -25,7 +25,10 @@ namespace LunarCleanup.Gameplay
             var target = pd.Surf(d, 0); tr.position = target; if (f.sqrMagnitude > 1e-6f) tr.rotation = Quaternion.Slerp(tr.rotation, Quaternion.LookRotation(f.normalized, up), 1 - Mathf.Exp(-14 * Time.deltaTime));
             float mv = (target - carLast).magnitude * Mathf.Sign(Game.DriveV); carLast = target;
             foreach (var w in car.wheels) w.Rotate(Vector3.up, mv / .36f * Mathf.Rad2Deg, Space.Self);
-            if (car.tool) car.tool.Rotate(Vector3.up, (Game.Driving ? 900 : 0) * Time.deltaTime, Space.Self);
+            /* 02.12. (Fabian): Walze und Seitenbesen drehen sich, solange du drin sitzt – schneller, wenn du fährst */
+            carSpin = Mathf.Lerp(carSpin, Game.Driving ? .35f + .65f * Mathf.Clamp01(Game.DriveV / 4f) : 0, 1 - Mathf.Exp(-4 * Time.deltaTime));
+            if (car.tool) car.tool.Rotate(Vector3.up, -1100 * carSpin * Time.deltaTime, Space.Self);
+            for (int i = 0; i < car.sweep.Length; i++) car.sweep[i].Rotate(Vector3.up, (i == 0 ? 1 : -1) * 720 * carSpin * Time.deltaTime, Space.Self);
             float nf = Mathf.Clamp01((NightF - .2f) / .6f), lit = Game.Driving ? Mathf.Max(.35f, nf) : nf;
             if (car.head) { car.head.intensity = 3f * lit; car.head.enabled = lit > .02f; }
             if (Game.Driving && Mathf.Abs(Game.DriveV) > 1f && Random.value < Time.deltaTime * 14) { var c = pd.CellOf(d); if (c >= 0 && !ps.clean[c]) EmitDust((d + h * 1.6f / pd.R).normalized, GameData.Dirt[pd.cells[c].type].lightC, 3); }

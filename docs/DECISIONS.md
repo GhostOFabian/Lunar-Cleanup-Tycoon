@@ -381,3 +381,4 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 13.11. (Fabian): Landebahn liegt auf dem Boden – jedes Stück folgt Rundung und Gelände (Höhe und Neigung je Stück), kurzer Unterbau 0,6 m; Schiffe rollen auf derselben Fläche (RwWorld über pd.Height).
 - 13.11. (Fabian): Tutorial mit 8 statt 20 Übungsparzellen; nur diese leuchten (andere Ränder bleiben dunkel). Der nächste Knopf leuchtet pulsierend (Behälter, Rakete, untere Leiste, Ziele, Karte und im Fenster die passende Zeile/Karte bzw. „Abholen“).
 - 02.12. (Fabian): Nur ein eigenes, steuerbares Fahrzeug (Putzflitzer) statt alle Fahrzeuge anklickbar; Stärke kommt aus den Handgerät-Upgrades (×1,6 Radius, ×2,4 Kraft), Position je Planet in `PlanetSave.car` (leer = neben dem Parkplatz), Hinweis einmalig (`drvSeen`).
+- 02.12. (Fabian): Putzflitzer-Steuerung bildschirmbezogen (Stick-Richtung = Fahrtrichtung) statt Gas/Lenken; Kamera fährt mit, dreht aber nicht – so bleibt „oben“ immer oben.

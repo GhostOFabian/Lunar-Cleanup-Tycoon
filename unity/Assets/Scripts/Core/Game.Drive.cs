@@ -10,11 +10,11 @@ namespace LunarCleanup.Core
     public static partial class Game
     {
         public static bool Driving { get; private set; }
-        public const float DRIVE_SPEED = 7.5f, DRIVE_TURN = 2.4f, DRIVE_RF = 1.6f, DRIVE_PF = 2.4f;
+        public const float DRIVE_SPEED = 8f, DRIVE_TURN_DEG = 230f, DRIVE_RF = 1.6f, DRIVE_PF = 2.4f;
         public static float DriveRF = 1, DrivePF = 1;   /* gelten nur während der Fahrzeug-Pinsel wischt (Stroke) */
         public static float DriveV;                     /* aktuelle Geschwindigkeit (m/s, für Räder und Ton) */
         public static Vector2 DevStick; /* Editor-Test */
-        public static string DevDriveTurn() { StartDrive(); DevStick = new Vector2(.5f, 1); return "fährt im Bogen"; }
+        public static string DevDriveTurn() { StartDrive(); DevStick = new Vector2(1, .3f); return "fährt nach rechts"; }
         public static string DevDriveStraight() { StartDrive(); DevStick = new Vector2(0, 1); return "fährt geradeaus"; }
         public static string DevDriveHalt() { DevStick = Vector2.zero; return "Halt · Behälter " + HandSum().ToString("0.0") + "/" + HandCap().ToString("0") + " · v " + DriveV.ToString("0.0"); }
         public static string DevDriveDirty()
@@ -28,7 +28,7 @@ namespace LunarCleanup.Core
                 foreach (int id in near) { if (IsFront(ps, id)) ps.front.Add(id); foreach (int b in pd.cells[id].nb) ps.dirtyCells.Add(b); }
                 for (int i = 0; i < pd.N; i++) if (Workable(ps, i)) { float a = pd.Arc(d, pd.cells[i].c); if (a < bd) { bd = a; best = i; } }
                 if (best < 0) return "nichts zu putzen (" + near.Count + " verschmutzt)";
-            } var to = pd.cells[best].c; var nd = Vector3.Slerp(d, to, .8f).normalized; var nh = (to - nd * Vector3.Dot(to, nd)).normalized; SetCar(ps, nd, nh); StartDrive(); DevStick = new Vector2(.15f, 1); return "Zelle " + best;
+            } var to = pd.cells[best].c; var nd = Vector3.Slerp(d, to, .8f).normalized; var nh = (to - nd * Vector3.Dot(to, nd)).normalized; SetCar(ps, nd, nh); StartDrive(); DevStick = new Vector2(0, 1); return "Zelle " + best;
         }
         public static string DevDriveOut() { DevStick = Vector2.zero; StopDrive(); return "ausgestiegen"; }
         public static bool DriveOpen => !Hard && !Tut;
@@ -51,24 +51,39 @@ namespace LunarCleanup.Core
         static bool Blocked(PState ps, Vector3 d)
         {
             var p = ps.pd.PlanLocal(d);
-            foreach (var kv in ps.lay.pos) { if (!GameData.Bld.ContainsKey(kv.Key) || !ps.bld.Contains(kv.Key)) continue; float r = GameData.Bld[kv.Key].fp + .8f; if ((kv.Value - p).sqrMagnitude < r * r) return true; }
+            foreach (var kv in ps.lay.pos) { if (!GameData.Bld.ContainsKey(kv.Key) || !ps.bld.Contains(kv.Key)) continue; float r = GameData.Bld[kv.Key].fp + 1.5f; /* Plattformrand + halbe Fahrzeuglänge */ if ((kv.Value - p).sqrMagnitude < r * r) return true; }
             return false;
         }
-        /// <summary>Ein Bild fahren: stick.x lenkt, stick.y gibt Gas (−1 rückwärts … 1 vorwärts). Liefert die aufgenommene Menge.</summary>
-        public static float DriveStep(Vector2 stick, float dt)
+        /// <summary>Ein Bild fahren (Fabian 02.12., 2. Fassung): der Stick zeigt die Richtung auf dem Bildschirm (want, Tangente am Fahrzeug),
+        /// mag = wie weit gedrückt. Der Flitzer dreht sich zügig dorthin und fährt los, in engen Kurven etwas langsamer.
+        /// An Gebäuden gleitet er seitlich vorbei statt stehen zu bleiben. Liefert die aufgenommene Menge.</summary>
+        public static float DriveStep(Vector3 want, float mag, float dt)
         {
             if (!Driving || S == null) return 0; var ps = Cur; var pd = ps.pd; CarPose(ps, out var d, out var h);
-            float want = Mathf.Clamp(stick.y, -.5f, 1f) * DRIVE_SPEED; DriveV = Mathf.MoveTowards(DriveV, want, (Mathf.Abs(want) > Mathf.Abs(DriveV) ? 9f : 14f) * dt);
-            float steer = stick.x * DRIVE_TURN * Mathf.Clamp01(Mathf.Abs(DriveV) / 2f + .35f) * (DriveV < -.1f ? -1 : 1);
-            h = Quaternion.AngleAxis(steer * Mathf.Rad2Deg * dt, d) * h;
-            if (Mathf.Abs(DriveV) > .01f)
+            want -= d * Vector3.Dot(want, d); float target = 0;
+            if (mag > .12f && want.sqrMagnitude > 1e-6f)
             {
-                var axis = Vector3.Cross(d, h); var nd = (Quaternion.AngleAxis(DriveV * dt / pd.R * Mathf.Rad2Deg, axis) * d).normalized;
-                if (Blocked(ps, nd) && !Blocked(ps, d)) DriveV = 0; /* an Gebäuden anhalten */
-                else { var q = Quaternion.FromToRotation(d, nd); h = q * h; d = nd; }
+                want.Normalize(); float ang = Vector3.SignedAngle(h, want, d);
+                float rate = DRIVE_TURN_DEG * (Mathf.Abs(DriveV) < 1.5f ? 1.25f : 1f), step = Mathf.Clamp(ang, -rate * dt, rate * dt);
+                h = Quaternion.AngleAxis(step, d) * h;
+                float align = Mathf.Clamp01((Mathf.Cos(Mathf.Abs(ang - step) * Mathf.Deg2Rad) + .35f) / 1.35f); /* schaut er schon grob hin, fährt er los */
+                target = Mathf.Clamp01((mag - .12f) / .75f) * DRIVE_SPEED * align;
+            }
+            DriveV = Mathf.MoveTowards(DriveV, target, (target > DriveV ? 11f : 18f) * dt);
+            if (DriveV > .01f)
+            {
+                float stepM = DriveV * dt; Vector3 Move(Vector3 dir) => (Quaternion.AngleAxis(stepM / pd.R * Mathf.Rad2Deg, Vector3.Cross(d, dir)) * d).normalized;
+                var nd = Move(h); bool moved = false;
+                if (!Blocked(ps, nd) || Blocked(ps, d)) { h = Quaternion.FromToRotation(d, nd) * h; d = nd; moved = true; }
+                else foreach (float a in new[] { 35f, -35f, 70f, -70f })   /* an der Gebäudekante entlanggleiten */
+                {
+                    var dir = Quaternion.AngleAxis(a, d) * h; var nd2 = Move(dir); if (Blocked(ps, nd2)) continue;
+                    var q = Quaternion.FromToRotation(d, nd2); h = q * h; d = nd2; DriveV *= Mathf.Pow(.15f, dt); moved = true; break;
+                }
+                if (!moved) DriveV = 0;
             }
             h = (h - d * Vector3.Dot(h, d)).normalized; SetCar(ps, d, h); Attend();
-            if (Mathf.Abs(DriveV) < .3f && stick.sqrMagnitude < .01f) return 0;
+            if (DriveV < .3f) return 0;
             /* Bürste vorne über die ganze Breite: drei Wischpunkte */
             var side = Vector3.Cross(d, h).normalized; float br = 1.1f / pd.R, ahead = 1.6f / pd.R, total = 0;
             DriveRF = DRIVE_RF; DrivePF = DRIVE_PF;

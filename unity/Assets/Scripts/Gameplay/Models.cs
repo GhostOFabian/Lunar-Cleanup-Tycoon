@@ -210,7 +210,7 @@ namespace LunarCleanup.Gameplay
             return g;
         }
 
-        public class VehicleParts { public GameObject root; public Transform[] wheels; public Transform tool; public Light head; public Material headMat; }
+        public class VehicleParts { public GameObject root; public Transform[] wheels; public Transform[] sweep = new Transform[0]; public Transform tool; public Light head; public Material headMat; }
 
         public static VehicleParts Vehicle(VehDef T, Color acc)
         {
