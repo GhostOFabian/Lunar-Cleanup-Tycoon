@@ -151,6 +151,10 @@ namespace LunarCleanup.Core
             if (p[0] == "1" && p.Length > 1) { PlayerPrefs.SetString("LunarCleanup.AppleUser", p[1]); PlayerPrefs.Save(); Game.Toast("Mit Apple angemeldet" + (p.Length > 2 && p[2] != "" ? " – hallo " + p[2] + "!" : ""), "good"); }
             else Game.Toast("Anmeldung mit Apple hat nicht geklappt", "bad");
         }
+        void OnStoreProducts(string msg) => Store.ProductsLoaded(msg);
+        void OnStorePurchased(string msg) => Store.Purchased(msg);
+        void OnStoreFailed(string msg) => Store.Failed(msg);
+        void OnStoreRestore(string msg) => Store.RestoreDone(msg);
         void OnAppleState(string msg) { if (msg != "1") { PlayerPrefs.DeleteKey("LunarCleanup.AppleUser"); PlayerPrefs.Save(); } }
     }
 

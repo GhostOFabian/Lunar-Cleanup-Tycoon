@@ -57,7 +57,7 @@ namespace LunarCleanup.UI
             int n = Game.HardDoneN, all = GameData.POrder.Length;
             h.Row("Alle Planeten säubern", () => n + " von " + all + " Planeten komplett sauber" + (n < all ? " · als Nächstes: " + NextDirty() : ""));
             var o = Platform.Offers.FirstOrDefault(x => x.id == "hardmode");
-            if (o != null) h.Row(o.name, () => o.desc, () => o.price, () => true, () => Platform.Buy(o, ok => Game.Toast(ok ? o.name + " gekauft – danke!" : "Käufe sind noch nicht freigeschaltet – es wurde nichts berechnet", ok ? "good" : "")), true);
+            if (o != null) h.Row(o.name, () => o.desc, () => o.price, () => true, () => Platform.Buy(o, null), true);
         }
         static string NextDirty() { foreach (var p in GameData.POrder) if (!Game.S.done.Contains(p)) return GameData.Planets[p].name + (Game.P.ContainsKey(p) ? " (" + Mathf.FloorToInt(Game.CleanPct(Game.P[p]) * 100) + " %)" : " (noch nicht freigeschaltet)"); return "–"; }
         /// <summary>Fabian 03.11.: Perk-Shop (Hard Mode).</summary>
@@ -1006,15 +1006,16 @@ namespace LunarCleanup.UI
             {
                 h.Row("Erfolge in Game Center", () => "Deine Erfolge und Sterne auch in Game Center", () => "Öffnen", () => AppleServices.SignedIn, () => AppleServices.ShowDashboard(1), false);
                 h.Row("Bestenlisten", () => "Sterne, gereinigte Parzellen und Putz-Level im Vergleich", () => "Öffnen", () => AppleServices.SignedIn, () => AppleServices.ShowDashboard(2), false);
-                h.Row("Mit Apple anmelden", () => PlayerPrefs.GetString("LunarCleanup.AppleUser", "") != "" ? "Angemeldet mit deiner Apple-ID" : "Optional – verknüpft dein Spiel mit deiner Apple-ID", () => PlayerPrefs.GetString("LunarCleanup.AppleUser", "") != "" ? "Angemeldet" : "Anmelden", () => PlayerPrefs.GetString("LunarCleanup.AppleUser", "") == "", () => AppleServices.SignInWithApple(), false);
+                /* 02.12.: „Mit Apple anmelden“ ausgeblendet – nur Game Center */
             }
             } if (stab == 4) {
-            h.Section("Shop (Vorschau)");
-            h.Note("Vorschau der späteren Angebote. Noch wird nichts berechnet und nichts vergeben.");
+            h.Section(Store.Native ? "Shop" : "Shop (Vorschau)");
+            if (!Store.Native) h.Note("Vorschau: Kaufen kannst du nur in der App auf iPhone und iPad.");
             h.Note("Keine Werbung – nie. Kein Kauf ist nötig, um alles zu schaffen. Käufe gelten auf diesem Gerät für beide Spielstände (normal und Hard Mode).");
             if (Platform.Supporter) h.Note(Raw + "<color=#e3b341><b>Unterstützer</b></color> – danke, dass du Lunar Cleanup möglich machst!");
             if (Platform.Coffees > 0) h.Note("Kaffee spendiert: " + Platform.Coffees + "× – danke!");
-            foreach (var o in Platform.Offers) { var oo = o; h.Row(o.name, () => oo.desc, () => !oo.consumable && Platform.Owned(oo.id) ? "Gekauft" : oo.price, () => oo.consumable || !Platform.Owned(oo.id), () => Platform.Buy(oo, ok => Game.Toast(ok ? oo.name + " gekauft – danke!" : "Käufe sind noch nicht freigeschaltet – es wurde nichts berechnet", ok ? "good" : "")), true); }
+            foreach (var o in Platform.Offers) { var oo = o; h.Row(o.name, () => oo.desc, () => !oo.consumable && Platform.Owned(oo.id) ? "Gekauft" : oo.price, () => oo.consumable || !Platform.Owned(oo.id), () => Platform.Buy(oo, null), true); }
+            if (Store.Native) h.Row("Käufe wiederherstellen", () => "Holt dauerhafte Käufe zurück, z. B. auf einem neuen Gerät", () => "Wiederherstellen", () => true, () => Store.Restore(), false);
             } if (stab == 0) {
             h.Section("Über");
             h.Note("Lunar Cleanup Tycoon · " + Game.VersionText + ". Planeten, Parzellen, Zahlen und Texte stammen 1:1 aus dem Browser-Prototyp; Modelle von Fabian.");

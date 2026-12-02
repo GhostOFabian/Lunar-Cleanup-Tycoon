@@ -1,3 +1,16 @@
+# Stand 02.12.2026 – Weg zu TestFlight
+
+- Apple Developer Program bezahlt (Auftragsbestätigung da), Freischaltung läuft (bis 48 h). Xcode-Account eingetragen.
+- **Käufe:** direkt über StoreKit (`Plugins/iOS/LCStore.mm`, `Core/Platform.Store.cs`), kein Unity-IAP/Unity-Services (keine Datensammlung).
+  Produkt-IDs in App Store Connect: `com.fabian.lunarcleanup.<id>` für `offline24, timeskip, cargo2, xlic, skin_gold, hardmode, supporter, coffee`
+  (`timeskip`, `coffee` = Verbrauchsartikel, Rest = nicht verbrauchbar). Shop zeigt echte Preise, „Käufe wiederherstellen“ vorhanden.
+- **Game Center an** (`LC_STORE` wird beim iPhone-Build gesetzt), „Mit Apple anmelden“ weggelassen. Erfolgsbilder: `docs/gamecenter_bilder/` (95 × 1024 px, `tools/gamecenter_bilder.py`).
+- **iPhone + iPad** (TARGETED_DEVICE_FAMILY 1,2); Oberfläche skaliert im 3:4-Format sauber (geprüft im Editor 2064 × 2752).
+- Nachbearbeitung läuft jetzt über `IPostprocessBuildWithReport` (das alte `[PostProcessBuild]` wurde nicht mehr aufgerufen): Info.plist ohne Verschlüsselungsfrage, StoreKit, Game Center, iCloud.
+- Menü **Xcode: ohne Signieren prüfen** / **Xcode: archivieren und zu TestFlight hochladen** (`Editor/XcodeRun.cs`, Ausgabe `Temp/xcode.log`).
+- Datenschutz: https://ghostofabian.github.io/Lunar-Cleanup-Tycoon/datenschutz.html · Support: …/support.html
+- Offen (nach Freischaltung): Team-ID des bezahlten Teams prüfen, App in App Store Connect anlegen, Vereinbarung „Bezahlte Apps“ (Bank/Steuer, Fabian), Produkte + Game Center anlegen, hochladen, interne Tester.
+
 # App Store – Vorbereitung (Stand 09.11.2026)
 
 Alles ist **vorbereitet, aber ausgeschaltet**. Solange das Scripting-Define `LC_STORE` fehlt, ändert sich am Spiel nichts:

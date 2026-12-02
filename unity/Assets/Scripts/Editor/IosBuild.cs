@@ -27,6 +27,15 @@ namespace LunarCleanup.EditorTools
         public static void BuildRelease() => Run(false, false);
         [MenuItem("Lunar Cleanup/iPhone-Version für den Simulator bauen (Mac)")]
         public static void BuildSim() => Run(false, true, true);
+        [MenuItem("Lunar Cleanup/iPhone: Nachbearbeitung prüfen")]
+        public static void PostCheck()
+        {
+#if UNITY_IOS
+            Debug.Log("Lunar Cleanup: UNITY_IOS aktiv – Nachbearbeitung vorhanden");
+#else
+            Debug.Log("Lunar Cleanup: UNITY_IOS NICHT aktiv");
+#endif
+        }
         [MenuItem("Lunar Cleanup/iPhone: Apple-Team-ID eintragen …")]
         public static void SetTeam() => TeamWindow.Open();
 
@@ -102,6 +111,9 @@ namespace LunarCleanup.EditorTools
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
             PlayerSettings.iOS.appInBackgroundBehavior = iOSAppInBackgroundBehavior.Suspend;
 
+            // Fabian 02.12.: Game Center + Spielstand im Konto (iCloud) sind an – Define LC_STORE
+            var defs = PlayerSettings.GetScriptingDefineSymbols(ios); if (!defs.Split(';').Contains("LC_STORE")) PlayerSettings.SetScriptingDefineSymbols(ios, (defs.Length > 0 ? defs + ";" : "") + "LC_STORE");
+
             // Signieren: automatisch über das Team aus Xcode
             var team = EditorPrefs.GetString(TeamKey, "RULPUY392S");
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
@@ -143,16 +155,21 @@ namespace LunarCleanup.EditorTools
 
 #if UNITY_IOS
     /// <summary>Nach dem Bau: Info.plist ergänzen (keine eigene Verschlüsselung → keine Exportfrage bei jedem TestFlight-Upload).</summary>
-    public static class IosPostBuild
+    public class IosPostBuild : IPostprocessBuildWithReport /* 02.12.: das alte [PostProcessBuild] lief nicht mehr */
     {
-        [UnityEditor.Callbacks.PostProcessBuild(100)]
+        public int callbackOrder => 100;
+        public void OnPostprocessBuild(BuildReport report) { if (report.summary.platform == BuildTarget.iOS) Post(BuildTarget.iOS, report.summary.outputPath); }
         static void Post(BuildTarget target, string path)
         {
-            if (target != BuildTarget.iOS) return;
+            if (target != BuildTarget.iOS) return; Debug.Log("Lunar Cleanup: Info.plist wird ergänzt …");
             var plistPath = Path.Combine(path, "Info.plist");
             var plist = new UnityEditor.iOS.Xcode.PlistDocument(); plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.WriteToFile(plistPath);
+            { /* 02.12.: In-App-Käufe (LCStore.mm) brauchen StoreKit */
+                string pp = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path); var px = new UnityEditor.iOS.Xcode.PBXProject(); px.ReadFromFile(pp);
+                px.AddFrameworkToProject(px.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false); px.WriteToFile(pp);
+            }
             StoreCapabilities(path);
         }
         /// <summary>Fabian 09.11.: App-Store-Dienste vorbereitet. Nur wenn „LC_STORE“ in den iOS-Scripting-Defines steht:
@@ -167,10 +184,10 @@ namespace LunarCleanup.EditorTools
             pbx.AddFrameworkToProject(fw, "GameKit.framework", false); pbx.AddFrameworkToProject(fw, "AuthenticationServices.framework", true);
             pbx.WriteToFile(proj);
             var cap = new UnityEditor.iOS.Xcode.ProjectCapabilityManager(proj, "Unity-iPhone/lunarcleanup.entitlements", null, main);
-            cap.AddGameCenter(); cap.AddSignInWithApple();
+            cap.AddGameCenter(); /* 02.12.: „Mit Apple anmelden“ weggelassen – ohne andere Anmeldung nicht nötig */
             cap.AddiCloud(true, true, false, true, new string[0]); /* Schlüssel-Wert-Speicher + Dokumente für GKSavedGame */
             cap.WriteToFile();
-            Debug.Log("Lunar Cleanup: App-Store-Dienste ins Xcode-Projekt eingetragen (Game Center, iCloud, Mit Apple anmelden).");
+            Debug.Log("Lunar Cleanup: App-Store-Dienste ins Xcode-Projekt eingetragen (Game Center, iCloud).");
         }
     }
 #endif

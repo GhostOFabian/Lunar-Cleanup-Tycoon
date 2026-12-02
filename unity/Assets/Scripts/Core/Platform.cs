@@ -37,7 +37,7 @@ namespace LunarCleanup.Core
     // TODO Android: class PlayGamesCloud : ICloudSave – PlayGamesPlatform.Activate(), SavedGame-API (OpenWithAutomaticConflictResolution, Snapshot "lunar-cleanup").
     // TODO iOS:     class GameCenterCloud : ICloudSave – GKLocalPlayer.Authenticate, GKSavedGame (fetchSavedGames / saveGameData).
 
-    public class ShopOffer { public string id, name, desc, price; public bool consumable; }
+    public class ShopOffer { public string id, name, desc, price; public bool consumable, live; /* live: Preis kommt aus dem App Store */ }
 
     public static class Platform
     {
@@ -102,10 +102,6 @@ namespace LunarCleanup.Core
         public static int Coffees => PlayerPrefs.GetInt("LunarCleanup.Coffee", 0);
 
         /// <summary>Kauf auslösen. Bis Unity IAP eingebunden ist, wird nichts berechnet und nichts vergeben.</summary>
-        public static void Buy(ShopOffer o, Action<bool> done)
-        {
-            // TODO: UnityEngine.Purchasing – StoreController.PurchaseProduct(o.id); Belohnung erst nach bestätigtem Kauf (ProcessPurchase) vergeben.
-            done?.Invoke(false);
-        }
+        public static void Buy(ShopOffer o, Action<bool> done) => Store.Buy(o, done); /* 02.12.: StoreKit (Platform.Store.cs) */
     }
 }
