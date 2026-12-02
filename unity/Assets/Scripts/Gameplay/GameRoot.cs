@@ -133,7 +133,7 @@ namespace LunarCleanup.Gameplay
         void BuildPlanet()
         {
             var ps = Game.Cur; var sw = System.Diagnostics.Stopwatch.StartNew(); planet.Build(ps); long tP = sw.ElapsedMilliseconds; world.Build(ps); Debug.Log("Lunar Cleanup: Planet " + ps.pid + " aufgebaut – Boden " + tP + " ms, Basis " + (sw.ElapsedMilliseconds - tP) + " ms"); hud.CloseSheet();
-            var c = ps.pd.cells[ps.pd.baseCell]; cd = ps.clean[ps.pd.start] ? c.c : (ps.pd.cells[ps.pd.start].c * .7f + c.c * .3f).normalized; north = c.e2; mapMode = false; alt = altGoal = 64;
+            Game.StopDrive(); var c = ps.pd.cells[ps.pd.baseCell]; cd = ps.clean[ps.pd.start] ? c.c : (ps.pd.cells[ps.pd.start].c * .7f + c.c * .3f).normalized; north = c.e2; mapMode = false; alt = altGoal = 64;
             ApplyCam(); Resources.UnloadUnusedAssets(); lastUnload = Time.realtimeSinceStartup; /* Fabian 02.11.: alte Meshes/Materialien des vorigen Planeten freigeben (Browser lief beim Meteor in „OOM“) */
         }
         float lastUnload;
@@ -191,8 +191,9 @@ namespace LunarCleanup.Gameplay
               if ((kb0 != null && kb0.pKey.wasPressedThisFrame && preview == null) || (photo && tl)) { photo = !photo; hud.SetPhoto(photo); } }
             if (!dailyDone && !offlineRunning && Time.realtimeSinceStartup > 3) { dailyDone = true; var dtx = Game.DailyCheck(); if (dtx != null) Game.Toast(dtx, "good"); }
             bool menu = Hud.I.MenuOpen; if (menu) { Twist(4 * dt); } /* Startmenü: Kamera dreht sich langsam um die Basis, kein Wischen */
-            if (!menu && !Game.PuzzleQuiet) HandleInput(dt);
-            var kbd = Keyboard.current; if (kbd != null && !Hud.I.SheetOpen && !menu) { float ps = Screen.height * .7f * dt; /* Pfeiltasten/WASD verschieben, auch während des Wischens */ if (kbd.leftArrowKey.isPressed || kbd.aKey.isPressed) Pan(new Vector2(ps, 0)); if (kbd.rightArrowKey.isPressed || kbd.dKey.isPressed) Pan(new Vector2(-ps, 0)); if (kbd.upArrowKey.isPressed || kbd.wKey.isPressed) Pan(new Vector2(0, -ps)); if (kbd.downArrowKey.isPressed || kbd.sKey.isPressed) Pan(new Vector2(0, ps)); }
+            if (!menu && !Game.PuzzleQuiet && !Game.Driving) HandleInput(dt);
+            if (Game.Driving) DriveTick(dt, menu); else if (wasDriving) { wasDriving = false; Sfx.Wipe(false); altGoal = 40; }
+            var kbd = Keyboard.current; if (kbd != null && !Hud.I.SheetOpen && !menu && !Game.Driving) { float ps = Screen.height * .7f * dt; /* Pfeiltasten/WASD verschieben, auch während des Wischens */ if (kbd.leftArrowKey.isPressed || kbd.aKey.isPressed) Pan(new Vector2(ps, 0)); if (kbd.rightArrowKey.isPressed || kbd.dKey.isPressed) Pan(new Vector2(-ps, 0)); if (kbd.upArrowKey.isPressed || kbd.wKey.isPressed) Pan(new Vector2(0, -ps)); if (kbd.downArrowKey.isPressed || kbd.sKey.isPressed) Pan(new Vector2(0, ps)); }
             if (kbd != null) { if (kbd.qKey.isPressed) Twist(90 * dt); if (kbd.eKey.isPressed) Twist(-90 * dt); if (kbd.rKey.isPressed || kbd.numpadPlusKey.isPressed) Zoom(1 - 1.2f * dt); if (kbd.fKey.isPressed || kbd.numpadMinusKey.isPressed) Zoom(1 + 1.2f * dt); }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             DevKeys();
@@ -386,7 +387,7 @@ namespace LunarCleanup.Gameplay
         /// <summary>Kamera setzen. smooth: Fabian 04.11. – die sichtbare Kamera gleitet weich hinterher (kurze Wege schnell, weite Sprünge wie ein Flug).</summary>
         void ApplyCam(bool smooth = false)
         {
-            float R = VP.pd.R; float tilt = Game.PuzzleQuiet ? 0 : Mathf.Lerp(TILT, 0, Mathf.InverseLerp(60, R * 2f, alt));
+            float R = VP.pd.R; float tilt = Game.PuzzleQuiet ? 0 : Game.Driving ? 58f * Mathf.Deg2Rad : Mathf.Lerp(TILT, 0, Mathf.InverseLerp(60, R * 2f, alt)); /* 02.12.: im Putzflitzer flacher hinter dem Fahrzeug */
             north = (north - cd * Vector3.Dot(north, cd)).normalized;
             if (!smooth || !camS) { cdS = cd; northS = north; camS = true; }
             else { float ang = Vector3.Angle(cdS, cd), dt0 = Mathf.Min(Time.unscaledDeltaTime, .05f); float k = 1 - Mathf.Exp(-(ang > 6 ? 4.5f : 20f) * dt0); cdS = Vector3.Slerp(cdS, cd, k).normalized; northS = Vector3.Slerp(northS, north, k); northS = (northS - cdS * Vector3.Dot(northS, cdS)).normalized; if (northS.sqrMagnitude < .5f) northS = north; }
@@ -402,6 +403,23 @@ namespace LunarCleanup.Gameplay
             right = cam.transform.right; right = (right - cd * Vector3.Dot(right, cd)).normalized;
             var move = (-right * delta.x - north * delta.y) * mpp; float ang = move.magnitude / R; if (ang < 1e-7f) return;
             var axis = Vector3.Cross(cd, move.normalized); var q = Quaternion.AngleAxis(ang * Mathf.Rad2Deg, axis); cd = (q * cd).normalized; north = q * north;
+        }
+        /// <summary>Fabian 02.12.: Putzflitzer – Stick (oder WASD/Pfeile) lenkt, die Kamera fährt hinterher.</summary>
+        bool wasDriving;
+        void DriveTick(float dt, bool menu)
+        {
+            if (!wasDriving) { wasDriving = true; if (mode == Mode.Wipe) EndWipe(); mode = Mode.None; mapMode = false; }
+            var st = Hud.DriveStick; var kb = Keyboard.current;
+            if (kb != null && !menu && !Hud.I.SheetOpen)
+            {
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) st.y = 1; if (kb.sKey.isPressed || kb.downArrowKey.isPressed) st.y = -1;
+                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) st.x = -1; if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) st.x = 1;
+            }
+            if (Game.DevStick != Vector2.zero) st = Game.DevStick;
+            if (menu || Hud.I.SheetOpen) st = Vector2.zero;
+            float got = Game.DriveStep(st, dt); Sfx.Wipe(Mathf.Abs(Game.DriveV) > .5f, Mathf.Abs(Game.DriveV) * 2f, got > 0);
+            var ps = Game.Cur; Game.CarPose(ps, out var d, out var h); float R = ps.pd.R;
+            var look = (d + h * (4f / R)).normalized; cd = look; north = h; altGoal = 17;
         }
         void Twist(float deg) { if (Mathf.Abs(deg) < 1e-4f) return; north = Quaternion.AngleAxis(deg, cd) * north; }
         void Zoom(float f) { float R = VP.pd.R; altGoal = Mathf.Clamp(altGoal * f, 9, R * 4.5f); mapMode = altGoal > R * 1.5f; } /* weit raus: ganzer Planet mit Atmosphäre, Lichtern und Kometen */

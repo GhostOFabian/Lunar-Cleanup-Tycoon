@@ -248,4 +248,5 @@ EN = {
 "Ausgebaute Basis auf Triton mit Bändern und Entladeanlage": "Developed base on Triton with belts and unloader",
 "Lunar Cleanup Tycoon · Version 0.5 (Beta) · Build 80 · November 2026": "Lunar Cleanup Tycoon · Version 0.5 (beta) · Build 80 · November 2026",
 "Alle Rechte vorbehalten": "All rights reserved",
+"Dein eigener Putzflitzer: Tippe auf „Fahren“, lenk mit dem Stick und putz mit breiter Bürste selbst über den Planeten.": "Your own Clean Racer: tap “Drive”, steer with the stick and clean the planet yourself with a wide brush.",
 }

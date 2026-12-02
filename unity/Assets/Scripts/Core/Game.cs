@@ -546,13 +546,13 @@ namespace LunarCleanup.Core
                 strokeCells.Add(c0);
             }
             if (strokeCells.Count == 0) return 0;
-            float r = Uv("radius") * RadiusF, total = 0; /* 03.11.: Breiter Pinsel */
+            float r = Uv("radius") * RadiusF * DriveRF, total = 0; /* 03.11.: Breiter Pinsel · 02.12.: Putzflitzer breiter */
             foreach (int sc in strokeCells)
             {
                 var a = EnsureAct(ps, sc); if (a == null) continue;
                 var l = pd.ToLocal(a.cl, d);
                 if (Mathf.Abs(l.x) > a.cl.H + r || Mathf.Abs(l.y) > a.cl.H + r) continue;
-                float k = 1 - Mathf.Exp(-.35f * Uv("power") * PowerF * (1 + .25f * SdLv("hand")) * Mathf.Min(dt, .1f) * 60f / (a.D.hard * a.K.hard * PileHard(ps, sc)));
+                float k = 1 - Mathf.Exp(-.35f * Uv("power") * PowerF * DrivePF * (1 + .25f * SdLv("hand")) * Mathf.Min(dt, .1f) * 60f / (a.D.hard * a.K.hard * PileHard(ps, sc)));
                 if (IsPile(ps, sc)) { pileHandT = Time.realtimeSinceStartup; pileHandCell = sc; k = Mathf.Min(k, PileK(ps, sc, null, dt)); }
                 float got = CleanAt(ps, a, l.x, l.y, r, k); /* Pinsel wieder wie bis Build 21 (Fabian: Build 22 war schlechter) */
                 if (got <= 0) continue;

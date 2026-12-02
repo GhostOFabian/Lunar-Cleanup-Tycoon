@@ -335,6 +335,7 @@ namespace LunarCleanup.Gameplay
         /// Wird in Blender mit FRONT_FLIP = True neu exportiert, hier 0 eintragen.</summary>
         const float FrontYaw = 180;
         public static Models.VehicleParts Vehicle(VehDef T, Color acc) => VehicleAt("Fahrzeuge/" + T.key, T.name, BodyOf(T, acc), T.fly);
+        public static Models.VehicleParts Car(Color acc) => VehicleAt("Fahrzeuge/flitzer", "Putzflitzer", acc, false); /* 02.12.: dein eigenes Fahrzeug */
         public static Models.VehicleParts Team(Color acc) => VehicleAt("Fahrzeuge/suchtrupp", "Suchtrupp", acc, false);
         static Models.VehicleParts VehicleAt(string path, string name, Color body, bool fly)
         {

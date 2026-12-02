@@ -1,0 +1,51 @@
+// Fabian 02.12.: Knopf „Fahren“ unten rechts und ein Lenkstick links, solange du im Putzflitzer sitzt.
+using LunarCleanup.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace LunarCleanup.UI
+{
+    public partial class Hud
+    {
+        public static Vector2 DriveStick;   /* −1…1, x lenkt, y gibt Gas */
+        GameObject driveBtn, stickGo; TextMeshProUGUI driveTxt; Image driveIcon; string driveLbl;
+        void BuildDrive()
+        {
+            var b = UiKit.Btn(root, "Fahren", () => { if (Game.Driving) Game.StopDrive(); else Game.StartDrive(); }, Pal.Glass, 16); driveBtn = b.gameObject; tutTargets["drive"] = (RectTransform)b.transform; bottomBtns.Add(driveBtn);
+            ((RectTransform)b.transform).Anchor(1, 0, 1, 0, -64, 206, 12, -258);
+            driveIcon = UiKit.Img(b.transform, "Icon", UiKit.Icon("car"), Pal.Clean); driveIcon.rectTransform.Anchor(.5f, .5f, .5f, .5f, -13, -9, -13, -17);
+            driveTxt = UiKit.Text(b.transform, "Text", "Fahren", 9, Pal.Ink, false, FontStyles.Bold, TextAlignmentOptions.Center); driveTxt.rectTransform.Anchor(0, 0, 1, 0, 0, 2, 0, -14); driveTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            var pad = UiKit.Glass(root, "Lenkstick", new Color(.05f, .09f, .14f, .42f), 70); pad.raycastTarget = true; ((RectTransform)pad.transform).Anchor(0, 0, 0, 0, 18, 212, -158, -352); stickGo = pad.gameObject;
+            var knob = UiKit.Glass(pad.transform, "Knopf", new Color(.43f, .95f, .82f, .85f), 22); knob.raycastTarget = false; knob.rectTransform.Anchor(.5f, .5f, .5f, .5f, -22, -22, -22, -22);
+            var st = pad.gameObject.AddComponent<DriveStickUi>(); st.knob = knob.rectTransform;
+            var hint = UiKit.Text(pad.transform, "Hinweis", "Lenken", 10, Pal.Ink2, false, FontStyles.Normal, TextAlignmentOptions.Center); hint.rectTransform.Anchor(0, 1, 1, 1, 0, 0, 0, -16);
+            stickGo.SetActive(false);
+        }
+        void UpdateDrive()
+        {
+            if (!driveBtn) return; bool open = Game.DriveOpen && !MenuOpen;
+            if (driveBtn.activeSelf != open && Game.Icp == null) driveBtn.SetActive(open);
+            if (!open && Game.Driving) Game.StopDrive();
+            bool d = Game.Driving; string t = d ? "Aussteigen" : "Fahren"; if (driveLbl != t) { driveLbl = t; driveTxt.text = t; }
+            driveIcon.color = d ? Pal.Ink : Pal.Clean; driveBtn.GetComponent<Image>().color = d ? new Color(.2f, .55f, .47f, .95f) : Pal.Glass;
+            bool show = d && !SheetOpen; if (stickGo.activeSelf != show) stickGo.SetActive(show); if (!show) DriveStick = Vector2.zero;
+        }
+    }
+    /// <summary>Lenkstick: Finger auf das Feld und ziehen; loslassen = anhalten.</summary>
+    public class DriveStickUi : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        public RectTransform knob; RectTransform rt;
+        void Awake() { rt = (RectTransform)transform; }
+        void Set(PointerEventData e)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out var lp); float r = rt.rect.width * .5f - 10;
+            var v = Vector2.ClampMagnitude((lp - rt.rect.center) / r, 1); knob.anchoredPosition = v * r; Hud.DriveStick = v;
+        }
+        public void OnPointerDown(PointerEventData e) => Set(e);
+        public void OnDrag(PointerEventData e) => Set(e);
+        public void OnPointerUp(PointerEventData e) { knob.anchoredPosition = Vector2.zero; Hud.DriveStick = Vector2.zero; }
+        void OnDisable() { if (knob) knob.anchoredPosition = Vector2.zero; Hud.DriveStick = Vector2.zero; }
+    }
+}

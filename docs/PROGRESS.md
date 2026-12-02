@@ -1,4 +1,5 @@
 # Fortschritt
+- **Build 81 (02.12.):** Eigenes Fahrzeug „Putzflitzer“ (Wunsch Fabian): Knopf „Fahren“ unten rechts, Lenkstick links, Kamera hinter dem Fahrzeug. Putzt mit Handgerät-Upgrades (Radius ×1,6, Kraft ×2,4, drei Wischpunkte über die Bürstenbreite), sammelt in den Handbehälter, hält an Gebäuden, parkt beim Aussteigen. Nicht im Fahrzeuglimit, nicht im Hard Mode/Tutorial. Im Editor geprüft (Mond, Mars, Sedna, DE/EN); auf dem iPhone noch ungetestet. Editor: `call DevDriveDirty/DevDriveTurn/DevDriveHalt/DevDriveOut`.
 - **Build 74 (11.11.):** Rohstoffe als echte Gegenstände auf den Bändern, Fahnentexte zweisprachig, Feedback-Knopf auf der Spielseite vorbereitet (wartet auf das Google-Formular).
 - **Build 73 (11.11.):** Keine grün leuchtenden Bodenflecken mehr im vollen Terraforming; Editor-Befehle für Werbebilder (photo clean, rot, day, freeze, lookveh, lookpad).
 - **Build 72 (11.11.):** Anschlussrahmen und Übergabesäulen stehen immer ganz auf der Plattform (auch an Tanks und Rakete); Basisprüfung prüft das, 49/49 in Ordnung.

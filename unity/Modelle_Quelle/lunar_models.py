@@ -1325,6 +1325,44 @@ def v_buggy(key="buggy", name="Reinigungsbuggy", body="akzent", crane=False):
     return m
 
 
+def v_flitzer():
+    """Fabian 02.12.: dein eigenes Fahrzeug zum Selbstfahren – flach, sportlich, breite Bürste, zwei Seitenbesen, Glaskanzel, Mint-Lichtleiste."""
+    m = Model("flitzer", "Putzflitzer", "Fahrzeuge"); M = m.body
+    L, W = 2.7, 1.75
+    wr, ww = 0.36, 0.34
+    M.box("dunkel", (0, 0.05, 0.36), (W * 0.7, L * 0.88, 0.14))  # Bodenwanne
+    # flacher Keil (vorne niedrig, hinten höher)
+    M.extrude("weiss", (0, 0, 0.36), [(-L * 0.5, 0.02), (-L * 0.5, 0.16), (-L * 0.15, 0.42), (L * 0.42, 0.5), (L * 0.5, 0.3), (L * 0.5, 0.02)], W * 0.78, "YZ")
+    M.extrude("akzent2", (0, 0, 0.37), [(-L * 0.49, 0.03), (-L * 0.49, 0.12), (L * 0.49, 0.12), (L * 0.49, 0.03)], W * 0.8, "YZ")  # Seitenstreifen
+    # Glaskanzel und Sitz
+    M.sphere("glas", (0, 0.1, 0.78), 0.46, 18, 6, zcut=0.0)
+    M.box("gummi", (0, 0.12, 0.86), (0.34, 0.3, 0.1))
+    M.box("dunkel", (0, 0.42, 0.98), (0.34, 0.08, 0.28), rot=(-15, 0, 0))
+    # Heckspoiler mit Mint-Leiste
+    for x in (-0.55, 0.55):
+        M.box("dunkel", (x, L * 0.42, 1.0), (0.06, 0.08, 0.3))
+    M.box("weiss", (0, L * 0.44, 1.16), (W * 0.82, 0.32, 0.05), rot=(8, 0, 0))
+    M.box("mint", (0, L * 0.44 + 0.16, 1.16), (W * 0.8, 0.02, 0.04))
+    # Lichtleiste vorne, Scheinwerfer, Rücklichter
+    M.box("mint", (0, -L * 0.5 - 0.005, 0.47), (W * 0.62, 0.02, 0.05))
+    lights(M, -L * 0.5 - 0.01, (-0.5, 0.5), 0.56, L * 0.5 + 0.01, (-0.55, 0.55), 0.7, 0.07)
+    beacon(M, (0.42, L * 0.2, 0.86), 0.18, "warn")
+    # Staubbehälter hinten
+    tank_h(M, (0, L * 0.3, 0.92), 0.16, 0.6, "akzent", 90, 1)
+    # breite Bürste vorne und zwei Seitenbesen
+    tool_brush(m, (0, -L * 0.62, 0.2), W * 1.15, 0.2)
+    for sx in (-1, 1):
+        x, y = sx * (W * 0.55), -L * 0.42
+        M.tube("stahl", (sx * W * 0.3, -L * 0.35, 0.36), (x, y, 0.12), 0.03, 8)
+        M.cyl("dunkel", (x, y, 0.04), 0.22, 0.05, 16)
+        for k in range(12):
+            a = 2 * math.pi * k / 12
+            M.box("akzent2" if k % 2 else "hell", (x + 0.2 * math.cos(a), y + 0.2 * math.sin(a), 0.03), (0.16, 0.025, 0.02), rot=(0, 0, math.degrees(a)))
+    for i, (x, y) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        wheel(m, i, (x * (W / 2 - ww / 2 + 0.06), y * L * 0.33, wr), wr, ww)
+    return m
+
+
 def v_sauger():
     m = Model("sauger", "Industriesauger", "Fahrzeuge"); M = m.body
     s = 1.15
@@ -3000,7 +3038,7 @@ def all_models():
         ("energy", b_energy), ("rtg", b_rtg), ("geo", b_geo), ("reactor", b_reactor),
         ("werkstatt", b_werkstatt), ("research", b_research), ("hangar", b_hangar), ("lifter", b_lifter), ("port", b_port),
         ("rig", b_rig), ("bagger", b_bagger),
-        ("staubi", v_staubi), ("buggy", v_buggy), ("sauger", v_sauger), ("truck", v_truck),
+        ("staubi", v_staubi), ("buggy", v_buggy), ("flitzer", v_flitzer), ("sauger", v_sauger), ("truck", v_truck),
         ("eisfraese", v_eisfraese), ("schlammraupe", v_schlammraupe), ("lavapanzer", v_lavapanzer),
         ("schwebe", v_schwebe), ("magnetgleiter", v_magnetgleiter), ("kryokoloss", v_kryokoloss),
         ("suchtrupp", lambda: v_buggy("suchtrupp", "Suchtrupp", "orange", crane=True)),

@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace LunarCleanup.UI
 {
-    public class Hud : MonoBehaviour
+    public partial class Hud : MonoBehaviour
     {
         public static Hud I;
         public Action<string> OnNav;              // Klick in der unteren Leiste
@@ -79,7 +79,7 @@ namespace LunarCleanup.UI
             I = this; UiKit.Init();
             root = UiKit.Rt(canvas, "SafeArea").Anchor(0, 0, 1, 1); root.gameObject.AddComponent<SafeAreaFitter>();
             floatLayer = UiKit.Rt(root, "Schwebetexte").Anchor(0, 0, 1, 1);
-            BuildTop(); BuildGoal(); BuildBottom(); BuildMenu(); BuildSheet(); BuildOffline();
+            BuildTop(); BuildGoal(); BuildBottom(); BuildDrive(); BuildMenu(); BuildSheet(); BuildOffline();
             /* Fabian 01.11.: Foto-Modus mit sichtbarem Knopf zum Zurückholen der Oberfläche (liegt außerhalb der ausgeblendeten Oberfläche) */
             { var pb = UiKit.Btn(canvas, "Foto-Modus beenden", () => OnPhotoExit?.Invoke(), new Color(.05f, .08f, .15f, .55f), 22); photoGo = pb.gameObject; photoCg = photoGo.AddComponent<CanvasGroup>();
               ((RectTransform)pb.transform).Anchor(0, 1, 0, 1, 24, -140, -330, 70);
@@ -601,7 +601,7 @@ namespace LunarCleanup.UI
         bool toastLow; PlanetData totFor; int totCells;
         void Update()
         {
-            if (Game.S == null) return; var ps = Game.Cur; var P = ps.P;
+            if (Game.S == null) return; var ps = Game.Cur; var P = ps.P; UpdateDrive();
             if (Game.NeedClass && !MenuOpen && sheetKind != "class") OpenSheet("class");
             if (Game.StoryNew && !MenuOpen && !SheetOpen && !Game.PuzzleQuiet && !Game.ToastBusy && Time.realtimeSinceStartup >= Game.StoryAfter) { Game.StoryNew = false; if (Game.SecretKnown(Game.Cur)) OpenSheet("secret"); } /* 08.11.: neuer Logbuch-Eintrag */ /* 05.11.: Klasse wählen ist Pflicht – auch in alten Hard-Spielständen */
             /* Fabian 02.11.: beim Abfangen Meldungen nach unten, damit sie keine Brocken verdecken */
