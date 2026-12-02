@@ -249,4 +249,5 @@ EN = {
 "Lunar Cleanup Tycoon · Version 0.5 (Beta) · Build 83 · Dezember 2026": "Lunar Cleanup Tycoon · Version 0.5 (beta) · Build 83 · December 2026",
 "Alle Rechte vorbehalten": "All rights reserved",
 "Dein eigener Putzflitzer: Tippe auf „Fahren“ und putz selbst über den Planeten. Mit Upgrades wird er schneller und breiter, später fliegt er als Putzgleiter.": "Your own Clean Racer: tap “Drive” and clean the planet yourself. Upgrades make it faster and wider, and later it flies as the Clean Glider.",
+"Datenschutz": "Privacy",
 }
