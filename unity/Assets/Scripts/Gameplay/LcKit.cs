@@ -336,6 +336,7 @@ namespace LunarCleanup.Gameplay
         const float FrontYaw = 180;
         public static Models.VehicleParts Vehicle(VehDef T, Color acc) => VehicleAt("Fahrzeuge/" + T.key, T.name, BodyOf(T, acc), T.fly);
         public static Models.VehicleParts Car(Color acc) => VehicleAt("Fahrzeuge/flitzer", "Putzflitzer", acc, false); /* 02.12.: dein eigenes Fahrzeug */
+        public static Models.VehicleParts Glider(Color acc) => VehicleAt("Fahrzeuge/gleiter", "Putzgleiter", acc, false); /* 02.12.: Ausbaustufe des Flitzers */
         public static Models.VehicleParts Team(Color acc) => VehicleAt("Fahrzeuge/suchtrupp", "Suchtrupp", acc, false);
         static Models.VehicleParts VehicleAt(string path, string name, Color body, bool fly)
         {
@@ -343,10 +344,10 @@ namespace LunarCleanup.Gameplay
             var vp = new Models.VehicleParts(); var g = new GameObject(name); vp.root = g; var t = g.transform;
             var m = Spawn(path, t, new Vector3(0, fly ? .6f : 0, 0), FrontYaw, body); // Schwebefahrzeuge gleiten knapp über dem Boden (auch über Seen)
             /* 02.12.: OBJ-Modelle (Putzflitzer) haben keine Drehpunkte je Teil – dann dreht jedes Teil um die Mitte seiner Form */
-            bool noPiv = path.EndsWith("flitzer"); Transform Sp(Transform p, Vector3 ax) { var h = Spinner(p, ax, Vector3.up); if (noPiv) { var r = p.GetComponentInChildren<Renderer>(); if (r) { p.SetParent(h.parent, true); h.position = r.bounds.center; p.SetParent(h, true); } } return h; }
+            bool noPiv = path.EndsWith("flitzer") || path.EndsWith("gleiter"); Transform Sp(Transform p, Vector3 ax) { var h = Spinner(p, ax, Vector3.up); if (noPiv) { var r = p.GetComponentInChildren<Renderer>(); if (r) { p.SetParent(h.parent, true); h.position = r.bounds.center; p.SetParent(h, true); } } return h; }
             var ws = new List<Transform>(); foreach (var w in Parts(m, "_Rad_")) ws.Add(Sp(w, t.right)); vp.wheels = ws.ToArray(); // Räder drehen um die Querachse
-            var tool = Part(m, "_Werkzeug"); if (tool) vp.tool = Sp(tool, noPiv ? t.right : AxisOf(tool, t.up));
-            var sw = new List<Transform>(); foreach (var b in Parts(m, "_Besen_")) sw.Add(Sp(b, t.up)); vp.sweep = sw.ToArray(); /* Seitenbesen drehen um die Hochachse */
+            var tool = Part(m, "_Werkzeug"); if (tool) vp.tool = Sp(tool, path.EndsWith("gleiter") ? t.up : noPiv ? t.right : AxisOf(tool, t.up));
+            var sw = new List<Transform>(); foreach (var b in Parts(m, "_Besen_")) sw.Add(Sp(b, t.up)); if (noPiv) foreach (var b in Parts(m, "_Rotor_")) sw.Add(Sp(b, t.up)); vp.sweep = sw.ToArray(); /* Seitenbesen drehen um die Hochachse */
             return vp;
         }
         public static Models.DroneParts Drone(Color acc, bool heavy)

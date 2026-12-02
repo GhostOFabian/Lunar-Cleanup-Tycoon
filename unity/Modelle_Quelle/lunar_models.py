@@ -1373,6 +1373,43 @@ def v_flitzer():
     return m
 
 
+def v_gleiter():
+    """Fabian 02.12.: Putzgleiter – das spätere Selbstfahr-Fluggerät. Vier Mantelpropeller, Glaskanzel, unten eine drehende Saugscheibe."""
+    m = Model("gleiter", "Putzgleiter", "Fahrzeuge"); M = m.body
+    L, W, z0 = 2.6, 1.3, 0.55
+    # Rumpf: flacher Tropfen
+    M.extrude("weiss", (0, 0, z0), [(-L * 0.5, 0.05), (-L * 0.45, 0.3), (-L * 0.1, 0.45), (L * 0.42, 0.38), (L * 0.5, 0.18), (L * 0.46, 0.0), (-L * 0.4, 0.0)], W, "YZ")
+    M.extrude("akzent2", (0, 0, z0 + 0.01), [(-L * 0.49, 0.06), (-L * 0.49, 0.14), (L * 0.49, 0.14), (L * 0.49, 0.06)], W * 1.02, "YZ")
+    M.sphere("glas", (0, -0.25, z0 + 0.38), 0.42, 18, 6, zcut=0.0)
+    M.box("gummi", (0, -0.2, z0 + 0.45), (0.3, 0.28, 0.08))
+    M.box("mint", (0, -L * 0.5 - 0.01, z0 + 0.18), (W * 0.6, 0.02, 0.05))
+    lights(M, -L * 0.5 - 0.02, (-0.38, 0.38), z0 + 0.24, L * 0.5, (-0.4, 0.4), z0 + 0.22, 0.07)
+    beacon(M, (0, L * 0.3, z0 + 0.4), 0.16, "warn")
+    # Heckflosse
+    M.extrude("weiss", (0, 0, z0 + 0.35), [(L * 0.25, 0.0), (L * 0.45, 0.42), (L * 0.52, 0.42), (L * 0.5, 0.0)], 0.06, "YZ")
+    M.box("mint", (0, L * 0.49, z0 + 0.76), (0.07, 0.12, 0.04))
+    # vier Mantelpropeller an Auslegern
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        x, y, z = sx * 1.25, sy * 0.95, z0 + 0.2
+        M.tube("stahl", (sx * W * 0.4, sy * 0.6, z0 + 0.25), (x - sx * 0.42, y - sy * 0.1, z + 0.1), 0.05, 8)
+        M.lathe("dunkel", (x, y, z), [(0.5, 0.0), (0.5, 0.22), (0.43, 0.22), (0.43, 0.0)], 28, closed_loop=True)
+        M.lathe("mint", (x, y, z + 0.215), [(0.5, 0.0), (0.5, 0.02), (0.43, 0.02), (0.43, 0.0)], 28, closed_loop=True)
+        M.box("stahl", (x, y, z + 0.06), (0.86, 0.04, 0.03))
+        R = m.part("Rotor_%d" % i, (x, y, z + 0.12))
+        R.cyl("akzent", (x, y, z + 0.08), 0.07, 0.1, 10)
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + (0.5 if i % 2 else 0)
+            R.box("hell", (x + 0.2 * math.cos(a), y + 0.2 * math.sin(a), z + 0.13), (0.38, 0.08, 0.015), rot=(12, 0, math.degrees(a)))
+    # Saugscheibe unten (dreht)
+    M.cyl("stahl", (0, 0.1, z0 - 0.18), 0.12, 0.2, 12)
+    T = m.part("Werkzeug", (0, 0.1, z0 - 0.22))
+    T.cyl("dunkel", (0, 0.1, z0 - 0.26), 0.55, 0.06, 28)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        T.box("mint" if k % 2 else "akzent2", (0.33 * math.cos(a), 0.1 + 0.33 * math.sin(a), z0 - 0.28), (0.42, 0.07, 0.04), rot=(0, 0, math.degrees(a)))
+    return m
+
+
 def v_sauger():
     m = Model("sauger", "Industriesauger", "Fahrzeuge"); M = m.body
     s = 1.15
@@ -3048,7 +3085,7 @@ def all_models():
         ("energy", b_energy), ("rtg", b_rtg), ("geo", b_geo), ("reactor", b_reactor),
         ("werkstatt", b_werkstatt), ("research", b_research), ("hangar", b_hangar), ("lifter", b_lifter), ("port", b_port),
         ("rig", b_rig), ("bagger", b_bagger),
-        ("staubi", v_staubi), ("buggy", v_buggy), ("flitzer", v_flitzer), ("sauger", v_sauger), ("truck", v_truck),
+        ("staubi", v_staubi), ("buggy", v_buggy), ("flitzer", v_flitzer), ("gleiter", v_gleiter), ("sauger", v_sauger), ("truck", v_truck),
         ("eisfraese", v_eisfraese), ("schlammraupe", v_schlammraupe), ("lavapanzer", v_lavapanzer),
         ("schwebe", v_schwebe), ("magnetgleiter", v_magnetgleiter), ("kryokoloss", v_kryokoloss),
         ("suchtrupp", lambda: v_buggy("suchtrupp", "Suchtrupp", "orange", crane=True)),

@@ -28,7 +28,7 @@ namespace LunarCleanup.UI
             if (!driveBtn) return; bool open = Game.DriveOpen && !MenuOpen;
             if (driveBtn.activeSelf != open && Game.Icp == null) driveBtn.SetActive(open);
             if (!open && Game.Driving) Game.StopDrive();
-            bool d = Game.Driving; string t = d ? "Aussteigen" : "Fahren"; if (driveLbl != t) { driveLbl = t; driveTxt.text = t; }
+            bool d = Game.Driving; string t = d ? (Game.Flying ? "Landen" : "Aussteigen") : Game.Flying ? "Fliegen" : "Fahren"; if (driveLbl != t) { driveLbl = t; driveTxt.text = t; }
             driveIcon.color = d ? Pal.Ink : Pal.Clean; driveBtn.GetComponent<Image>().color = d ? new Color(.2f, .55f, .47f, .95f) : Pal.Glass;
             bool show = d && !SheetOpen; if (stickGo.activeSelf != show) stickGo.SetActive(show); if (!show) DriveStick = Vector2.zero;
         }

@@ -13,7 +13,7 @@ namespace LunarCleanup.Core
         public static bool Hard;
         public const double HARD_PRICE = 1; /* 04.11.: war ×3 – zu viel Geld im Hard Mode */
         const string HardKey = "LunarCleanup.Hard", HardOpenKey = "LunarCleanup.HardOpen";
-        static readonly string[] HardNoCat = { "Fahrzeuge", "Drohnen", "Tiefenabbau", "Strahlenschutz", "Außenlager" };
+        static readonly string[] HardNoCat = { "Fahrzeuge", "Putzflitzer", "Drohnen", "Tiefenabbau", "Strahlenschutz", "Außenlager" };
         static readonly string[] HardNoBld = { "werkstatt", "hangar", "lifter" };
         /// <summary>Beim Start: zuletzt gespielter Modus.</summary>
         public static void InitHard() { Hard = PlayerPrefs.GetInt(HardKey, 0) == 1 && PlayerPrefs.GetInt(HardOpenKey, 0) == 1; }

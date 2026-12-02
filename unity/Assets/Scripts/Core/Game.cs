@@ -334,7 +334,7 @@ namespace LunarCleanup.Core
         public static float RohCap(PState ps) => Uv("rohcap", ps) * BlF(ps, "roh") * ExpF(ps) * SpecF(ps, "store");
         public static float ProdCap(PState ps) => Uv("prodcap", ps) * BlF(ps, "prod") * ExpF(ps) * SpecF(ps, "store");
         public static float SellCap(PState ps) => Uv("sellcap", ps) * BlF(ps, "sell") * (Platform.Owned("cargo2") ? 1.5f : 1);
-        public static float HandCap() => Uv("handcap") * HandF; /* 03.11.: Magnet-Behälter */
+        public static float HandCap() => Uv("handcap") * HandF * (Driving ? Uv("ctank") : 1); /* 02.12.: Bordtank im Putzflitzer */ /* 03.11.: Magnet-Behälter */
         public static float Sum(float[] a) { float s = 0; for (int i = 0; i < a.Length; i++) s += a[i]; return s; }
         public static float RohSum(PState ps) { float s = 0; foreach (int m in GameData.Raw) s += ps.sv.roh[m]; return s; }
         /// <summary>Fabian 11.11.: Ware, die für Besucher-Bestellungen bereitliegt, steht im Bestellfach – sie zählt nicht gegen den Platz im Produktlager.

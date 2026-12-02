@@ -30,7 +30,10 @@ namespace LunarCleanup.Core
                 if (best < 0) return "nichts zu putzen (" + near.Count + " verschmutzt)";
             } var to = pd.cells[best].c; var nd = Vector3.Slerp(d, to, .8f).normalized; var nh = (to - nd * Vector3.Dot(to, nd)).normalized; SetCar(ps, nd, nh); StartDrive(); DevStick = new Vector2(0, 1); return "Zelle " + best;
         }
+        public static string DevFly() { Cur.upg["cfly"] = Lvl("cfly") >= 1 ? 0 : 1; return Flying ? "Gleiter an" : "Gleiter aus"; }
         public static string DevDriveOut() { DevStick = Vector2.zero; StopDrive(); return "ausgestiegen"; }
+        /// <summary>Putzgleiter freigeschaltet (letztes Flitzer-Upgrade auf diesem Planeten): fliegt über Gebäude, schneller und breiter.</summary>
+        public static bool Flying => Lvl("cfly") >= 1;
         public static bool DriveOpen => !Hard && !Tut;
         /// <summary>Position und Fahrtrichtung des Flitzers auf dem aktuellen Planeten (Einheitsvektoren). Startet neben dem Parkplatz.</summary>
         public static void CarPose(PState ps, out Vector3 d, out Vector3 h)
@@ -45,7 +48,7 @@ namespace LunarCleanup.Core
             else { d = new Vector3(c[0], c[1], c[2]).normalized; h = new Vector3(c[3], c[4], c[5]); h = (h - d * Vector3.Dot(h, d)).normalized; }
         }
         static void SetCar(PState ps, Vector3 d, Vector3 h) { ps.sv.car = new[] { d.x, d.y, d.z, h.x, h.y, h.z }; }
-        public static bool StartDrive() { if (!DriveOpen) return Fail(Hard ? "Im Hard Mode gibt es keine Fahrzeuge" : "Erst nach dem Tutorial"); Driving = true; DriveV = 0; BeginStroke(); Attend(); if (!S.drvSeen) { S.drvSeen = true; Toast("Dein Putzflitzer! Lenk mit dem Stick links – er putzt mit deinem Handgerät, nur breiter und stärker", "good"); } return true; }
+        public static bool StartDrive() { if (!DriveOpen) return Fail(Hard ? "Im Hard Mode gibt es keine Fahrzeuge" : "Erst nach dem Tutorial"); Driving = true; DriveV = 0; BeginStroke(); Attend(); if (Flying && !S.flySeen) { S.flySeen = true; Toast("Dein Putzgleiter! Er fliegt über Gebäude hinweg und putzt mit der Saugscheibe unten", "good"); } if (!S.drvSeen) { S.drvSeen = true; Toast("Dein Putzflitzer! Lenk mit dem Stick links – er putzt mit deinem Handgerät, nur breiter und stärker", "good"); } return true; }
         public static void StopDrive() { Driving = false; DriveV = 0; }
         /// <summary>Steht an dieser Stelle ein Gebäude im Weg? (Grundfläche + 0,8 m)</summary>
         static bool Blocked(PState ps, Vector3 d)
@@ -64,17 +67,17 @@ namespace LunarCleanup.Core
             if (mag > .12f && want.sqrMagnitude > 1e-6f)
             {
                 want.Normalize(); float ang = Vector3.SignedAngle(h, want, d);
-                float rate = DRIVE_TURN_DEG * (Mathf.Abs(DriveV) < 1.5f ? 1.25f : 1f), step = Mathf.Clamp(ang, -rate * dt, rate * dt);
+                float rate = DRIVE_TURN_DEG * Uv("csteer") * (Flying ? 1.15f : 1) * (Mathf.Abs(DriveV) < 1.5f ? 1.25f : 1f), step = Mathf.Clamp(ang, -rate * dt, rate * dt);
                 h = Quaternion.AngleAxis(step, d) * h;
                 float align = Mathf.Clamp01((Mathf.Cos(Mathf.Abs(ang - step) * Mathf.Deg2Rad) + .35f) / 1.35f); /* schaut er schon grob hin, fährt er los */
-                target = Mathf.Clamp01((mag - .12f) / .75f) * DRIVE_SPEED * align;
+                target = Mathf.Clamp01((mag - .12f) / .75f) * DRIVE_SPEED * Uv("cspeed") * (Flying ? 1.5f : 1) * align;
             }
             DriveV = Mathf.MoveTowards(DriveV, target, (target > DriveV ? 11f : 18f) * dt);
             if (DriveV > .01f)
             {
                 float stepM = DriveV * dt; Vector3 Move(Vector3 dir) => (Quaternion.AngleAxis(stepM / pd.R * Mathf.Rad2Deg, Vector3.Cross(d, dir)) * d).normalized;
                 var nd = Move(h); bool moved = false;
-                if (!Blocked(ps, nd) || Blocked(ps, d)) { h = Quaternion.FromToRotation(d, nd) * h; d = nd; moved = true; }
+                if (Flying || !Blocked(ps, nd) || Blocked(ps, d)) { h = Quaternion.FromToRotation(d, nd) * h; d = nd; moved = true; }
                 else foreach (float a in new[] { 35f, -35f, 70f, -70f })   /* an der Gebäudekante entlanggleiten */
                 {
                     var dir = Quaternion.AngleAxis(a, d) * h; var nd2 = Move(dir); if (Blocked(ps, nd2)) continue;
@@ -85,8 +88,8 @@ namespace LunarCleanup.Core
             h = (h - d * Vector3.Dot(h, d)).normalized; SetCar(ps, d, h); Attend();
             if (DriveV < .3f) return 0;
             /* Bürste vorne über die ganze Breite: drei Wischpunkte */
-            var side = Vector3.Cross(d, h).normalized; float br = 1.1f / pd.R, ahead = 1.6f / pd.R, total = 0;
-            DriveRF = DRIVE_RF; DrivePF = DRIVE_PF;
+            float wk = Uv("cwidth") * (Flying ? 1.4f : 1); var side = Vector3.Cross(d, h).normalized; float br = 1.1f * wk / pd.R, ahead = (Flying ? 0 : 1.6f) / pd.R, total = 0;
+            DriveRF = DRIVE_RF * wk; DrivePF = DRIVE_PF * Uv("cpower");
             try { for (int k = -1; k <= 1; k++) { var p = (d + h * ahead + side * br * k).normalized; total += Stroke(p, dt / 3f, out _); FindWipe(p, dt / 3f); } }
             finally { DriveRF = 1; DrivePF = 1; }
             return total;

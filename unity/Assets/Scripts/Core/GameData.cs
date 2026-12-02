@@ -97,6 +97,7 @@ namespace LunarCleanup.Core
                 var u = new UpgDef { id = J.S(o, "id"), cat = J.S(o, "cat"), name = J.S(o, "name"), res = J.S(o, "res"), label = J.S(o, "label"), loc = J.B(o, "loc"), hide = J.B(o, "hide"), done = J.B(o, "done"), rad = J.B(o, "rad"), baseCost = J.F(o, "base"), grow = J.F(o, "grow"), max = J.I(o, "max"), stage = J.I(o, "stage"), vals = J.Dv(J.G(o, "vals")), show = ToStrings(J.G(o, "show")) };
                 Upg.Add(u); Up[u.id] = u;
             }
+            AddCarUpgrades();
             foreach (var kv in J.O(J.G(root, "vt")))
             {
                 var o = kv.Value; VehOrder.Add(kv.Key);
@@ -211,6 +212,23 @@ namespace LunarCleanup.Core
         public static Color IntC(int v) => new Color(((v >> 16) & 255) / 255f, ((v >> 8) & 255) / 255f, (v & 255) / 255f);
 
         public static UpgDef U(string id) => Up[id];
+        /// <summary>Fabian 02.12.: Upgrades für den Putzflitzer – auf jedem Planeten eigene Stufen (loc). Der Putzgleiter ist die letzte Ausbaustufe.</summary>
+        static void AddCarUpgrades()
+        {
+            void A(string id, string name, string label, float b, float g, int max, int stage, float step, float v0 = 1)
+            {
+                var vals = new double[max + 1]; var show = new string[max + 1];
+                for (int i = 0; i <= max; i++) { vals[i] = v0 + step * i; show[i] = "×" + vals[i].ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("de-DE")); }
+                var u = new UpgDef { id = id, cat = "Putzflitzer", name = name, label = label, res = "", loc = true, baseCost = b, grow = g, max = max, stage = stage, vals = vals, show = show }; Upg.Add(u); Up[id] = u;
+            }
+            A("cspeed", "Turbo-Antrieb", "Tempo", 120, 1.65f, 10, 0, .1f);
+            A("cpower", "Hochdruck-Bürsten", "Putzkraft", 180, 1.65f, 12, 0, .2f);
+            A("cwidth", "Breitere Walze", "Bürstenbreite", 150, 1.7f, 10, 0, .08f);
+            A("csteer", "Servolenkung", "Wendigkeit", 140, 1.8f, 6, 0, .1f);
+            A("ctank", "Bordtank", "Behälter beim Fahren", 260, 1.7f, 10, 2, .2f);
+            var fly = new UpgDef { id = "cfly", cat = "Putzflitzer", name = "Putzgleiter", label = "Fliegen statt fahren", res = "", loc = true, baseCost = 40000, grow = 1, max = 1, stage = 4, vals = new double[] { 0, 1 }, show = new[] { "nein", "ja" } };
+            Upg.Add(fly); Up[fly.id] = fly;
+        }
         public static string MachName(string pid, string id) { var L = Lines[pid]; return L.names.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n) ? n : Bld[id].name; }
     }
 }

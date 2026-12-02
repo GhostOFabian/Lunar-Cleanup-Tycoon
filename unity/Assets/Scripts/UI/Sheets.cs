@@ -437,7 +437,7 @@ namespace LunarCleanup.UI
         static void Upgrades(Hud h)
         {
             h.Tabs("Hand", "Fahrzeuge", "Anlagen", "Wirtschaft");
-            string[][] groups = { new[] { "Handgerät", "Basis" }, new[] { "Fahrzeuge", "Drohnen" }, new[] { "Entladestationen", "Förderbänder", "Maschinen", "Lager", "Außenlager" }, new[] { "Wirtschaft", "Verkauf", "Tiefenabbau", "Strahlenschutz" } };
+            string[][] groups = { new[] { "Handgerät", "Basis" }, new[] { "Putzflitzer", "Fahrzeuge", "Drohnen" }, new[] { "Entladestationen", "Förderbänder", "Maschinen", "Lager", "Außenlager" }, new[] { "Wirtschaft", "Verkauf", "Tiefenabbau", "Strahlenschutz" } };
             int tab = Mathf.Clamp(h.Tab, 0, groups.Length - 1);
             if (tab == 0) h.Note("Handgerät und Wirtschaft gelten überall. Fahrzeug- und Anlagen-Upgrades baust du auf jedem Planeten neu auf.");
             var maxed = new List<string>();
