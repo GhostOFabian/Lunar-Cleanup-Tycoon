@@ -9,6 +9,7 @@
 - Nachbearbeitung läuft jetzt über `IPostprocessBuildWithReport` (das alte `[PostProcessBuild]` wurde nicht mehr aufgerufen): Info.plist ohne Verschlüsselungsfrage, StoreKit, Game Center, iCloud.
 - Menü **Xcode: ohne Signieren prüfen** / **Xcode: archivieren und zu TestFlight hochladen** (`Editor/XcodeRun.cs`, Ausgabe `Temp/xcode.log`).
 - Datenschutz: https://ghostofabian.github.io/Lunar-Cleanup-Tycoon/datenschutz.html · Support: …/support.html
+- **02.12. 20:05: Mitgliedschaft aktiv (Team RULPUY392S). App in App Store Connect angelegt (Apple-ID 6842139716, SKU lunarcleanup, Deutsch). Build 0.5 (87) hochgeladen, TestFlight-Gruppe „Team“ (intern, automatische Verteilung) mit Fabian.**
 - Offen (nach Freischaltung): Team-ID des bezahlten Teams prüfen, App in App Store Connect anlegen, Vereinbarung „Bezahlte Apps“ (Bank/Steuer, Fabian), Produkte + Game Center anlegen, hochladen, interne Tester.
 
 # App Store – Vorbereitung (Stand 09.11.2026)
