@@ -72,16 +72,6 @@ Pm 0.20
 d 1
 illum 2
 
-newmtl LC_kupfer
-Kd 0.7216 0.4510 0.2000
-Ka 0 0 0
-Ks 0.5 0.5 0.5
-Ns 595
-Pr 0.35
-Pm 0.90
-d 1
-illum 2
-
 newmtl LC_lampe
 Kd 1.0000 0.9412 0.7843
 Ka 0 0 0
@@ -103,26 +93,6 @@ Pm 0.00
 d 1
 illum 2
 Ke 0.4353 0.9490 0.8235
-
-newmtl LC_platte
-Kd 0.2902 0.3137 0.3765
-Ka 0 0 0
-Ks 0.5 0.5 0.5
-Ns 280
-Pr 0.70
-Pm 0.20
-d 1
-illum 2
-
-newmtl LC_rost
-Kd 0.5412 0.2902 0.1647
-Ka 0 0 0
-Ks 0.5 0.5 0.5
-Ns 189
-Pr 0.80
-Pm 0.40
-d 1
-illum 2
 
 newmtl LC_rot
 Kd 0.8863 0.3333 0.2275

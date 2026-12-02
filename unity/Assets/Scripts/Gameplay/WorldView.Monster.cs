@@ -55,12 +55,22 @@ namespace LunarCleanup.Gameplay
             monHead = Hinge(monBody, "_Kopf", -1); monArm0 = Hinge(monBody, "_Arm_0", 1); monArm1 = Hinge(monBody, "_Arm_1", 1); monLeg0 = Hinge(monBody, "_Bein_0", 1); monLeg1 = Hinge(monBody, "_Bein_1", 1);
             monLast = pd.Surf(m.d); monBody.position = monLast; monPhase = 0;
         }
-        /// <summary>Gelenk für ein Modellteil (OBJ hat keine Drehpunkte): mode 1 = oben (Schulter/Hüfte), −1 = unten (Hals), 0 = Mitte.</summary>
+        /// <summary>Gelenk für ein Modellteil (OBJ hat keine Drehpunkte): mode 1 = oben (Schulter/Hüfte), −1 = unten (Hals), 0 = Mitte, 2 = Drehkranz (Turm).</summary>
         Transform Hinge(Transform root, string suffix, int mode)
         {
             var p = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith(suffix)); if (!p) return null;
             var r = p.GetComponentInChildren<Renderer>(); var b = r ? r.bounds : new Bounds(p.position, Vector3.zero);
             var piv = mode == 1 ? new Vector3(b.center.x, b.max.y - b.size.y * .1f, b.center.z) : mode == -1 ? new Vector3(b.center.x, b.min.y, b.center.z) : b.center;
+            if (mode == 2) /* Turm: Mitte des Drehkranzes (unterste Punkte), nicht die Mitte mit Kanone */
+            {
+                var mf = p.GetComponentInChildren<MeshFilter>();
+                if (mf && mf.sharedMesh)
+                {
+                    var vs = mf.sharedMesh.vertices; var tf = mf.transform; float lo = float.MaxValue; foreach (var v in vs) lo = Mathf.Min(lo, Vector3.Dot(tf.TransformPoint(v), root.up));
+                    Vector3 sum = Vector3.zero; int n = 0; foreach (var v in vs) { var w = tf.TransformPoint(v); if (Vector3.Dot(w, root.up) < lo + .06f) { sum += w; n++; } }
+                    if (n > 0) piv = sum / n;
+                }
+            }
             var h = new GameObject(p.name + "_Gelenk").transform; h.SetParent(p.parent, false); h.position = piv; h.rotation = root.rotation; p.SetParent(h, true); hinge0[h] = h.localRotation; return h;
         }
         void Swing(Transform h, float x, float z = 0, float y = 0) { if (h && hinge0.TryGetValue(h, out var q)) h.localRotation = q * Quaternion.Euler(x, y, z); }
@@ -117,7 +127,7 @@ namespace LunarCleanup.Gameplay
             string path = "Einsatz/" + x.type; if (!LcKit.Has(path)) return null;
             var v = new UnitView(); v.root = new GameObject(x.type + " #" + x.id).transform; v.root.SetParent(monRoot, false);
             LcKit.Spawn(path, v.root, Vector3.zero, 180, ps.P.col0, null, x.type == "jet" ? 1.1f : 1f);
-            v.turret = Hinge(v.root, "_Turm", 0); v.rotor = Hinge(v.root, "_Rotor_0", 0); v.tail = Hinge(v.root, "_Heckrotor", 0);
+            v.turret = Hinge(v.root, "_Turm", 2); v.rotor = Hinge(v.root, "_Rotor_0", 0); v.tail = Hinge(v.root, "_Heckrotor", 0);
             foreach (var w in v.root.GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains("_Rad_") && !t.name.EndsWith("_Gelenk")).ToList()) { var h = Hinge(v.root, w.name.Substring(w.name.IndexOf("_Rad_")), 0); if (h) v.wheels.Add(h); }
             var u = Game.UnitOf(x.type);
             if (u != null && u.dps > 0)

@@ -3113,83 +3113,154 @@ def m_rostgolem():
 
 
 def e_panzer():
-    """Wasserwerfer-Panzer: Kettenwanne, Wassertank hinten, drehbarer Turm mit Wasserkanone (Teil „Turm“)."""
+    """Wasserwerfer-Panzer (2. Fassung): Ketten mit Laufrollen (Rad_n drehen), Schürzen in Einsatz-Lackierung, Blaulicht-Balken,
+    Wassertank hinten, drehbarer Turm mit Sichtscheibe, Wasserkanone und Suchscheinwerfer (Teil „Turm“)."""
     m = Model("panzer", "Wasserwerfer-Panzer", "Einsatz"); M = m.body
-    L, W = 3.0, 1.9
+    L, W = 3.2, 2.1; tx = W / 2 - 0.27
+    belt = [(-L / 2, 0.3), (-L / 2 + 0.12, 0.1), (-L / 2 + 0.35, 0.0), (L / 2 - 0.35, 0.0), (L / 2 - 0.12, 0.1), (L / 2, 0.3), (L / 2 - 0.1, 0.52), (L / 2 - 0.3, 0.6), (-L / 2 + 0.3, 0.6), (-L / 2 + 0.1, 0.52)]
+    k = 0
     for sx in (-1, 1):
-        x = sx * (W / 2 - 0.22)
-        M.extrude("gummi", (x, 0, 0), [(-L / 2, 0.25), (-L / 2 + 0.25, 0.0), (L / 2 - 0.25, 0.0), (L / 2, 0.25), (L / 2 - 0.2, 0.55), (-L / 2 + 0.2, 0.55)], 0.42, "YZ")
-        for k in range(5):
-            m.part("Rad_%d" % (k + (0 if sx < 0 else 5)), (x, -L / 2 + 0.4 + k * 0.55, 0.27)).cyl("stahl", (x - 0.23, -L / 2 + 0.4 + k * 0.55, 0.27), 0.2, 0.46, 12, rot=(0, 90, 0))
-        M.box("akzent2", (x, 0, 0.6), (0.48, L * 0.92, 0.08))
-    M.box("hell", (0, 0.05, 0.75), (W - 0.5, L * 0.9, 0.55))
-    M.extrude("hell", (0, 0, 0.75), [(-L * 0.47, 0.0), (-L * 0.5, 0.28), (-L * 0.38, 0.28)], W - 0.5, "YZ")
-    M.box("rot", (0, -L * 0.47, 0.95), (W - 0.6, 0.06, 0.12))
-    lights(M, -L * 0.5, (-0.45, 0.45), 0.85, L * 0.46, (-0.5, 0.5), 0.9, 0.07)
-    M.cyl("wasser", (0, L * 0.3, 1.0), 0.45, 0.9, 20, rot=(0, 90, 0))  # Wassertank quer
-    M.cyl("glas", (-0.46, L * 0.3, 1.0), 0.47, 0.92, 20, rot=(0, 90, 0))
-    for sx in (-1, 1):
-        M.cyl("stahl", (sx * 0.47, L * 0.3, 1.0), 0.48, 0.04, 20, rot=(0, 90, 0))
-    beacon(M, (0.55, L * 0.42, 1.3), 0.35, "glas")
-    T = m.part("Turm", (0, -0.25, 1.05))
-    T.cyl("weiss", (0, -0.25, 1.02), 0.6, 0.32, 20)
-    T.box("akzent", (0, -0.2, 1.38), (0.7, 0.8, 0.12))
-    T.tube("stahl", (0, -0.45, 1.25), (0, -1.75, 1.45), 0.09, 12)
-    T.cyl("mint", (0, -1.75, 1.45), 0.12, 0.1, 12, R=None, rot=(90, 0, 0))
-    T.sphere("glas", (0.25, 0.05, 1.45), 0.2, 12, 6, zcut=0.0)
+        x = sx * tx
+        M.extrude("gummi", (x, 0, 0), belt, 0.5, "YZ")
+        for i in range(16):  # Kettenglieder oben
+            M.box("dunkel", (x, -L / 2 + 0.35 + i * (L - 0.7) / 15, 0.61), (0.52, 0.09, 0.03))
+        for i in range(5):  # Laufrollen außen (drehen)
+            y = -L / 2 + 0.45 + i * (L - 0.9) / 4
+            R = m.part("Rad_%d" % k, (x + sx * 0.26, y, 0.3)); k += 1
+            R.cyl("stahl", (x + sx * 0.25, y, 0.3), 0.21, 0.05, 14, rot=(0, 90, 0))
+            R.cyl("dunkel", (x + sx * 0.29, y, 0.3), 0.08, 0.03, 8, rot=(0, 90, 0))
+            R.box("akzent", (x + sx * 0.305, y, 0.3), (0.01, 0.3, 0.05))
+        # Schürze über der Kette mit Lackierung
+        M.box("weiss", (x + sx * 0.04, 0.05, 0.72), (0.58, L * 0.86, 0.2))
+        M.box("rot", (x + sx * 0.33, 0.05, 0.72), (0.02, L * 0.84, 0.08))
+        M.box("akzent", (x + sx * 0.33, -L * 0.3, 0.72), (0.025, 0.35, 0.14))
+    # Wanne mit schräger Front
+    M.box("hell", (0, 0.1, 0.78), (W - 0.62, L * 0.86, 0.36))
+    M.extrude("weiss", (0, 0, 0), [(-L * 0.47, 0.62), (-L * 0.3, 1.02), (L * 0.2, 1.02), (L * 0.2, 0.62)], W - 0.5, "YZ")
+    M.box("dunkel", (0, -L * 0.455, 0.78), (W - 0.9, 0.04, 0.2))  # Kühlergrill
+    for i in range(5):
+        M.box("stahl", (0, -L * 0.465, 0.71 + i * 0.035), (W - 0.95, 0.02, 0.012))
+    M.box("stahl", (0, -L * 0.49, 0.55), (W - 0.3, 0.12, 0.12))  # Stoßstange
+    lights(M, -L * 0.47, (-0.6, 0.6), 0.85, None, None, None, 0.07)
+    # Blaulicht-Balken
+    M.box("dunkel", (0, L * 0.3, 1.77), (1.1, 0.22, 0.07))  # auf dem Tank, gut sichtbar
+    for i, mat in enumerate(("glas", "warn", "glas", "warn", "glas")):
+        M.box(mat, (-0.44 + i * 0.22, L * 0.3, 1.84), (0.18, 0.18, 0.1))
+    # Wassertank hinten mit Bändern, Deckel und Füllstand
+    M.cyl("wasser", (-0.75, L * 0.3, 1.25), 0.5, 1.5, 22, rot=(0, 90, 0))
+    for x in (-0.76, -0.25, 0.25, 0.74):
+        M.cyl("stahl", (x, L * 0.3, 1.25), 0.52, 0.05, 22, rot=(0, 90, 0))
+    M.cyl("stahl", (0.62, L * 0.3 + 0.25, 1.68), 0.12, 0.08, 12)
+    M.box("mint", (0.77, L * 0.3, 1.25), (0.02, 0.08, 0.6))
+    M.box("hell", (0, L * 0.3, 0.88), (W - 0.6, 1.0, 0.2))
+    # Schlauchtrommel und Leiter
+    M.cyl("rot", (-0.86, -0.2, 1.1), 0.22, 0.12, 16, rot=(0, 90, 0)); M.cyl("dunkel", (-0.86, -0.2, 1.1), 0.1, 0.14, 10, rot=(0, 90, 0))
+    for sx in (-0.25, 0.25):
+        M.tube("stahl", (sx, L * 0.5, 0.6), (sx, L * 0.55, 1.6), 0.025, 6)
+    for i in range(4):
+        M.tube("stahl", (-0.25, L * 0.5 + 0.0125 * i * 4, 0.75 + i * 0.25), (0.25, L * 0.5 + 0.0125 * i * 4, 0.75 + i * 0.25), 0.02, 6)
+    M.box("warn", (0.75, L * 0.5, 0.88), (0.18, 0.03, 0.08)); M.box("warn", (-0.75, L * 0.5, 0.88), (0.18, 0.03, 0.08))
+    # Turm
+    T = m.part("Turm", (0, -0.25, 1.02))
+    T.cyl("dunkel", (0, -0.25, 1.0), 0.72, 0.08, 24)
+    T.lathe("weiss", (0, -0.25, 1.06), [(0.68, 0), (0.66, 0.3), (0.5, 0.46), (0.0, 0.48)], 24)
+    T.lathe("rot", (0, -0.25, 1.06), [(0.69, 0.12), (0.69, 0.2)], 24, cap0=False, cap1=False)
+    T.box("glas", (0, -0.82, 1.34), (0.62, 0.06, 0.2), rot=(-25, 0, 0))  # Sichtscheibe
+    T.box("stahl", (0, -0.85, 1.3), (0.34, 0.3, 0.26))  # Lafette
+    T.tube("stahl", (0, -0.95, 1.33), (0, -2.0, 1.52), 0.11, 14, r2=0.08)
+    T.tube("mint", (0, -1.84, 1.495), (0, -1.9, 1.505), 0.118, 14)
+    T.tube("dunkel", (0, -2.0, 1.52), (0, -2.15, 1.55), 0.1, 14, r2=0.05)
+    T.pipe("rot", [(0.3, 0.1, 1.3), (0.25, -0.5, 1.5), (0.08, -1.2, 1.5)], 0.04)
+    T.cyl("dunkel", (-0.45, -0.6, 1.45), 0.1, 0.18, 10, rot=(90, 0, 0)); T.sphere("lampe", (-0.45, -0.79, 1.45), 0.08, 10, 5)
+    beacon(T, (0.35, 0.05, 1.5), 0.45, "glas")
     return m
 
 
 def e_heli():
-    """Sprüh-Helikopter: Kanzel, Heckausleger, Hauptrotor (Rotor_0), Heckrotor, Kufen, Sprühbalken unten."""
+    """Sprüh-Helikopter (2. Fassung): stromlinienförmiger Rumpf mit Glaskanzel, Einsatz-Streifen, Triebwerk mit Auspuff,
+    Leitwerk, Kufen, Wasserwanne mit Sprühbalken. Teile: Rotor_0 (Hauptrotor), Heckrotor."""
     m = Model("heli", "Sprüh-Helikopter", "Einsatz"); M = m.body
-    z0 = 0.6
-    M.sphere("weiss", (0, -0.1, z0 + 0.65), 0.85, 20, 10)
-    M.sphere("glas", (0, -0.55, z0 + 0.75), 0.6, 18, 8, zcut=-0.2)
-    M.box("akzent2", (0, 0.1, z0 + 0.4), (1.2, 1.2, 0.12))
-    M.tube("weiss", (0, 0.6, z0 + 0.8), (0, 2.6, z0 + 1.05), 0.2, 12, r2=0.09)
-    M.extrude("akzent", (0, 0, 0), [(2.4, z0 + 1.0), (2.75, z0 + 1.65), (2.85, z0 + 1.65), (2.7, z0 + 1.0)], 0.06, "YZ")
+    zc = 1.05
+    body = [(0.35, 0), (0.6, 0.3), (0.74, 0.85), (0.74, 1.45), (0.62, 1.9), (0.38, 2.2), (0.0, 2.38)]
+    M.lathe("weiss", (0, 1.0, zc), body, 22, rot=(90, 0, 0))
+    M.lathe("glas", (0, 1.0, zc), [(0.755, 1.35), (0.64, 1.9), (0.4, 2.2), (0.0, 2.39)], 22, rot=(90, 0, 0), a0=15, a1=165, cap0=False)
+    M.lathe("rot", (0, 1.0, zc), [(0.75, 0.5), (0.75, 0.72)], 22, rot=(90, 0, 0), cap0=False, cap1=False)
+    M.lathe("akzent", (0, 1.0, zc), [(0.752, 0.78), (0.752, 0.86)], 22, rot=(90, 0, 0), cap0=False, cap1=False)
+    for sx in (-1, 1):  # Schiebetür
+        M.box("dunkel", (sx * 0.72, 0.15, zc + 0.05), (0.02, 0.7, 0.55))
+        M.box("glas", (sx * 0.735, 0.15, zc + 0.2), (0.02, 0.45, 0.22))
+    # Heckausleger, Leitwerk
+    M.tube("weiss", (0, 0.95, zc + 0.2), (0, 3.35, zc + 0.45), 0.24, 14, r2=0.1)
+    M.tube("rot", (0, 2.2, zc + 0.335), (0, 2.45, zc + 0.36), 0.18, 14, r2=0.17)
+    M.extrude("akzent", (0, 0, 0), [(3.0, zc + 0.35), (3.4, zc + 1.15), (3.6, zc + 1.15), (3.5, zc + 0.35)], 0.07, "YZ")
+    M.box("akzent", (0, 2.95, zc + 0.42), (1.05, 0.28, 0.05))
+    M.sphere("warn", (0, 3.58, zc + 1.18), 0.05, 8, 4)
+    # Triebwerk oben
+    M.box("hell", (0, 0.55, zc + 0.78), (0.72, 1.1, 0.34))
+    M.lathe("hell", (0, 1.1, zc + 0.78), [(0.3, 0), (0.25, 0.25), (0, 0.3)], 14, rot=(-90, 0, 0))
     for sx in (-1, 1):
-        M.tube("stahl", (sx * 0.45, -0.4, z0 + 0.15), (sx * 0.6, -0.5, 0.05), 0.04, 6)
-        M.tube("stahl", (sx * 0.45, 0.4, z0 + 0.15), (sx * 0.6, 0.4, 0.05), 0.04, 6)
-        M.tube("dunkel", (sx * 0.6, -0.95, 0.06), (sx * 0.6, 0.8, 0.04), 0.05, 8)
-    M.tube("stahl", (-0.9, -0.2, z0 - 0.05), (0.9, -0.2, z0 - 0.05), 0.04, 8)  # Sprühbalken
-    for k in range(5):
-        M.sphere("glas", (-0.8 + k * 0.4, -0.2, z0 - 0.1), 0.06, 8, 4)
-    M.cyl("stahl", (0, 0, z0 + 1.45), 0.1, 0.3, 10)
-    R = m.part("Rotor_0", (0, 0, z0 + 1.78))
-    R.cyl("dunkel", (0, 0, z0 + 1.72), 0.15, 0.1, 12)
+        M.tube("dunkel", (sx * 0.2, 1.05, zc + 0.85), (sx * 0.32, 1.35, zc + 0.9), 0.07, 10)
+        M.box("dunkel", (sx * 0.365, 0.4, zc + 0.8), (0.02, 0.45, 0.16))
+    M.cyl("stahl", (0, 0.4, zc + 0.95), 0.08, 0.3, 10)
+    R = m.part("Rotor_0", (0, 0.4, zc + 1.28))
+    R.sphere("dunkel", (0, 0.4, zc + 1.28), 0.15, 12, 6)
     for k in range(4):
-        a = math.pi / 2 * k
-        R.box("hell", (1.15 * math.cos(a), 1.15 * math.sin(a), z0 + 1.78), (2.2, 0.16, 0.03), rot=(0, 0, math.degrees(a)))
-    Rt = m.part("Heckrotor", (0.12, 2.65, z0 + 1.15))
-    for k in range(2):
-        Rt.box("hell", (0.12, 2.65, z0 + 1.15), (0.03, 0.08, 0.6), rot=(90 * k, 0, 0))
-    lights(M, -0.95, (0.0,), z0 + 0.25, 2.6, (0.0,), z0 + 1.05, 0.06)
+        a = math.pi / 2 * k + math.pi / 4
+        R.extrude("hell", (0, 0.4, zc + 1.28), [(0.12, -0.07), (2.6, -0.06), (2.7, 0.0), (2.6, 0.06), (0.12, 0.08)], 0.03, "XY", rot=(0, 0, math.degrees(a)))
+        R.box("rot", (2.45 * math.cos(a), 0.4 + 2.45 * math.sin(a), zc + 1.3), (0.25, 0.14, 0.035), rot=(0, 0, math.degrees(a)))
+    Rt = m.part("Heckrotor", (0.1, 3.45, zc + 0.9))
+    Rt.cyl("dunkel", (0.06, 3.45, zc + 0.9), 0.06, 0.08, 8, rot=(0, 90, 0))
+    for k in range(3):
+        a = 120 * k
+        Rt.box("hell", (0.12, 3.45 + 0.22 * math.cos(math.radians(a)), zc + 0.9 + 0.22 * math.sin(math.radians(a))), (0.02, 0.08, 0.45), rot=(a, 0, 0))
+    # Kufen
+    for sx in (-1, 1):
+        x = sx * 0.68
+        M.tube("dunkel", (x, -0.9, 0.06), (x, 0.95, 0.06), 0.05, 8)
+        M.tube("dunkel", (x, -0.9, 0.06), (x, -1.15, 0.22), 0.05, 8)
+        for y in (-0.45, 0.6):
+            M.tube("stahl", (x, y, 0.08), (sx * 0.42, y, zc - 0.55), 0.04, 6)
+    # Wasserwanne mit Sprühbalken
+    M.lathe("wasser", (0, 0.65, zc - 0.62), [(0.3, 0), (0.33, 0.7), (0.3, 1.3)], 14, rot=(90, 0, 0))
+    M.tube("stahl", (-1.0, -0.1, zc - 0.62), (1.0, -0.1, zc - 0.62), 0.04, 8)
+    for k in range(6):
+        M.sphere("glas", (-0.95 + k * 0.38, -0.1, zc - 0.68), 0.055, 8, 4)
+    M.cyl("dunkel", (0, -1.05, zc - 0.45), 0.09, 0.14, 10, rot=(90, 0, 0)); M.sphere("lampe", (0, -1.19, zc - 0.45), 0.075, 10, 5)
+    M.sphere("warn", (0, 0.2, zc - 0.74), 0.06, 8, 4)
     return m
 
 
 def e_jet():
-    """Lösch-Jet: schlanker Rumpf, Deltaflügel mit Wassertanks, Glaskanzel, Triebwerksglühen hinten."""
+    """Lösch-Jet (2. Fassung): schlanker Rumpf mit Glaskanzel, Lufteinlässe, gepfeilte Flügel mit Wassertanks,
+    Doppelleitwerk, Triebwerk mit Glühen, Einsatz-Lackierung."""
     m = Model("jet", "Lösch-Jet", "Einsatz"); M = m.body
-    z0 = 0.7
-    M.tube("weiss", (0, -2.3, z0 + 0.35), (0, 1.6, z0 + 0.4), 0.38, 16, r2=0.42)
-    M.cyl("weiss", (0, -2.3, z0 + 0.35), 0.38, 0.6, 16, R=None, rot=(90, 0, 0), r2=0.02)
-    M.sphere("glas", (0, -1.2, z0 + 0.65), 0.33, 14, 6, zcut=0.0)
+    zc = 1.2; yt = 2.25
+    M.lathe("weiss", (0, yt, zc), [(0.32, 0), (0.42, 0.4), (0.46, 1.5), (0.43, 2.9), (0.3, 3.7), (0.13, 4.2), (0.0, 4.5)], 22, rot=(90, 0, 0))
+    M.lathe("glas", (0, yt, zc), [(0.44, 2.75), (0.4, 3.15), (0.31, 3.6), (0.2, 3.85)], 22, rot=(90, 0, 0), a0=35, a1=145, cap0=False, cap1=False)
+    M.sphere("glas", (0, yt - 3.25, zc + 0.3), 0.27, 14, 6, zcut=0.0)
+    M.lathe("rot", (0, yt, zc), [(0.44, 2.35), (0.44, 2.55)], 22, rot=(90, 0, 0), cap0=False, cap1=False)
+    M.lathe("dunkel", (0, yt, zc), [(0.14, 4.2), (0.0, 4.5)], 12, rot=(90, 0, 0))  # Nasenspitze
+    M.box("akzent", (0, 0.3, zc + 0.45), (0.14, 2.4, 0.04))  # Rückenstreifen
     for sx in (-1, 1):
-        M.extrude("hell", (0, 0, z0 + 0.25), [(sx * 0.3, -0.5), (sx * 2.2, 1.0), (sx * 2.2, 1.35), (sx * 0.3, 1.3)], 0.1, "XY")
-        M.box("akzent2", (sx * 1.9, 1.15, z0 + 0.36), (0.55, 0.3, 0.04))
-        M.tube("wasser", (sx * 1.2, -0.2, z0 + 0.12), (sx * 1.2, 1.0, z0 + 0.12), 0.15, 12)  # Wassertank
-        M.extrude("hell", (0, 0, z0 + 0.4), [(sx * 0.05, 1.0), (sx * 0.9, 1.75), (sx * 0.9, 1.95), (sx * 0.05, 1.8)], 0.06, "XY")
-    M.extrude("akzent", (0, 0, 0), [(0.9, z0 + 0.6), (1.6, z0 + 1.45), (1.85, z0 + 1.45), (1.75, z0 + 0.6)], 0.08, "YZ")
-    M.cyl("dunkel", (0, 1.6, z0 + 0.4), 0.3, 0.25, 14, rot=(-90, 0, 0))
-    M.cyl("glut", (0, 1.86, z0 + 0.4), 0.22, 0.04, 14, rot=(-90, 0, 0))
-    M.box("akzent2", (0, -0.4, z0 + 0.74), (0.12, 1.4, 0.04))
+        M.box("hell", (sx * 0.44, -0.2, zc - 0.08), (0.18, 0.8, 0.36))  # Lufteinlass
+        M.box("gummi", (sx * 0.44, -0.61, zc - 0.08), (0.14, 0.03, 0.3))
+        M.extrude("hell", (0, 0, zc - 0.12), [(sx * 0.35, -0.7), (sx * 2.5, 0.85), (sx * 2.5, 1.25), (sx * 0.35, 1.25)], 0.09, "XY")
+        M.box("rot", (sx * 2.42, 1.05, zc - 0.03), (0.16, 0.42, 0.1))
+        M.box("akzent2", (sx * 1.6, 0.6, zc - 0.025), (0.6, 0.2, 0.012), rot=(0, 0, sx * -36))
+        # Wassertank unter dem Flügel
+        M.lathe("wasser", (sx * 1.45, 0.95, zc - 0.32), [(0.0, 0), (0.15, 0.25), (0.17, 1.1), (0.1, 1.45), (0.0, 1.55)], 14, rot=(90, 0, 0))
+        M.box("stahl", (sx * 1.45, 0.25, zc - 0.17), (0.05, 0.6, 0.12))
+        # Doppelleitwerk (leicht nach außen geneigt)
+        M.extrude("akzent", (sx * 0.32, 0, 0), [(1.35, zc + 0.3), (1.95, zc + 1.25), (2.2, zc + 1.25), (2.2, zc + 0.3)], 0.07, "YZ", rot=(0, sx * 14, 0))
+        M.extrude("hell", (0, 0, zc - 0.02), [(sx * 0.3, 1.45), (sx * 1.15, 2.05), (sx * 1.15, 2.25), (sx * 0.3, 2.25)], 0.06, "XY")
+    M.cyl("dunkel", (0, yt, zc), 0.33, 0.25, 18, rot=(-90, 0, 0))
+    M.cyl("glut", (0, yt + 0.24, zc), 0.26, 0.03, 18, rot=(-90, 0, 0))
+    M.sphere("warn", (-2.5, 1.05, zc - 0.03), 0.05, 8, 4); M.sphere("glas", (2.5, 1.05, zc - 0.03), 0.05, 8, 4)
     for sx in (-1, 1):  # Fahrwerk
-        M.tube("stahl", (sx * 0.5, 0.4, z0 + 0.2), (sx * 0.55, 0.4, 0.15), 0.03, 6)
-        M.cyl("gummi", (sx * 0.5, 0.4, 0.13), 0.13, 0.1, 10, rot=(0, 90, 0))
-    M.tube("stahl", (0, -1.6, z0 + 0.1), (0, -1.6, 0.15), 0.03, 6)
-    M.cyl("gummi", (-0.05, -1.6, 0.13), 0.12, 0.1, 10, rot=(0, 90, 0))
+        M.tube("stahl", (sx * 0.55, 0.6, zc - 0.2), (sx * 0.6, 0.6, 0.16), 0.035, 6)
+        M.cyl("gummi", (sx * 0.55, 0.6, 0.15), 0.15, 0.1, 12, rot=(0, 90, 0))
+    M.tube("stahl", (0, -1.7, zc - 0.3), (0, -1.7, 0.15), 0.03, 6)
+    M.cyl("gummi", (-0.05, -1.7, 0.13), 0.12, 0.1, 10, rot=(0, 90, 0))
     return m
 
 
