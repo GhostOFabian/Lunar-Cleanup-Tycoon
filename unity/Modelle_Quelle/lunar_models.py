@@ -1373,6 +1373,31 @@ def v_flitzer():
     return m
 
 
+def v_anhaenger():
+    """Fabian 02.12.: Putzwagen fürs Gespann hinter dem Putzflitzer – Deichsel vorne, Wassertank, breite Walze hinten (Werkzeug), zwei Räder."""
+    m = Model("anhaenger", "Putzwagen", "Fahrzeuge"); M = m.body
+    L, W = 1.8, 1.5
+    M.box("dunkel", (0, 0, 0.42), (W * 0.82, L * 0.8, 0.14))
+    M.box("weiss", (0, -0.05, 0.62), (W * 0.78, L * 0.62, 0.3))
+    M.box("akzent2", (0, -0.05, 0.62), (W * 0.8, L * 0.64, 0.06))
+    M.cyl("wasser", (-W * 0.3, -0.05, 0.95), 0.32, W * 0.6, 18, rot=(0, 90, 0))
+    for x in (-W * 0.31, W * 0.31): M.cyl("stahl", (x, -0.05, 0.95), 0.34, 0.04, 18, rot=(0, 90, 0))
+    M.box("mint", (0, -L * 0.33, 0.8), (W * 0.5, 0.04, 0.06))
+    M.tube("stahl", (0, -L * 0.38, 0.45), (0, -L * 0.5 - 0.65, 0.42), 0.05, 8)  # Deichsel
+    M.cyl("dunkel", (0, -L * 0.5 - 0.68, 0.38), 0.09, 0.1, 10)
+    for k, sx in enumerate((-1, 1)):
+        x = sx * (W * 0.47)
+        R = m.part("Rad_%d" % k, (x, 0.05, 0.3)); R.cyl("gummi", (x - sx * 0.1, 0.05, 0.3), 0.3, 0.2, 16, rot=(0, 90, 0)); R.cyl("stahl", (x + sx * 0.0, 0.05, 0.3), 0.14, 0.22, 10, rot=(0, 90, 0))
+    T = m.part("Werkzeug", (0, L * 0.5, 0.24))
+    T.cyl("dunkel", (-W * 0.55, L * 0.5, 0.24), 0.11, W * 1.1, 14, rot=(0, 90, 0))
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        T.box("akzent2" if k % 2 else "mint", (0, L * 0.5 + 0.16 * math.cos(a), 0.24 + 0.16 * math.sin(a)), (W * 1.08, 0.06, 0.13), rot=(math.degrees(a) - 90, 0, 0))
+    M.box("stahl", (0, L * 0.42, 0.42), (W * 1.12, 0.08, 0.08))
+    for x in (-0.5, 0.5): M.box("warn", (x, L * 0.42, 0.55), (0.12, 0.04, 0.05))
+    return m
+
+
 def v_gleiter():
     """Fabian 02.12.: Putzgleiter – das spätere Selbstfahr-Fluggerät. Vier Mantelpropeller, Glaskanzel, unten eine drehende Saugscheibe."""
     m = Model("gleiter", "Putzgleiter", "Fahrzeuge"); M = m.body
@@ -3085,7 +3110,7 @@ def all_models():
         ("energy", b_energy), ("rtg", b_rtg), ("geo", b_geo), ("reactor", b_reactor),
         ("werkstatt", b_werkstatt), ("research", b_research), ("hangar", b_hangar), ("lifter", b_lifter), ("port", b_port),
         ("rig", b_rig), ("bagger", b_bagger),
-        ("staubi", v_staubi), ("buggy", v_buggy), ("flitzer", v_flitzer), ("gleiter", v_gleiter), ("sauger", v_sauger), ("truck", v_truck),
+        ("staubi", v_staubi), ("buggy", v_buggy), ("flitzer", v_flitzer), ("gleiter", v_gleiter), ("anhaenger", v_anhaenger), ("sauger", v_sauger), ("truck", v_truck),
         ("eisfraese", v_eisfraese), ("schlammraupe", v_schlammraupe), ("lavapanzer", v_lavapanzer),
         ("schwebe", v_schwebe), ("magnetgleiter", v_magnetgleiter), ("kryokoloss", v_kryokoloss),
         ("suchtrupp", lambda: v_buggy("suchtrupp", "Suchtrupp", "orange", crane=True)),

@@ -98,7 +98,8 @@ namespace LunarCleanup.Core
             }
             return Attach(sv);
         }
-        static SaveData Fresh() { var s = new SaveData(); s.planets.Add(NewPlanet("moon")); s.lastActive = Now(); return s; }
+        public const double START_CR = 800;
+        static SaveData Fresh() { var s = new SaveData(); s.credits = START_CR; /* Fabian 02.12.: alle starten mit 800 Cr */ s.planets.Add(NewPlanet("moon")); s.lastActive = Now(); return s; }
         public static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         static PlanetSave NewPlanet(string pid)
@@ -523,7 +524,7 @@ namespace LunarCleanup.Core
         public static float HandSum() => Sum(Cur.sv.hand);
         static int lastCell = -1; static float fullWarnT;
         /// <summary>Ein Wisch darf bis zu zwei Parzellen gleichzeitig reinigen (die erste und eine benachbarte, auf die der Pinsel hinüberstreicht).</summary>
-        static readonly List<int> strokeCells = new List<int>(); const int StrokeMax = 3; public static bool InStroke(int id) => strokeCells.Contains(id); /* 04.11.: Ansicht lädt diese Stellen sofort hoch */
+        static readonly List<int> strokeCells = new List<int>(); static int StrokeMax => Driving ? 14 : 3; /* 02.12.: Flitzer + Gespann putzen viele Stellen gleichzeitig */ public static bool InStroke(int id) => strokeCells.Contains(id); /* 04.11.: Ansicht lädt diese Stellen sofort hoch */
         public static void BeginStroke() { strokeCells.Clear(); Attend(); }
         public static bool CanClean(Vector3 d) { var ps = Cur; int c = ps.pd.CellOf(d, lastCell); return Workable(ps, c); }
         /// <summary>Wischen an der Stelle d (Einheitsvektor). Liefert die aufgenommene Menge.</summary>
@@ -1855,7 +1856,7 @@ namespace LunarCleanup.Core
             ResearchStep(dt); DoomStep(dt); if (!Tut) { ChalStep(dt); OrdersStep(dt); FindStep(dt); AchievementStep(dt); } else if (Time.frameCount % 30 == 0) TutTick(); /* 12.11.: im Tutorial ruhen Nebensysteme */
             SuitStep(dt); if (!Offline) { FloatFlush(); ToastFlush(); StatTick(dt); if (Time.frameCount % 600 == 0 || S.contracts == null || S.contracts.list.Count == 0) DailyContracts(); }
         }
-        static void StepPlanet(PState ps, float dt) { earnPid = ps.pid; try { StepPlanet0(ps, dt); CrewStep(ps, dt); MedalStep(ps, dt); } finally { earnPid = null; RohTrack(ps, dt); } }
+        static void StepPlanet(PState ps, float dt) { earnPid = ps.pid; try { StepPlanet0(ps, dt); CrewStep(ps, dt); MedalStep(ps, dt); MonStep(ps, dt); } finally { earnPid = null; RohTrack(ps, dt); } }
         static void StepPlanet0(PState ps, float dt)
         {
             if (RestStep(ps, dt)) return; /* Fabian 02.11.: ruhender, geretteter Planet – nur Einkommen */
@@ -1863,7 +1864,7 @@ namespace LunarCleanup.Core
             RateTrack(ps, dt);
             if (Hard) { HardCart(ps); CartStep(ps, dt); DepotStep(ps, dt); PerkStep(ps, dt); WaveStep(ps, dt); }
             if (!Tut) SecretStep(ps, dt); /* 08.11.: Mond-Geheimnis, beide Modi */ /* Hard Mode: Sammelwagen fährt, Buffs, Putzhelfer */
-            ps.sv.careT += dt; if (ps.sv.boostT > 0) ps.sv.boostT -= dt; EnergyStep(ps, dt); if (!Tut) PutziStep(ps, dt); Build34Step(ps, dt); float f = ps.ef * (ps.sv.hitT > 0 ? .5f : 1f) * CareF(ps) * (ps.sv.boostT > 0 ? 1.5f : 1f); /* 04.11.: Kristall-Schub */ /* 03.11.: Betreuung */ /* Einschlagschaden: Anlagen auf halber Kraft */
+            ps.sv.careT += dt; if (ps.sv.boostT > 0) ps.sv.boostT -= dt; EnergyStep(ps, dt); if (!Tut) PutziStep(ps, dt); Build34Step(ps, dt); float f = ps.ef * MonF(ps) /* 02.12.: Monster in Basisnähe */ * (ps.sv.hitT > 0 ? .5f : 1f) * CareF(ps) * (ps.sv.boostT > 0 ? 1.5f : 1f); /* 04.11.: Kristall-Schub */ /* 03.11.: Betreuung */ /* Einschlagschaden: Anlagen auf halber Kraft */
             foreach (var v in ps.sv.veh.ToArray()) { VehStep(ps, v, dt, f); StuckCheck(ps, v, dt); }
             if (ps.bld.Contains("hangar")) { DroneSanity(ps, dt); foreach (var dr in ps.sv.drones) DroneStep(ps, dr, dt, f); }
             if (ps.bld.Contains("lifter")) foreach (var L in ps.sv.lifters) LifterStep(ps, L, dt, f); else foreach (var v in ps.sv.veh) if (v.mode == "liftwait" || v.mode == "lifted") { v.lift = -1; v.mode = "drive"; }

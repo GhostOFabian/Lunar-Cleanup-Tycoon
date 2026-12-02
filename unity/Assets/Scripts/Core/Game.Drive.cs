@@ -10,7 +10,7 @@ namespace LunarCleanup.Core
     public static partial class Game
     {
         public static bool Driving { get; private set; }
-        public const float DRIVE_SPEED = 8f, DRIVE_TURN_DEG = 230f, DRIVE_RF = 1.6f, DRIVE_PF = 2.4f;
+        public const float DRIVE_SPEED = 8f, DRIVE_TURN_DEG = 230f, DRIVE_RF = 1.6f, DRIVE_PF = 3f; /* 02.12.: Selbstfahren lohnt sich mehr */
         public static float DriveRF = 1, DrivePF = 1;   /* gelten nur während der Fahrzeug-Pinsel wischt (Stroke) */
         public static float DriveV;                     /* aktuelle Geschwindigkeit (m/s, für Räder und Ton) */
         public static Vector2 DevStick; /* Editor-Test */
@@ -31,10 +31,20 @@ namespace LunarCleanup.Core
             } var to = pd.cells[best].c; var nd = Vector3.Slerp(d, to, .8f).normalized; var nh = (to - nd * Vector3.Dot(to, nd)).normalized; SetCar(ps, nd, nh); StartDrive(); DevStick = new Vector2(0, 1); return "Zelle " + best;
         }
         public static string DevFly() { Cur.upg["cfly"] = Lvl("cfly") >= 1 ? 0 : 1; return Flying ? "Gleiter an" : "Gleiter aus"; }
+        public static string DevCarUp() { var u = Cur.upg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank" }) u[k] = Mathf.Min(GameData.Up[k].max, Lvl(k) + 4); u["ctrail"] = Mathf.Min(4, Lvl("ctrail") + 1); return "Stufe " + CarTier + " · Gespann +" + Trailers; }
+        public static string DevCarReset() { var u = Cur.upg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank", "ctrail" }) u[k] = 0; return "zurückgesetzt"; }
         public static string DevDriveOut() { DevStick = Vector2.zero; StopDrive(); return "ausgestiegen"; }
         /// <summary>Putzgleiter freigeschaltet (letztes Flitzer-Upgrade auf diesem Planeten): fliegt über Gebäude, schneller und breiter.</summary>
         public static bool Flying => Lvl("cfly") >= 1;
-        public static bool DriveOpen => !Hard && !Tut;
+        /// <summary>Fabian 02.12.: Begleitfahrzeuge (0–4; der Gleiter fliegt ohne).</summary>
+        public static int Trailers => Flying ? 0 : Mathf.Clamp(Lvl("ctrail"), 0, 4);
+        /// <summary>Platz von Begleiter k (1–4) in Metern: x = zur Seite, y = nach hinten. 2 links, 2 rechts, leicht versetzt – so wird die Spur breiter.</summary>
+        public static Vector2 TrailerSlot(int k) { int row = (k + 1) / 2; float side = k % 2 == 1 ? -1 : 1; float s = CarScale; return new Vector2(side * (2.3f * s + 2.1f * (row - 1)), .9f + 1.6f * (row - 1)); }
+        /// <summary>Der Flitzer wächst mit seiner Ausbaustufe (bis +36 %) und putzt dadurch breiter.</summary>
+        public static float CarScale => 1 + .12f * CarTier;
+        /// <summary>Ausbaustufe fürs Aussehen (0–3) aus allen Flitzer-Upgrades.</summary>
+        public static int CarTier { get { int n = Lvl("cspeed") + Lvl("cpower") + Lvl("cwidth") + Lvl("csteer") + Lvl("ctank"); return n >= 32 ? 3 : n >= 18 ? 2 : n >= 6 ? 1 : 0; } }
+        public static bool DriveOpen => !Hard; /* 02.12.: auch im Tutorial */
         /// <summary>Position und Fahrtrichtung des Flitzers auf dem aktuellen Planeten (Einheitsvektoren). Startet neben dem Parkplatz.</summary>
         public static void CarPose(PState ps, out Vector3 d, out Vector3 h)
         {
@@ -88,10 +98,19 @@ namespace LunarCleanup.Core
             h = (h - d * Vector3.Dot(h, d)).normalized; SetCar(ps, d, h); Attend();
             if (DriveV < .3f) return 0;
             /* Bürste vorne über die ganze Breite: drei Wischpunkte */
-            float wk = Uv("cwidth") * (Flying ? 1.4f : 1); var side = Vector3.Cross(d, h).normalized; float br = 1.1f * wk / pd.R, ahead = (Flying ? 0 : 1.6f) / pd.R, total = 0;
+            float wk = Uv("cwidth") * (Flying ? 1.4f : CarScale); var side = Vector3.Cross(d, h).normalized; float br = 1.1f * wk / pd.R, ahead = (Flying ? 0 : 1.6f) / pd.R, total = 0;
             DriveRF = DRIVE_RF * wk; DrivePF = DRIVE_PF * Uv("cpower");
-            try { for (int k = -1; k <= 1; k++) { var p = (d + h * ahead + side * br * k).normalized; total += Stroke(p, dt / 3f, out _); FindWipe(p, dt / 3f); } }
+            try
+            {
+                for (int k = -1; k <= 1; k++) { var p = (d + h * ahead + side * br * k).normalized; total += Stroke(p, dt / 3f, out _); FindWipe(p, dt / 3f); }
+                for (int t = 1; t <= Trailers; t++) /* Begleiter putzen neben dem Flitzer mit (etwas schmaler) */
+                {
+                    var sl = TrailerSlot(t); var c = (d - h * (sl.y / pd.R) + side * (sl.x / pd.R)).normalized;
+                    for (int k = -1; k <= 1; k += 2) { var p = (c + side * (.55f / pd.R) * k).normalized; total += Stroke(p, dt / 3f, out _); }
+                }
+            }
             finally { DriveRF = 1; DrivePF = 1; }
+            if (total > 0) TutSaw("drove");
             return total;
         }
     }

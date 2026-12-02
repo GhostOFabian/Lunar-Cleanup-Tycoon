@@ -24,6 +24,10 @@ namespace LunarCleanup.Core
             new TutStep { text = "Mach 3 Parzellen ganz sauber", why = "Saubere Parzellen bleiben für immer sauber. Ihre Nachbarn kannst du sofort putzen.", done = p => TutClean(p) >= 3, prog = p => TutClean(p) / 3f },
             new TutStep { text = "Starte deine erste Rakete, sobald der Frachtraum voll ist", why = "Förderbänder bringen deine Rohstoffe in den Frachtraum der Rakete. Jede Rakete bringt Credits.", hud = "rocket", done = p => p.sv.nRockets > 0, prog = p => Mathf.Clamp01(Sum(p.sv.sellBuf) / Mathf.Max(1, SellTarget(p))) },
             new TutStep { text = "Kaufe ein Upgrade für dein Handgerät", why = "Upgrades machen dich schneller. Du findest sie unten unter „Upgrades“.", sheet = "upgrades", hud = "nav:upgrades", row = "Saugkopf", done = p => QuestProgress(5) >= 1 },
+            /* Fabian 02.12.: früh zeigen, dass Behälter und Lager mitwachsen müssen */
+            new TutStep { text = "Vergrößere deinen Sammelbehälter", why = "Ein größerer Behälter heißt: länger wischen, seltener leeren. Ohne geht es bald nicht weiter.", sheet = "upgrades", hud = "nav:upgrades", row = "Sammelbehälter", done = p => Lvl("handcap") >= 1 },
+            new TutStep { text = "Vergrößere das Rohstofflager", why = "Ist das Lager voll, bleibt alles liegen und nichts kommt mehr an. Größeres Lager = mehr Rohstoffe für Raketen.", sheet = "upgrades:2", hud = "nav:upgrades", row = "Rohstofflager", done = p => Lvl("rohcap", p) >= 1 },
+            new TutStep { text = "Steig in deinen Putzflitzer: Tippe auf „Fahren“ und putz damit", why = "Mit dem Flitzer putzt du viel breiter als von Hand. Lenk mit dem Stick links, „Aussteigen“ parkt ihn.", hud = "drive", done = p => S.tutSeen != null && S.tutSeen.Contains("drove") },
             new TutStep { text = "Baue die Basis auf Stufe 2 aus", why = "Höhere Basisstufen schalten neue Gebäude und Fahrzeuge frei. Unten unter „Basis“.", sheet = "base", hud = "nav:base", row = "Stufe 2", done = p => p.sv.stage >= 2 },
             new TutStep { text = "Kaufe einen Reinigungsbuggy", why = "Fahrzeuge putzen von selbst – auch wenn du das Spiel schließt. Unten unter „Fahrzeuge“.", sheet = "vehicles", hud = "nav:vehicles", row = "Reinigungsbuggy", done = p => p.sv.veh.Count > 0 },
             new TutStep { text = "Öffne die Produktion und sieh dir die Ampel an", why = "Grün heißt: alles läuft. Bei Gelb oder Rot steht dabei, was hakt und welches Upgrade hilft.", sheet = "production", hud = "nav:production", done = p => S.tutSeen.Contains("production") },
@@ -93,7 +97,7 @@ namespace LunarCleanup.Core
                 S.doomPid = ps.pid; S.doomT = 12; OnDoomStart?.Invoke(ps.pid); return;
             }
             var st = TutSteps[i]; Toast("Tutorial " + (i + 1) + "/" + TutSteps.Length + ": " + st.why, "good");
-            double need = i == 4 ? 300 : i == 5 ? StageCost(ps) + 20 : i == 6 ? VehCost(ps, "buggy") + 20 : 0;
+            double need = st.row == "Saugkopf" ? 300 : st.row == "Sammelbehälter" ? UCost("handcap", ps) + 20 : st.row == "Rohstofflager" ? UCost("rohcap", ps) + 20 : st.row == "Stufe 2" ? StageCost(ps) + 20 : st.sheet == "vehicles" ? VehCost(ps, "buggy") + 20 : 0; /* 02.12.: nach Inhalt statt Nummer */
             if (need > 0 && need < 1e9 && S.credits < need) Earn(need - S.credits);
         }
         /// <summary>Editor/Test: einen Schritt weiter.</summary>

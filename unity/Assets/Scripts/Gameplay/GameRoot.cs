@@ -426,7 +426,7 @@ namespace LunarCleanup.Gameplay
             Sfx.Wipe(Game.DriveV > .5f, Game.DriveV * 2f, got > 0);
             Game.CarPose(ps, out var d, out var h);
             var nd = (d + h * (Game.DriveV * .35f / R) + north * (3f / R)).normalized; /* etwas voraus schauen, Fahrzeug im unteren Bilddrittel */
-            north = Quaternion.FromToRotation(cd, nd) * north; cd = nd; altGoal = Game.Flying ? 32 : 28; /* Fabian 02.12.: etwas weiter weg */
+            north = Quaternion.FromToRotation(cd, nd) * north; cd = nd; altGoal = Game.Flying ? 32 : 28 + 3f * Game.Trailers + 4f * Game.CarTier; /* Begleitflotte und größerer Flitzer passen ins Bild */ /* Fabian 02.12.: etwas weiter weg */
         }
         void Twist(float deg) { if (Mathf.Abs(deg) < 1e-4f) return; north = Quaternion.AngleAxis(deg, cd) * north; }
         void Zoom(float f) { float R = VP.pd.R; altGoal = Mathf.Clamp(altGoal * f, 9, R * 4.5f); mapMode = altGoal > R * 1.5f; } /* weit raus: ganzer Planet mit Atmosphäre, Lichtern und Kometen */
@@ -527,7 +527,7 @@ namespace LunarCleanup.Gameplay
                         brush.SetActive(true); float r = Game.Uv("radius") * Game.RadiusF; brush.transform.position = Game.Cur.pd.Surf(dir, .08f); brush.transform.rotation = Quaternion.FromToRotation(Vector3.up, dir); brush.transform.localScale = new Vector3(r, 1, r); brushLight.intensity = 9f * Mathf.Clamp01((WorldView.NightF - .1f) / .5f); /* hell und warmweiß – nachts sieht man, was man putzt */
                         Sfx.Wipe(true, spd / Mathf.Max(.5f, rr), amt > 0);
                         FollowWipe(dir, pos, dt); /* Kamera folgt wieder der Putzstelle (wie bis Build 21) */
-                        if (amt > 0) { int c = Game.Cur.pd.CellOf(dir); int nd = Mathf.Clamp(Mathf.RoundToInt(1 + spd / Mathf.Max(.5f, rr) * .4f), 1, 6); world.EmitDust(dir, GameData.Dirt[Game.Cur.pd.cells[c].type].lightC, nd); }
+                        Game.LootTouch(Game.Cur, dir, 3f); /* 02.12.: Boss-Beute */ if (amt > 0) { int c = Game.Cur.pd.CellOf(dir); int nd = Mathf.Clamp(Mathf.RoundToInt(1 + spd / Mathf.Max(.5f, rr) * .4f), 1, 6); world.EmitDust(dir, GameData.Dirt[Game.Cur.pd.cells[c].type].lightC, nd); }
                     }
                 }
                 else if (mode == Mode.Pan)

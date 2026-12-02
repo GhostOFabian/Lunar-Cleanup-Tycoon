@@ -166,6 +166,7 @@ namespace LunarCleanup.EditorTools
     public class IosPostBuild : IPostprocessBuildWithReport /* 02.12.: das alte [PostProcessBuild] lief nicht mehr */
     {
         public int callbackOrder => 100;
+        [MenuItem("Lunar Cleanup/iPhone: vorhandenes Xcode-Projekt nachbearbeiten")] public static void RePost() { Post(BuildTarget.iOS, "Builds/iOS"); Debug.Log("Lunar Cleanup: Nachbearbeitung erneut ausgeführt"); }
         public void OnPostprocessBuild(BuildReport report) { if (report.summary.platform == BuildTarget.iOS) Post(BuildTarget.iOS, report.summary.outputPath); }
         static void Post(BuildTarget target, string path)
         {
@@ -176,7 +177,7 @@ namespace LunarCleanup.EditorTools
             plist.WriteToFile(plistPath);
             { /* 02.12.: In-App-Käufe (LCStore.mm) brauchen StoreKit */
                 string pp = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path); var px = new UnityEditor.iOS.Xcode.PBXProject(); px.ReadFromFile(pp);
-                px.AddFrameworkToProject(px.GetUnityFrameworkTargetGuid(), "StoreKit.framework", false); px.WriteToFile(pp);
+                { var fg = px.GetUnityFrameworkTargetGuid(); px.RemoveFrameworkFromProject(fg, "StoreKit.framework"); px.AddFrameworkToProject(fg, "StoreKit.framework", false); } /* 02.12.: beim Anhängen blieb nur die Dateireferenz übrig → neu eintragen */ px.WriteToFile(pp);
             }
             StoreCapabilities(path);
         }
@@ -189,7 +190,7 @@ namespace LunarCleanup.EditorTools
             string proj = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path);
             var pbx = new UnityEditor.iOS.Xcode.PBXProject(); pbx.ReadFromFile(proj);
             string main = pbx.GetUnityMainTargetGuid(), fw = pbx.GetUnityFrameworkTargetGuid();
-            pbx.AddFrameworkToProject(fw, "GameKit.framework", false); pbx.AddFrameworkToProject(fw, "AuthenticationServices.framework", true);
+            foreach (var f in new[] { "GameKit.framework", "AuthenticationServices.framework" }) { pbx.RemoveFrameworkFromProject(fw, f); pbx.AddFrameworkToProject(fw, f, f != "GameKit.framework"); }
             pbx.WriteToFile(proj);
             var cap = new UnityEditor.iOS.Xcode.ProjectCapabilityManager(proj, "Unity-iPhone/lunarcleanup.entitlements", null, main);
             cap.AddGameCenter(); /* 02.12.: „Mit Apple anmelden“ weggelassen – ohne andere Anmeldung nicht nötig */

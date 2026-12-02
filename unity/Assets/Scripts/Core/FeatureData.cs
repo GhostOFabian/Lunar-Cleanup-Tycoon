@@ -55,7 +55,7 @@ namespace LunarCleanup.Core
         // ---------- D1 Sternenstaub ----------
         /// <summary>Fabian 11.11.: Sternenstaub-Werkstatt mit Stufen – jede Stufe kostet mehr, damit Sternenstaub immer einen Zweck hat.
         /// Alles bleibt bei einem Neustart erhalten. „Glanz“ entfällt (goldene Ränder gibt es längst kostenlos in den Einstellungen).</summary>
-        public static readonly int[] CASH = { 0, 1000, 5000, 25000, 100000, 500000 };
+        public static readonly int[] CASH = { 800, 1000, 5000, 25000, 100000, 500000 };
         public static readonly SdNode[] Stardust =
         {
             new SdNode { id = "cash", name = "Startkapital", costs = new[] { 1, 3, 8, 15, 30 }, lv = n => "Neustart mit " + (CASH[n] / 1000) + ".000" + " Cr" },

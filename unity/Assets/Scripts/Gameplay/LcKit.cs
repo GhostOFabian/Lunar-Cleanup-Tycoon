@@ -144,6 +144,14 @@ namespace LunarCleanup.Gameplay
                 else if (ek > .005f) m = MeshKit.Mat(c, p.metal, sm, p.e * 2.2f);       // Glas, Kristalle, Eis: sanfter Schimmer
                 else m = MeshKit.Mat(c, p.metal, sm);
             }
+            else if (n.StartsWith("B_") && n.Length >= 8 && ColorUtility.TryParseHtmlString("#" + n.Substring(2, 6), out var bc)) /* 02.12.: Boss-Farben aus bosse.py: B_rrggbb_Leuchten×10_Glanz×100 */
+            {
+                var bits = n.Split('_'); float em = bits.Length > 2 && int.TryParse(bits[2], out var ei) ? ei / 10f : 0, sp = bits.Length > 3 && int.TryParse(bits[3], out var si) ? si / 100f : .25f;
+                float sm = Mathf.Clamp(.25f + sp * .6f, .2f, .85f);
+                if (em > .5f) m = MeshKit.Mat(bc * .5f, 0, sm, bc * Mathf.Min(em, 8f) * .3f);
+                else if (em > .05f) m = MeshKit.Mat(bc, 0, sm, bc * em * .6f);
+                else m = MeshKit.Mat(bc, sp > .6f ? .15f : 0, sm);
+            }
             else m = MeshKit.Mat(src && src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src && src.HasProperty("_Color") ? src.GetColor("_Color") : Color.gray, .3f, .5f);
             m.name = n; MatCache[key] = m; return m;
         }
@@ -337,6 +345,7 @@ namespace LunarCleanup.Gameplay
         public static Models.VehicleParts Vehicle(VehDef T, Color acc) => VehicleAt("Fahrzeuge/" + T.key, T.name, BodyOf(T, acc), T.fly);
         public static Models.VehicleParts Car(Color acc) => VehicleAt("Fahrzeuge/flitzer", "Putzflitzer", acc, false); /* 02.12.: dein eigenes Fahrzeug */
         public static Models.VehicleParts Glider(Color acc) => VehicleAt("Fahrzeuge/gleiter", "Putzgleiter", acc, false); /* 02.12.: Ausbaustufe des Flitzers */
+        public static Models.VehicleParts Trailer(Color acc) => VehicleAt("Fahrzeuge/anhaenger", "Putzwagen", acc, false); /* 02.12.: Gespann */
         public static Models.VehicleParts Team(Color acc) => VehicleAt("Fahrzeuge/suchtrupp", "Suchtrupp", acc, false);
         static Models.VehicleParts VehicleAt(string path, string name, Color body, bool fly)
         {
@@ -344,7 +353,7 @@ namespace LunarCleanup.Gameplay
             var vp = new Models.VehicleParts(); var g = new GameObject(name); vp.root = g; var t = g.transform;
             var m = Spawn(path, t, new Vector3(0, fly ? .6f : 0, 0), FrontYaw, body); // Schwebefahrzeuge gleiten knapp über dem Boden (auch über Seen)
             /* 02.12.: OBJ-Modelle (Putzflitzer) haben keine Drehpunkte je Teil – dann dreht jedes Teil um die Mitte seiner Form */
-            bool noPiv = path.EndsWith("flitzer") || path.EndsWith("gleiter"); Transform Sp(Transform p, Vector3 ax) { var h = Spinner(p, ax, Vector3.up); if (noPiv) { var r = p.GetComponentInChildren<Renderer>(); if (r) { p.SetParent(h.parent, true); h.position = r.bounds.center; p.SetParent(h, true); } } return h; }
+            bool noPiv = path.EndsWith("flitzer") || path.EndsWith("gleiter") || path.EndsWith("anhaenger"); Transform Sp(Transform p, Vector3 ax) { var h = Spinner(p, ax, Vector3.up); if (noPiv) { var r = p.GetComponentInChildren<Renderer>(); if (r) { p.SetParent(h.parent, true); h.position = r.bounds.center; p.SetParent(h, true); } } return h; }
             var ws = new List<Transform>(); foreach (var w in Parts(m, "_Rad_")) ws.Add(Sp(w, t.right)); vp.wheels = ws.ToArray(); // Räder drehen um die Querachse
             var tool = Part(m, "_Werkzeug"); if (tool) vp.tool = Sp(tool, path.EndsWith("gleiter") ? t.up : noPiv ? t.right : AxisOf(tool, t.up));
             var sw = new List<Transform>(); foreach (var b in Parts(m, "_Besen_")) sw.Add(Sp(b, t.up)); if (noPiv) foreach (var b in Parts(m, "_Rotor_")) sw.Add(Sp(b, t.up)); vp.sweep = sw.ToArray(); /* Seitenbesen drehen um die Hochachse */

@@ -245,7 +245,7 @@ namespace LunarCleanup.Gameplay
         static void PitAt(Transform t, Vector3 pos, Vector3 toCenter, float houseW) { }
         void BuildOutposts()
         {
-            pipes.Clear(); pipeLamps.Clear(); var sites = Game.OutpostSites(ps.pid);
+            pipes.Clear(); pipeLamps.Clear(); rails.Clear(); var sites = Game.OutpostSites(ps.pid);
             foreach (int cid in sites)
             {
                 if (cid < 0 || cid >= pd.N) continue; // andere Planetengröße
@@ -262,7 +262,7 @@ namespace LunarCleanup.Gameplay
                     var lampM = new Material(MeshKit.Glow(GameData.Hex("#6ff2d2"), 1.5f));
                     // Pipeline unsichtbar: läuft unter der Erde bis direkt an Pumpenhaus und Lagersockel und taucht dort von unten ein (nur Revisionsdeckel sichtbar)
                     /* Fabian 01.11.: Pipeline ganz im Boden – keine Trasse, keine Deckel, keine Steigrohre sichtbar */
-                    pipeLamps.Add((lampM, o));
+                    pipeLamps.Add((lampM, o)); BuildRail(o, d); /* Fabian 02.12.: Güterbahn statt Pipeline */
                 }
                 else if (Game.ResDone("outpost") || Game.ResDone("drones"))
                 {
@@ -879,7 +879,7 @@ namespace LunarCleanup.Gameplay
             if (ps.baseVersion != builtVersion) BuildBase();
             foreach (var m in beltMats) { var off = m.GetTextureOffset("_BaseMap"); off.y -= Time.deltaTime * 2.4f * Game.Uv("bspeed", ps) * Mathf.Max(.25f, ps.ef) / 1.2f; m.SetTextureOffset("_BaseMap", off); }
             foreach (var (m, o) in pipeLamps) if (m) m.SetColor("_EmissionColor", GameData.Hex("#6ff2d2") * (o.busy ? 1.2f + 1.2f * Mathf.Sin(Time.time * 6) : .25f));
-            UpdateSun(); UpdateStorm(); UpdateWonder(); UpdateFlags(); UpdateBuild29(); UpdateBuild34(); DrawItems(); DrawDebris(); UpdateBeacon(); UpdateWeather(); UpdateCrew(); UpdateFx(); SyncLifters(); SyncVehicles(); UpdateCar(); SyncDrones(); SyncCrystals(); SyncCart(); AnimateBuildings(); AnimateRigs();
+            UpdateSun(); UpdateStorm(); UpdateWonder(); UpdateFlags(); UpdateBuild29(); UpdateBuild34(); DrawItems(); DrawDebris(); UpdateBeacon(); UpdateWeather(); UpdateCrew(); UpdateFx(); SyncLifters(); SyncVehicles(); UpdateCar(); UpdateMonster(); SyncDrones(); SyncCrystals(); SyncCart(); AnimateBuildings(); AnimateRigs(); AnimateRails();
         }
 
         /// <summary>Tag und Nacht: die Sonne kreist über der Basis (wie im Browser), nachts wird das Umgebungslicht schwächer.</summary>
