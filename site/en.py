@@ -4,7 +4,7 @@ EN = {
 "Lunar Cleanup Tycoon": "Lunar Cleanup Tycoon",
 "Mobiles Idle-Tycoon-Spiel: Planeten sauber wischen, Reinigungsindustrie automatisieren, 18 Welten vom Mond bis zum Pulsarplaneten Poltergeist.":
  "Mobile idle tycoon game: wipe planets clean, automate a cleaning industry, 18 worlds from the Moon to the pulsar planet Poltergeist.",
-"Mobile Idle-Tycoon · Version 0.5 (Beta) · Build 83": "Mobile idle tycoon · Version 0.5 (Beta) · Build 83",
+"Mobile Idle-Tycoon · Version 1.0 · Build 0.1": "Mobile idle tycoon · Version 1.0 · Build 0.1",
 "Ein ganzer Mond voller Schrott. Du wischst die ersten Parzellen selbst sauber, dann übernehmen Buggys, Förderbänder, Pressen und Drohnen. Und wenn du das Spiel schließt, putzt deine Flotte einfach weiter.":
  "A whole moon full of junk. You wipe the first plots clean yourself, then buggies, conveyor belts, presses and drones take over. And when you close the game, your fleet just keeps on cleaning.",
 "Im Browser spielen (Beta)": "Play in your browser (beta)",
@@ -246,7 +246,7 @@ EN = {
 "Ausgebaute Basis auf Ganymed": "Developed base on Ganymede",
 "Voll ausgebaute Basis auf Pluto": "Fully built base on Pluto",
 "Ausgebaute Basis auf Triton mit Bändern und Entladeanlage": "Developed base on Triton with belts and unloader",
-"Lunar Cleanup Tycoon · Version 0.5 (Beta) · Build 83 · Dezember 2026": "Lunar Cleanup Tycoon · Version 0.5 (beta) · Build 83 · December 2026",
+"Lunar Cleanup Tycoon · Version 1.0 · Build 0.1 · Dezember 2026": "Lunar Cleanup Tycoon · Version 1.0 · Build 0.1 · December 2026",
 "Alle Rechte vorbehalten": "All rights reserved",
 "Dein eigener Putzflitzer: Tippe auf „Fahren“ und putz selbst über den Planeten. Mit Upgrades wird er schneller und breiter, später fliegt er als Putzgleiter.": "Your own Clean Racer: tap “Drive” and clean the planet yourself. Upgrades make it faster and wider, and later it flies as the Clean Glider.",
 "Datenschutz": "Privacy",
