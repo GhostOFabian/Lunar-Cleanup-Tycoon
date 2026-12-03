@@ -146,7 +146,7 @@ namespace LunarCleanup.Core
             foreach (var v in sv.veh) { v.tank = Arr(v.tank); if (v.d.sqrMagnitude < .5f) v.d = ps.pd.PlanDir(ps.lay.start); }
             if (sv.outposts == null) sv.outposts = new List<StSave>(); foreach (var o in sv.outposts) { o.buf = Arr(o.buf); if (o.docks == null) o.docks = new int[0]; ps.st[o.id] = o; }
             if (sv.bRoutes == null) sv.bRoutes = new List<BeltRouteSave>(); foreach (var br in sv.bRoutes) { if (br.p == null) br.p = new List<Vector2>(); if (br.h == null) br.h = new List<float>(); while (br.h.Count < br.p.Count) br.h.Add(0); } sv.terra = Mathf.Clamp(sv.terra, 0, 5); /* Build 34 */
-            if (sv.rigs == null) sv.rigs = new List<RigSave>(); foreach (var r in sv.rigs) r.buf = Arr(r.buf);
+            if (sv.rigs == null) sv.rigs = new List<RigSave>(); foreach (var r in sv.rigs) r.buf = Arr(r.buf); if (sv.endl) sv.endBuf = Arr(sv.endBuf);
             if (sv.lifters == null) sv.lifters = new List<LifterSave>(); foreach (var L in sv.lifters) if (L.d.sqrMagnitude < .5f) L.d = ps.pd.PlanDir(ps.lay.start);
             if (sv.drones == null) sv.drones = new List<DroneSave>(); foreach (var dr in sv.drones) { dr.tank = Arr(dr.tank); if (dr.d.sqrMagnitude < .5f) dr.d = ps.lay.pos.ContainsKey("hangar") ? ps.pd.PlanDir(ps.lay.pos["hangar"]) : ps.pd.PlanDir(ps.lay.start); }
             if (sv.cart.owned && sv.cart.d.sqrMagnitude < .5f) sv.cart.d = ps.pd.PlanDir(ps.lay.start);
@@ -1280,6 +1280,7 @@ namespace LunarCleanup.Core
         public static string RigStatus(PState ps, RigSave r) => r.faultK != "" ? "Störung: " + FaultName(r) + " · Techniker in " + Mathf.CeilToInt(r.faultT) + " s" : Sum(r.buf) >= RigBufCap(r) - .5f ? (ps.sv.veh.Count > 0 ? "Lager voll – wartet auf Abholung" : "Lager voll – kein Fahrzeug holt ab") : ps.ef < .6f ? "Bohrt langsam – zu wenig Energie" : "Bohrt" + (r.claim >= 0 ? " · Fahrzeug holt ab" : "");
         static RigSave PickRig(PState ps, VehSave v, bool idle)
         {
+            if (ps.sv.endl) return null; /* 03.12.: die Güterzüge holen ab */
             if (ps.sv.rigs.Count == 0) return null; float cap = TankCap(ps, v) - Sum(v.tank); if (cap < 5) return null; RigSave best = null; float bs = 1e9f;
             foreach (var r in ps.sv.rigs) { if (r.claim >= 0 || r.dc >= 0) continue; float b = Sum(r.buf); if (b < (idle ? Mathf.Min(15, RigBufCap(r) * .05f) : RigBufCap(r) * .7f)) continue; float d = ps.pd.Arc(v.d, RigDock(ps, r)) - b * .05f; if (d < bs) { bs = d; best = r; } }
             return best;
@@ -1409,7 +1410,7 @@ namespace LunarCleanup.Core
                         StSave bo = null;
                         foreach (var o in ps.sv.outposts) { if (o.dc >= 0) continue; float b = Sum(o.buf), fl = b / StBuf(ps, o.id); if (b < cap * .8f || fl < .5f) continue; float sc = fl * 90; if (sc > bs) { bs = sc; bo = o; best = null; } }
                         RigSave br = null;
-                        foreach (var r in ps.sv.rigs) { if (r.dc >= 0 || r.claim >= 0) continue; float b = Sum(r.buf); if (b < Mathf.Min(cap * .8f, RigBufCap(r) * .6f)) continue; float sc = b / RigBufCap(r) * pd.Arc(RigDock(ps, r), hd); if (sc > bs) { bs = sc; br = r; bo = null; best = null; } }
+                        foreach (var r in ps.sv.rigs) { if (ps.sv.endl || r.dc >= 0 || r.claim >= 0) continue; float b = Sum(r.buf); if (b < Mathf.Min(cap * .8f, RigBufCap(r) * .6f)) continue; float sc = b / RigBufCap(r) * pd.Arc(RigDock(ps, r), hd); if (sc > bs) { bs = sc; br = r; bo = null; best = null; } }
                         if (br != null) { br.dc = dr.id; dr.tk = "r"; dr.tgt = br.cell; dr.mode = "out"; }
                         else if (bo != null) { bo.dc = dr.id; dr.tk = "o"; dr.tko = bo.id; dr.tgt = -1; dr.mode = "out"; }
                         else if (best != null) { best.drone = dr.id; dr.tk = "v"; dr.tgt = best.id; dr.mode = "out"; }
@@ -1870,6 +1871,7 @@ namespace LunarCleanup.Core
             if (ps.bld.Contains("lifter")) foreach (var L in ps.sv.lifters) LifterStep(ps, L, dt, f); else foreach (var v in ps.sv.veh) if (v.mode == "liftwait" || v.mode == "lifted") { v.lift = -1; v.mode = "drive"; }
             CrystalStep(ps, dt);
             foreach (var r in ps.sv.rigs) { RigStep(ps, r, dt, f); if (r.dc >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.id == r.dc && d.tk == "r" && d.tgt == r.cell && (d.mode == "out" || d.mode == "load")))) r.dc = -1; }
+            EndlagerStep(ps, dt); /* 03.12.: Güterzüge Bohrturm → Endlager → Rohstofflager */
             foreach (var o in ps.sv.outposts) { OutpostStep(ps, o, dt, f); if (o.dc >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.id == o.dc && d.tk == "o" && d.tko == o.id && (d.mode == "out" || d.mode == "load")))) o.dc = -1; }
             foreach (var v in ps.sv.veh) if (v.drone >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.tgt == v.id && d.id == v.drone))) v.drone = -1;
             int sub = dt > .3f ? Mathf.CeilToInt(dt / .25f) : 1; float sdt = dt / sub;

@@ -3018,5 +3018,17 @@
  "Dein Putzmobil XL! Größer, mit Doppelwalze und mehr Druck – putzt deutlich schneller": "Your Cleanmobile XL! Bigger, with twin roller and more pressure – cleans much faster",
  "Neue Bosse": "New bosses",
  "Alle 18 Bosse sind neu gebaut – in Blender, mit Skelett und echten Animationen: Sie laufen, atmen und holen zum Angriff aus.": "All 18 bosses are rebuilt – in Blender, with skeletons and real animations: they walk, breathe and wind up to attack.",
- "Der Flitzer putzt jetzt eine schmalere Spur und sammelt beim Vorbeifahren Beute-Kisten, reife Kristalle und Schatztruhen ein.": "The racer now cleans a narrower track and collects loot crates, ripe crystals and treasure chests as you drive past."
+ "Der Flitzer putzt jetzt eine schmalere Spur und sammelt beim Vorbeifahren Beute-Kisten, reife Kristalle und Schatztruhen ein.": "The racer now cleans a narrower track and collects loot crates, ripe crystals and treasure chests as you drive past.",
+ "Güterbahn und Endlager": "Freight rail and central depot",
+ "Im Fenster eines Bohrturms kannst du ein zentrales Endlager bauen. Dann fährt zu jedem Bohrturm ein Güterzug über eine Ringbahn um die Basis und bringt die Rohstoffe ins Endlager – Fahrzeuge und Drohnen werden frei.": "In a drill rig's window you can build a central depot. A freight train then runs to every rig over a ring railway around the base and brings the resources to the depot – vehicles and drones are freed up.",
+ "Forschung nach Plan": "Research in order",
+ "Die Forschung steht jetzt in der besten Ausbau-Reihenfolge, die nächste ist markiert, und jede zeigt, welches Gebäude sie freischaltet. Ist ein Gebäude noch gesperrt, bringt dich sein Knopf direkt zur Forschung.": "Research is now listed in the best build order, the next one is highlighted and each shows which building it unlocks. If a building is still locked, its button takes you straight to research.",
+ "Ruhige Kamera": "Steady camera",
+ "Beim Fahren bleibt dein Flitzer immer in der Bildmitte.": "While driving, your racer always stays in the center of the screen.",
+ "Zentrales Endlager mit Güterbahn": "Central depot with freight rail",
+ "Zu jedem Bohrturm fährt ein Güterzug und bringt die Rohstoffe ins Endlager am Basisrand. Von dort füllt es dein Rohstofflager – Fahrzeuge und Drohnen werden frei.": "A freight train runs to every drill rig and brings the resources to the depot at the edge of the base. From there it fills your raw storage – vehicles and drones are freed up.",
+ "Zentrales Endlager steht – Güterzüge holen jetzt die Rohstoffe aller Bohrtürme ab": "Central depot built – freight trains now collect the resources of all drill rigs",
+ "Erst einen Bohrturm bauen": "Build a drill rig first",
+ "Von oben nach unten erforschen – so kommst du am schnellsten durch die Basisstufen.": "Research from top to bottom – that's the fastest way through the base stages.",
+ "Zur Forschung": "To research"
 }

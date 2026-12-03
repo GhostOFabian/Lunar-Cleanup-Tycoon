@@ -425,7 +425,7 @@ namespace LunarCleanup.Gameplay
             float got = Game.DriveStep(up0 * st.y + right0 * st.x, st.magnitude, dt);
             Sfx.Wipe(Game.DriveV > .5f, Game.DriveV * 2f, got > 0);
             Game.CarPose(ps, out var d, out var h);
-            var nd = (d + h * (Game.DriveV * .2f / R) + north * (3f / R)).normalized; /* etwas voraus schauen, Fahrzeug im unteren Bilddrittel */
+            var nd = Vector3.Slerp(cd, d, 1 - Mathf.Exp(-12 * dt)).normalized; /* 03.12. (Fabian): Flitzer bleibt immer in der Bildmitte, Kamera folgt weich ohne Vorausschauen */
             north = Quaternion.FromToRotation(cd, nd) * north; cd = nd; altGoal = Game.Flying ? 32 : 28 + 3f * Game.Trailers + 2f * Game.CarTier; /* Begleitflotte und größerer Flitzer passen ins Bild */ /* Fabian 02.12.: etwas weiter weg */
         }
         void Twist(float deg) { if (Mathf.Abs(deg) < 1e-4f) return; north = Quaternion.AngleAxis(deg, cd) * north; }

@@ -356,7 +356,8 @@ namespace LunarCleanup.UI
                 foreach (var id in GameData.BOrder)
                 {
                     var B = GameData.Bld[id]; if (ps.bld.Contains(id) || B.stage > s + 1) continue; string key = id; n++;
-                    h.Card(B.name, () => { string w = Game.BuildWhy(ps, key); return (w != "" ? w + " · " : "") + B.desc; }, AccBld, () => Cr(Game.BuildCost(ps, key)), () => Game.BuildWhy(ps, key) == "" && Game.S.credits >= Game.BuildCost(ps, key), () => Game.Build(key), null, () => Game.Steps(Game.BuildWhy(ps, key), Game.BuildCost(ps, key)));
+                    bool NeedRes() => !string.IsNullOrEmpty(B.research) && !Game.ResDone(B.research) && Game.Gs(ps) >= B.stage; /* 03.12. (Fabian): gesperrt durch Forschung → Knopf führt direkt dorthin */
+                    h.Card(B.name, () => { string w = Game.BuildWhy(ps, key); return (w != "" ? w + " · " : "") + B.desc; }, AccBld, () => NeedRes() ? "Zur Forschung" : Cr(Game.BuildCost(ps, key)), () => NeedRes() || (Game.BuildWhy(ps, key) == "" && Game.S.credits >= Game.BuildCost(ps, key)), () => { if (NeedRes()) h.OpenSheet("research"); else Game.Build(key); }, null, () => Game.Steps(Game.BuildWhy(ps, key), Game.BuildCost(ps, key)));
                 }
                 if (n == 0) h.Note("Alles gebaut, was diese Basisstufe erlaubt.");
                 return;
@@ -819,6 +820,13 @@ namespace LunarCleanup.UI
             if (r != null)
             {
                 h.Section(r.bag ? "Erzbagger" : "Bohrturm · Stufe " + r.lv + " / " + Game.RIG_MAXLV);
+                /* 03.12. (Fabian): zentrales Endlager – Güterzüge holen ab */
+                if (!Game.Hard)
+                {
+                    var rr = r;
+                    if (!ps.sv.endl) h.Row("Zentrales Endlager mit Güterbahn", () => "Zu jedem Bohrturm fährt ein Güterzug und bringt die Rohstoffe ins Endlager am Basisrand. Von dort füllt es dein Rohstofflager – Fahrzeuge und Drohnen werden frei.", () => Cr(Game.EndlagerCost(ps)), () => Game.S.credits >= Game.EndlagerCost(ps), () => Game.BuildEndlager(), true);
+                    else h.Note("", () => "Güterzug: alle " + Mathf.RoundToInt(Game.TrainCycle(ps, rr)) + " s bis zu " + Mathf.RoundToInt(Game.TrainLoad(rr)) + " · Endlager " + Mathf.RoundToInt(Game.EndSum(ps)) + " / " + Mathf.RoundToInt(Game.EndCap(ps)));
+                }
                 h.Note((r.bag ? "Gräbt alle Rohstoffe des Planeten zu gleichen Teilen aus. " : "") + "Fördert " + GameData.Mats[m].name + " aus der Tiefe und sammelt es im eigenen Lager. Deine Fahrzeuge holen es ab, sobald sie nichts zu reinigen haben oder das Lager zu 70 % voll ist. Braucht Strom – auch nachts.");
                 h.Row("Status", () => Game.RigStatus(ps, r));
                 h.Row("Vorkommen", () => Game.RichTxt(rich) + " · ×" + Dec(rich, 2) + (raws.Count > 1 && !r.bag ? " · 75 % " + GameData.Mats[m].name + ", 25 % " + string.Join(", ", raws.Where(q => q != m).Select(q => GameData.Mats[q].name)) : ""));
@@ -919,13 +927,17 @@ namespace LunarCleanup.UI
         {
             h.Section("Forschung");
             h.Note("", () => "Ein Projekt zur Zeit, läuft auch offline. Tempo ×" + Dec(Game.ResSpeed(), 2) + (Game.HasLab() ? "" : " · Erst eine Forschungsstation bauen (Basisstufe 3)."));
-            foreach (var d in GameData.Res)
+            /* 03.12. (Fabian): Reihenfolge = bester Ausbauweg; jede Forschung sagt, welches Gebäude sie freischaltet; die nächste empfohlene ist markiert */
+            h.Note("Von oben nach unten erforschen – so kommst du am schnellsten durch die Basisstufen.");
+            foreach (var d in ResOrdered())
             {
                 var dd = d;
                 h.Row(d.name, () =>
                 {
                     bool act = Game.S.resAct == dd.id; string st = Game.ResDone(dd.id) ? "Erforscht · " : act ? "Läuft · " + Mathf.FloorToInt(Game.S.resT / dd.time * 100) + " % · noch " + FmtTime((dd.time - Game.S.resT) / Mathf.Max(.01f, Game.ResSpeed())) + " · " : !string.IsNullOrEmpty(dd.req) && !Game.ResDone(dd.req) ? "Später · " : "";
-                    return st + dd.desc + " · " + FmtTime(dd.time);
+                    if (!Game.ResDone(dd.id) && !act && ResNext()?.id == dd.id) st = Raw + "<color=#6ff2d2><b>Als Nächstes empfohlen</b></color> · " + st;
+                    var unlock = GameData.Bld.Values.Where(b => b.research == dd.id).Select(b => b.name + " (Basisstufe " + b.stage + ")").ToList();
+                    return st + (unlock.Count > 0 ? "Schaltet frei: " + string.Join(", ", unlock) + " · " : "") + dd.desc + " · " + FmtTime(dd.time);
                 },
                 () => Game.ResDone(dd.id) ? "Erforscht" : Game.S.resAct == dd.id ? "Läuft" : !string.IsNullOrEmpty(dd.req) && !Game.ResDone(dd.req) ? "Später" : Cr(dd.cost),
                 () => Game.ResWhy(dd) == "" && Game.S.credits >= dd.cost, () => Game.StartResearch(dd.id), why: () => Game.Steps(Game.ResWhy(dd), dd.cost));
@@ -933,6 +945,9 @@ namespace LunarCleanup.UI
             if (UpVisible(GameData.Up["research"])) UpRow(h, "research");
         }
 
+        static readonly string[] ResWay = { "rtg", "raff", "drones", "motor", "off12", "shield", "outpost", "nuclear", "airlift", "off24" };
+        static IEnumerable<ResDef> ResOrdered() => GameData.Res.OrderBy(r => { int i = System.Array.IndexOf(ResWay, r.id); return i < 0 ? 99 : i; });
+        static ResDef ResNext() => ResOrdered().FirstOrDefault(r => !Game.ResDone(r.id) && (string.IsNullOrEmpty(r.req) || Game.ResDone(r.req)));
         static float resetT;
         /// <summary>Fabian 03.12.: nur die Änderungen des neusten Updates.</summary>
         static void News(Hud h)

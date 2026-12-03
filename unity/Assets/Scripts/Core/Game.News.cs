@@ -6,12 +6,12 @@ namespace LunarCleanup.Core
 {
     public static partial class Game
     {
-        public const string NewsVersion = "1.0 (0.6)";
+        public const string NewsVersion = "1.0 (0.7)";
         public static readonly (string title, string text)[] News =
         {
-            ("Neue Bosse", "Alle 18 Bosse sind neu gebaut – in Blender, mit Skelett und echten Animationen: Sie laufen, atmen und holen zum Angriff aus."),
-            ("Fahren", "Der Flitzer putzt jetzt eine schmalere Spur und sammelt beim Vorbeifahren Beute-Kisten, reife Kristalle und Schatztruhen ein."),
-            ("Putzmobil XL", "Die letzte Flitzer-Stufe fliegt nicht mehr: Das Putzmobil XL fährt, ist größer, hat eine zweite Walze und putzt mit mehr Druck."),
+            ("Güterbahn und Endlager", "Im Fenster eines Bohrturms kannst du ein zentrales Endlager bauen. Dann fährt zu jedem Bohrturm ein Güterzug über eine Ringbahn um die Basis und bringt die Rohstoffe ins Endlager – Fahrzeuge und Drohnen werden frei."),
+            ("Forschung nach Plan", "Die Forschung steht jetzt in der besten Ausbau-Reihenfolge, die nächste ist markiert, und jede zeigt, welches Gebäude sie freischaltet. Ist ein Gebäude noch gesperrt, bringt dich sein Knopf direkt zur Forschung."),
+            ("Ruhige Kamera", "Beim Fahren bleibt dein Flitzer immer in der Bildmitte."),
         };
         const string NewsKey = "LunarCleanup.NewsSeen";
         public static bool NewsUnread => PlayerPrefs.GetString(NewsKey, "") != NewsVersion;
