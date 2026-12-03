@@ -134,13 +134,15 @@ namespace LunarCleanup.Gameplay
         static Material Remap(Material src, Color acc, Color acc2)
         {
             string n = src ? src.name.Replace(" (Instance)", "") : ""; int dot = n.IndexOf('.'); if (dot > 0) n = n.Substring(0, dot); // „LC_stahl.001“ → „LC_stahl“
-            var sk = n == "LC_akzent" ? skinCtx : null;
+            bool skBody = n == "LC_akzent" || n == "LC_weiss" || n == "LC_hell", skTrim = n == "LC_akzent2" || n == "LC_mint"; /* 03.12.: Skin färbt die ganze Karosserie, nicht nur die Akzente */
+            var sk = skBody || skTrim ? skinCtx : null;
             string key = n + "|" + ColorUtility.ToHtmlStringRGB(acc) + ColorUtility.ToHtmlStringRGB(acc2) + (sk != null ? "|" + sk.id : "");
             if (MatCache.TryGetValue(key, out var m)) return m;
             if (sk != null)
             {
-                m = MeshKit.Mat(sk.body, sk.metal, sk.smooth, sk.emit > 0 ? sk.glow * sk.emit * 2f : (Color?)null);
-                m = new Material(m) { name = n }; if (sk.aurora) AuroraMats.Add(m); MatCache[key] = m; return m;
+                var bc = n == "LC_hell" ? sk.body * .82f : sk.body; bc.a = 1;
+                m = skBody ? MeshKit.Mat(bc, sk.metal, sk.smooth) : MeshKit.Mat(sk.trim, .3f, .6f, sk.emit > 0 ? sk.glow * sk.emit * 2.5f : (Color?)null);
+                m = new Material(m) { name = n }; if (sk.aurora && skBody) AuroraMats.Add(m); MatCache[key] = m; return m;
             }
             if (Pal.TryGetValue(n, out var p))
             {

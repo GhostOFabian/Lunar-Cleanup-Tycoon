@@ -7,16 +7,16 @@ using UnityEngine;
 
 namespace LunarCleanup.Core
 {
-    public class SkinDef { public string id, name, desc; public Color body; public float metal = .3f, smooth = .55f, emit; public Color glow; public bool aurora; }
+    public class SkinDef { public string id, name, desc; public Color body, trim; public float metal = .3f, smooth = .55f, emit; public Color glow; public bool aurora; } /* body: Karosserie (akzent/weiß/hell), trim: Zierteile (akzent2/mint), leuchten bei emit > 0 */
     public static class Skins
     {
         public static readonly List<SkinDef> All = new List<SkinDef>
         {
-            new SkinDef { id = "skin_gold", name = "Goldene Flotte", desc = "Glänzendes Gold für alle Fahrzeuge", body = GameData.Hex("#e3b341"), metal = .85f, smooth = .75f },
-            new SkinDef { id = "skin_chrom", name = "Chrom-Flotte", desc = "Spiegelnder Chrom – jedes Fahrzeug glänzt im Sonnenlicht", body = new Color(.86f, .88f, .92f), metal = .95f, smooth = .9f },
-            new SkinDef { id = "skin_neon", name = "Neon-Flotte", desc = "Mattschwarz mit leuchtenden Kanten – nachts ein Hingucker", body = new Color(.08f, .09f, .12f), metal = .2f, smooth = .35f, emit = .8f, glow = GameData.Hex("#6ff2d2") },
-            new SkinDef { id = "skin_lava", name = "Lava-Flotte", desc = "Dunkles Basaltgestein mit glühenden Adern", body = new Color(.16f, .12f, .11f), metal = .1f, smooth = .3f, emit = .7f, glow = GameData.Hex("#ff7a1a") },
-            new SkinDef { id = "skin_aurora", name = "Polarlicht-Flotte", desc = "Die Farbe wandert langsam durch den Regenbogen", body = GameData.Hex("#7fd8ff"), metal = .5f, smooth = .8f, aurora = true },
+            new SkinDef { id = "skin_gold", name = "Goldene Flotte", desc = "Glänzendes Gold für alle Fahrzeuge", body = GameData.Hex("#e3b341"), trim = GameData.Hex("#7a5a14"), metal = .85f, smooth = .75f },
+            new SkinDef { id = "skin_chrom", name = "Chrom-Flotte", desc = "Spiegelnder Chrom – jedes Fahrzeug glänzt im Sonnenlicht", body = new Color(.86f, .88f, .92f), trim = GameData.Hex("#2b313c"), metal = .95f, smooth = .9f },
+            new SkinDef { id = "skin_neon", name = "Neon-Flotte", desc = "Mattschwarz mit leuchtenden Kanten – nachts ein Hingucker", body = new Color(.08f, .09f, .12f), trim = GameData.Hex("#6ff2d2"), metal = .2f, smooth = .35f, emit = .8f, glow = GameData.Hex("#6ff2d2") },
+            new SkinDef { id = "skin_lava", name = "Lava-Flotte", desc = "Dunkles Basaltgestein mit glühenden Adern", body = new Color(.16f, .12f, .11f), trim = GameData.Hex("#ff7a1a"), metal = .1f, smooth = .3f, emit = .7f, glow = GameData.Hex("#ff7a1a") },
+            new SkinDef { id = "skin_aurora", name = "Polarlicht-Flotte", desc = "Die Farbe wandert langsam durch den Regenbogen", body = GameData.Hex("#7fd8ff"), trim = new Color(.92f, .95f, 1f), metal = .5f, smooth = .8f, aurora = true },
         };
         /// <summary>Kostenlose Farben für deinen Putzflitzer (−1 = je nach Ausbaustufe).</summary>
         public static readonly (string name, string hex)[] CarColors = { ("Mint", "#6ff2d2"), ("Himmelblau", "#7fd8ff"), ("Lila", "#b98cff"), ("Gold", "#e3b341"), ("Feuerrot", "#e2553a"), ("Sonnengelb", "#ffbf4d"), ("Schneeweiß", "#e8ecf2"), ("Graphit", "#3a414d") };
