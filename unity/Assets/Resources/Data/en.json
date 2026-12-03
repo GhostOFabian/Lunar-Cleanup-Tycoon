@@ -2923,5 +2923,13 @@
  "Credit-Tresor: +": "Credit Vault: +",
  " Cr und +200 Kristalle": " Cr and +200 crystals",
  "Danke! Gründer-Paket aktiv": "Thank you! Founder Pack active",
- "Schnell: alle Teile in unter ": "Fast: all pieces in under "
+ "Schnell: alle Teile in unter ": "Fast: all pieces in under ",
+ "Puzzle-Hinweis": "Puzzle hint",
+ "Sobald du das erste Puzzleteil gefunden hast, zeigt ein schwaches Leuchten, wo das nächste liegt.": "Once you have found the first puzzle piece, a faint glow shows where the next one is.",
+ "Beute beim Fahren": "Loot while driving",
+ "Liegen noch Kisten von einem Boss herum, siehst du beim Fahren, wie viele es sind – ein Pfeil zeigt zur nächsten.": "If crates from a boss are still lying around, you see how many while driving – an arrow points to the nearest one.",
+ "Ein schwaches Leuchten zeigt dir, wo das nächste Puzzleteil liegt": "A faint glow shows you where the next puzzle piece is",
+ "Beute: noch ": "Loot: ",
+ " Kisten": " crates left",
+ " Kiste": " crate left"
 }

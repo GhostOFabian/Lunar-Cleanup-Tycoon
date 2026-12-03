@@ -89,6 +89,14 @@ namespace LunarCleanup.Core
             if (prog >= 1) GiveStar(ps, 1); /* Sterne 2 und 3: alle Teile gefunden (das Zeichen erscheint erst bei 100 %) */
             if (prog >= 1 && sv.secretT <= StarTime(ps)) GiveStar(ps, 2);
         }
+        /// <summary>Fabian 03.12.: schwacher Hinweis – sobald das erste Teil gefunden ist, leuchtet das nächste noch fehlende Teil (das der Basis am nächsten) leicht. −1 = keiner.</summary>
+        public static int PieceHint(PState ps)
+        {
+            if (!SecretOn(ps) || ps.sv.pieceMask == 0 || ps.sv.puzzleDone) return -1; var g = ps.pd.GlyphCells; var bc = ps.pd.cells[ps.pd.baseCell].c; int best = -1; float bd = 9;
+            for (int k = 0; k < g.Count && k < 31; k++) { if ((ps.sv.pieceMask & (1 << k)) != 0) continue; float d = 1 - Vector3.Dot(ps.pd.cells[g[k]].c, bc); if (d < bd) { bd = d; best = g[k]; } }
+            return best;
+        }
+        public static string DevPieceOne() { var ps = Cur; ps.sv.stars = 0; ps.sv.puzzleDone = false; ps.sv.pieceMask = 1; ps.sv.secretT = 0; DevGoo(ps.pd.GlyphCells.Count); return "Karte schmutzig, Teil 1 gefunden · Hinweis auf Zelle " + PieceHint(ps); }
         public static string DevStarInfo() { return string.Join(" | ", P.Values.Select(q => q.pid + " " + StarText(q) + " t=" + Mathf.RoundToInt(q.sv.secretT / 60) + "m best=" + Mathf.RoundToInt((float)MedalBest(q.pid) / 60) + "m tDone=" + Mathf.RoundToInt((float)q.sv.tDone / 60) + "m glyph=" + q.pd.GlyphCells.Count + "/" + q.pd.N)); }
         /// <summary>09.11.: Geschichts-Erfolge für Game Center (nur mit LC_STORE wirksam).</summary>
         public static void StoryAchCheck()

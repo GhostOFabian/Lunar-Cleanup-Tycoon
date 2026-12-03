@@ -21,7 +21,21 @@ namespace LunarCleanup.UI
             var knob = UiKit.Glass(pad.transform, "Knopf", new Color(.43f, .95f, .82f, .85f), 22); knob.raycastTarget = false; knob.rectTransform.Anchor(.5f, .5f, .5f, .5f, -22, -22, -22, -22);
             var st = pad.gameObject.AddComponent<DriveStickUi>(); st.knob = knob.rectTransform;
             var hint = UiKit.Text(pad.transform, "Hinweis", "Lenken", 10, Pal.Ink2, false, FontStyles.Normal, TextAlignmentOptions.Center); hint.rectTransform.Anchor(0, 1, 1, 1, 0, 0, 0, -16);
+            /* Fabian 03.12.: Beute-Anzeige beim Fahren mit Pfeil zur nächsten Kiste */
+            var lp = UiKit.Glass(pad.transform, "Beute", new Color(.05f, .09f, .14f, .7f), 16); lp.raycastTarget = false; lp.rectTransform.Anchor(.5f, 1, .5f, 1, -125, 26, -125, -60); lootPill = lp.gameObject;
+            lootArrow = UiKit.Img(lp.transform, "Pfeil", UiKit.Icon("up"), Pal.Credit).rectTransform; lootArrow.Anchor(0, .5f, 0, .5f, 8, -12, -32, -12); lootArrow.GetComponent<Image>().raycastTarget = false;
+            lootTxt = UiKit.Text(lp.transform, "Text", "", 13, Pal.Ink, true, FontStyles.Bold); lootTxt.rectTransform.Anchor(0, 0, 1, 1, 40, 0, 10, 0); lootTxt.alignment = TextAlignmentOptions.MidlineLeft; lootTxt.raycastTarget = false; lootPill.SetActive(false);
             stickGo.SetActive(false);
+        }
+        GameObject lootPill; RectTransform lootArrow; TextMeshProUGUI lootTxt; int lootShown = -1;
+        void UpdateLootPill()
+        {
+            var ps = Game.Cur; int n = Game.LootLeft(ps); bool on = n > 0 && Game.Driving; if (lootPill.activeSelf != on) lootPill.SetActive(on); if (!on) return;
+            if (n != lootShown) { lootShown = n; lootTxt.text = "Beute: noch " + n + (n == 1 ? " Kiste" : " Kisten"); }
+            var cam = Camera.main; if (!cam) return; Game.CarPose(ps, out var cd, out _); Vector3 best = Vector3.zero; float bd = float.MaxValue;
+            foreach (var l in ps.sv.mon.loot) { float d = ps.pd.Arc(l.d, cd); if (d < bd) { bd = d; best = l.d; } }
+            Vector3 bs = cam.WorldToScreenPoint(ps.pd.Surf(best)); Vector2 a = cam.WorldToScreenPoint(ps.pd.Surf(cd)); var v = (Vector2)bs - a; if (bs.z < 0) v = -v; /* hinter der Kamera */
+            if (v.sqrMagnitude > 1) lootArrow.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg - 90);
         }
         void UpdateDrive()
         {
@@ -31,7 +45,7 @@ namespace LunarCleanup.UI
             bool d = Game.Driving; string t = d ? (Game.Flying ? "Landen" : "Aussteigen") : Game.Flying ? "Fliegen" : "Fahren"; if (driveLbl != t) { driveLbl = t; driveTxt.text = t; }
             driveIcon.color = d ? Pal.Ink : Pal.Clean; driveBtn.GetComponent<Image>().color = d ? new Color(.2f, .55f, .47f, .95f) : Pal.Glass;
             bool show = d && !SheetOpen; if (stickGo.activeSelf != show) stickGo.SetActive(show); if (!show) DriveStick = Vector2.zero;
-            DriveFade(show && !Game.Tut);
+            DriveFade(show && !Game.Tut); if (lootPill) UpdateLootPill();
         }
         /* Fabian 03.12.: beim Fahren ist die Oberfläche ausgeblendet – nur Lenkkreuz, Aussteigen, Behälter und Meldungen bleiben */
         readonly System.Collections.Generic.List<CanvasGroup> driveHide = new System.Collections.Generic.List<CanvasGroup>(); float driveA = 1;
