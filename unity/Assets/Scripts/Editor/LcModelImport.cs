@@ -27,6 +27,8 @@ namespace LunarCleanup.EditorTools
             mi.isReadable = true;                                                              // Bänder suchen ihre Anschlüsse an den echten Gebäudewänden (Dreiecke lesen)
             mi.addCollider = false; mi.meshCompression = ModelImporterMeshCompression.Low; /* 11.11.: kleinere Spieldateien, Abweichung unter 1 mm */
             mi.importNormals = ModelImporterNormals.Import; mi.importTangents = ModelImporterTangents.None;
+            /* 03.12.: Blender-Bosse mit Skelett und Animationen (Idle, Laufen, Angriff) – Legacy-Animation, im Spiel per Animation-Komponente */
+            if (assetPath.Replace('\\', '/').StartsWith(Root + "Bosse/")) { mi.animationType = ModelImporterAnimationType.Legacy; mi.importAnimation = true; mi.isReadable = false; mi.optimizeGameObjects = false; mi.meshCompression = ModelImporterMeshCompression.Off; }
         }
 
         /// <summary>App-Icon (Assets/Icons): volle Auflösung, keine Kompression, keine Transparenz – sonst lehnt Apple das Icon ab.</summary>

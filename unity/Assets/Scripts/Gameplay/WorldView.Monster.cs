@@ -71,12 +71,23 @@ namespace LunarCleanup.Gameplay
 
         void SpawnMonster(MonSave m)
         {
-            var def = Game.MonOf(ps.pid); string path = "Monster/" + m.key; if (def == null || !LcKit.Has(path)) return;
+            var def = Game.MonOf(ps.pid); string path = "Monster/" + m.key; bool rig = LcKit.Has("Bosse/" + m.key); if (rig) path = "Bosse/" + m.key; /* 03.12.: Blender-Boss mit Skelett hat Vorrang */
+            if (def == null || !LcKit.Has(path)) return;
             monBody = new GameObject(def.name).transform; monBody.SetParent(monRoot, false);
-            var g = LcKit.Spawn(path, monBody, Vector3.zero, 180, def.col, null, 1f); /* Modell ist schon 10 m groß (bosse.py) */ hinge0.Clear();
+            var g = LcKit.Spawn(path, monBody, Vector3.zero, rig ? BossYaw : 180, def.col, null, 1f); /* Modell ist schon 10 m groß (bosse.py) */ hinge0.Clear();
+            monAnim = rig && g ? g.GetComponentInChildren<Animation>() : null; monClip = "";
+            if (monAnim) { foreach (AnimationState st in monAnim) st.wrapMode = WrapMode.Loop; foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = true; PlayBoss("Idle", 0); }
             monHead = Hinge(monBody, "_Kopf", -1); monArm0 = Hinge(monBody, "_Arm_0", 1); monArm1 = Hinge(monBody, "_Arm_1", 1); monLeg0 = Hinge(monBody, "_Bein_0", 1); monLeg1 = Hinge(monBody, "_Bein_1", 1);
             monLast = pd.Surf(m.d); monBody.position = monLast; monPhase = 0;
-            SetupDeform(); SetupHpBar();
+            if (!monAnim) SetupDeform(); else deform.Clear(); SetupHpBar();
+        }
+        /* ---------- 03.12.: Blender-Bosse – Animationen Idle, Laufen, Angriff (Clip-Namen enden auf diese Wörter) ---------- */
+        public static float BossYaw = 180; /* Blender-Vorderseite −Y landet wie bei den Fahrzeugen auf −Z */ Animation monAnim; string monClip = "";
+        void PlayBoss(string want, float fade)
+        {
+            if (!monAnim || monClip == want) return; string hit = null;
+            foreach (AnimationState st in monAnim) if (st.name == want || st.name.EndsWith("|" + want) || st.name.EndsWith(want)) { hit = st.name; break; }
+            if (hit == null) return; monClip = want; if (fade > 0) monAnim.CrossFade(hit, fade); else monAnim.Play(hit);
         }
         /// <summary>Gelenk für ein Modellteil (OBJ hat keine Drehpunkte): mode 1 = oben (Schulter/Hüfte), −1 = unten (Hals), 0 = Mitte, 2 = Drehkranz (Turm).</summary>
         Transform Hinge(Transform root, string suffix, int mode)
@@ -157,6 +168,7 @@ namespace LunarCleanup.Gameplay
             var shake = m.hitT > 0 ? Random.insideUnitSphere * .12f : Vector3.zero;
             monBody.position = target + up * bob + shake;
             if (look.sqrMagnitude > 1e-4f) monBody.rotation = Quaternion.Slerp(monBody.rotation, Quaternion.LookRotation(look.normalized, up), 1 - Mathf.Exp(-3 * dt));
+            if (monAnim) { PlayBoss(fight ? "Angriff" : spd > .05f ? "Laufen" : "Idle", .35f); if (m.phase > 0) foreach (AnimationState st in monAnim) st.speed = 1.35f; }
             float walk = Mathf.Sin(monPhase) * 22 * Mathf.Clamp01(spd * 2), punch = Mathf.Sin(Time.time * 7) * 55 * monPunch;
             Swing(monLeg0, walk); Swing(monLeg1, -walk);
             Swing(monArm0, -walk * .8f - Mathf.Max(0, punch) - 10 * monPunch, -8); Swing(monArm1, walk * .8f - Mathf.Max(0, -punch) - 10 * monPunch, 8);
