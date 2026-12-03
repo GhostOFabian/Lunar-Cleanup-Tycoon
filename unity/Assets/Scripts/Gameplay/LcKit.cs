@@ -142,7 +142,7 @@ namespace LunarCleanup.Gameplay
             {
                 var bc = n == "LC_hell" ? sk.body * .82f : sk.body; bc.a = 1;
                 m = skBody ? MeshKit.Mat(bc, sk.metal, sk.smooth) : MeshKit.Mat(sk.trim, .3f, .6f, sk.emit > 0 ? sk.glow * sk.emit * 2.5f : (Color?)null);
-                m = new Material(m) { name = n }; if (sk.aurora && skBody) AuroraMats.Add(m); MatCache[key] = m; return m;
+                m = new Material(m) { name = n }; if (sk.aurora && skBody) AuroraMats.Add(m); if (sk.founder && skTrim) FounderMats.Add(m); MatCache[key] = m; return m;
             }
             if (Pal.TryGetValue(n, out var p))
             {
@@ -253,6 +253,34 @@ namespace LunarCleanup.Gameplay
             h.position = part.position; h.rotation = Quaternion.FromToRotation(localAxis, worldAxis.normalized);
             part.SetParent(h, true); return h;
         }
+        /// <summary>Fabian 03.12.: Räder und Rotoren müssen sich um ihre eigene Mitte drehen. Liegt der Drehpunkt eines Teils neben der Mitte
+        /// seiner Form (OBJ ohne Drehpunkte oder verschobener Ursprung), wird der Halter in die Mitte gesetzt – sonst „eiert“ das Teil um die Achse.</summary>
+        static void Recenter(Transform part, Transform holder, bool always)
+        {
+            var rs = part.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return; var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float size = Mathf.Max(b.extents.x, Mathf.Max(b.extents.y, b.extents.z)); if (size < 1e-4f) return;
+            var off = b.center - holder.position; off -= Vector3.Project(off, holder.up); /* nur der Versatz quer zur Drehachse stört */
+            if (!always && off.magnitude < size * .12f) return;
+            part.SetParent(holder.parent, true); holder.position = b.center; part.SetParent(holder, true);
+        }
+        /// <summary>Gründer-Flotte: goldene Leuchtleisten an beiden Seiten und ein Gründer-Wimpel am Heck (auf jedem Fahrzeug).</summary>
+        static void FounderTrim(Transform t, bool fly, float front)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return; var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            var lo = t.InverseTransformPoint(b.min); var hi = t.InverseTransformPoint(b.max); var mn = Vector3.Min(lo, hi); var mx = Vector3.Max(lo, hi);
+            var gold = MeshKit.Mat(Hex("#ffcf5a") * .5f, .9f, .85f, Hex("#ffcf5a") * 2.6f); gold = new Material(gold) { name = "LC_gruender" }; FounderMats.Add(gold);
+            var mast = MeshKit.Mat(Hex("#c9d2e0"), .9f, .8f); var cloth = MeshKit.Mat(Hex("#17213d"), .2f, .5f);
+            float len = (mx.z - mn.z) * .78f, y = Mathf.Lerp(mn.y, mx.y, fly ? .3f : .22f), cz = (mn.z + mx.z) * .5f;
+            foreach (float sx in new[] { mn.x - .01f, mx.x + .01f }) NoCast(MeshKit.Box(t, gold, new Vector3(sx, y, cz), new Vector3(.06f, .07f, len)));
+            /* Wimpel: dünner Mast hinten links, nachtblaues Tuch mit goldenem Rand, weht nach hinten */
+            float hz = Mathf.Lerp(mn.z, mx.z, front > 0 ? .15f : .85f), back = -front, hx = Mathf.Lerp(mn.x, mx.x, .2f), top = mx.y;
+            NoCast(MeshKit.Cyl(t, mast, new Vector3(hx, top + .45f, hz), .025f, .03f, .9f, 8));
+            NoCast(MeshKit.Box(t, cloth, new Vector3(hx, top + .72f, hz + back * .22f), new Vector3(.02f, .3f, .42f)));
+            NoCast(MeshKit.Box(t, gold, new Vector3(hx, top + .88f, hz + back * .22f), new Vector3(.03f, .04f, .44f)));
+            NoCast(MeshKit.Box(t, gold, new Vector3(hx, top + .56f, hz + back * .22f), new Vector3(.03f, .04f, .44f)));
+            NoCast(MeshKit.Ball(t, gold, new Vector3(hx, top + .93f, hz), .13f));
+        }
+        static void NoCast(GameObject g) { if (g) foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
         /// <summary>Drehachse aus der Form: Scheibe (Rad, Bürste, Schaufelrad) → dünnste Achse, Walze (Fräse) → längste Achse, sonst senkrecht.</summary>
         static Vector3 AxisOf(Transform part, Vector3 fallback)
         {
@@ -358,7 +386,7 @@ namespace LunarCleanup.Gameplay
         public static Models.VehicleParts Trailer(Color acc) => VehicleAt("Fahrzeuge/anhaenger", "Putzwagen", acc, false); /* 02.12.: Gespann */
         public static Models.VehicleParts Team(Color acc) => VehicleAt("Fahrzeuge/suchtrupp", "Suchtrupp", acc, false);
         /* 03.12.: Skin gilt nur, während ein Fahrzeug gebaut wird (Gebäude bleiben unberührt) */
-        static LunarCleanup.Core.SkinDef skinCtx; public static readonly List<Material> AuroraMats = new List<Material>();
+        static LunarCleanup.Core.SkinDef skinCtx; public static readonly List<Material> AuroraMats = new List<Material>(), FounderMats = new List<Material>();
         static Models.VehicleParts VehicleAt(string path, string name, Color body, bool fly)
         {
             if (!Has(path)) return null; skinCtx = LunarCleanup.Core.Skins.Active; try { return VehicleAt0(path, name, body, fly); } finally { skinCtx = null; }
@@ -368,10 +396,11 @@ namespace LunarCleanup.Gameplay
             var vp = new Models.VehicleParts(); var g = new GameObject(name); vp.root = g; var t = g.transform;
             var m = Spawn(path, t, new Vector3(0, fly ? .6f : 0, 0), FrontYaw, body); // Schwebefahrzeuge gleiten knapp über dem Boden (auch über Seen)
             /* 02.12.: OBJ-Modelle (Putzflitzer) haben keine Drehpunkte je Teil – dann dreht jedes Teil um die Mitte seiner Form */
-            bool noPiv = path.EndsWith("flitzer") || path.EndsWith("gleiter") || path.EndsWith("anhaenger"); Transform Sp(Transform p, Vector3 ax) { var h = Spinner(p, ax, Vector3.up); if (noPiv) { var r = p.GetComponentInChildren<Renderer>(); if (r) { p.SetParent(h.parent, true); h.position = r.bounds.center; p.SetParent(h, true); } } return h; }
+            bool noPiv = path.EndsWith("flitzer") || path.EndsWith("gleiter") || path.EndsWith("anhaenger"); Transform Sp(Transform p, Vector3 ax) { var h = Spinner(p, ax, Vector3.up); Recenter(p, h, noPiv); return h; }
             var ws = new List<Transform>(); foreach (var w in Parts(m, "_Rad_")) ws.Add(Sp(w, t.right)); vp.wheels = ws.ToArray(); // Räder drehen um die Querachse
             var tool = Part(m, "_Werkzeug"); if (tool) vp.tool = Sp(tool, path.EndsWith("gleiter") ? t.up : noPiv ? t.right : AxisOf(tool, t.up));
-            var sw = new List<Transform>(); foreach (var b in Parts(m, "_Besen_")) sw.Add(Sp(b, t.up)); if (noPiv) foreach (var b in Parts(m, "_Rotor_")) sw.Add(Sp(b, t.up)); vp.sweep = sw.ToArray(); /* Seitenbesen drehen um die Hochachse */
+            var sw = new List<Transform>(); foreach (var b in Parts(m, "_Besen_")) sw.Add(Sp(b, t.up)); foreach (var b in Parts(m, "_Rotor_")) sw.Add(Sp(b, t.up)); vp.sweep = sw.ToArray(); /* Seitenbesen und Rotoren drehen um die Hochachse */
+            if (skinCtx != null && skinCtx.founder) FounderTrim(t, fly, tool ? Mathf.Sign(t.InverseTransformPoint(vp.tool.position).z + 1e-4f) : -1f); /* vorne = Seite mit dem Werkzeug */
             return vp;
         }
         public static Models.DroneParts Drone(Color acc, bool heavy)
@@ -379,7 +408,7 @@ namespace LunarCleanup.Gameplay
             string path = "Drohnen/" + (heavy ? "lastdrohne" : "drohne"); if (!Has(path)) return null;
             var dp = new Models.DroneParts(); var g = new GameObject(heavy ? "Lastdrohne" : "Drohne"); dp.root = g; var t = g.transform;
             var m = Spawn(path, t, new Vector3(0, heavy ? -.8f : -.4f, 0), 0, acc); // Drehpunkt der Drohne etwa in der Mitte (wie bisher)
-            var rs = new List<Transform>(); foreach (var r in Parts(m, "_Rotor_")) rs.Add(Spinner(r, t.up, Vector3.up)); dp.rotors = rs.ToArray();
+            var rs = new List<Transform>(); foreach (var r in Parts(m, "_Rotor_")) { var h = Spinner(r, t.up, Vector3.up); Recenter(r, h, false); rs.Add(h); } dp.rotors = rs.ToArray();
             dp.cargo = Part(m, "_Ladung");
             return dp;
         }

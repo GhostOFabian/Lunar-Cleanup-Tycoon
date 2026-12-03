@@ -8,7 +8,7 @@
   | 1 | 0,99 € | `startpack` (V, einmal je Spielstand: +25 000 Cr, +50 Kristalle), `timeskip` (V), `skin_gold` (D) |
   | 2 | 1,99 € | `credits_s` (V, 4 h Einnahmen, mind. 25 000 × Planetenfaktor), `cargo2` (D), `xlic` (D), `coffee` (V) |
   | 3 | 3,99 € | `offline24` (D), `hardmode` (D), `supporter` (D) |
-  | 4 | 6,99 € | `founder` (D: offline24 + cargo2 + xlic + skin_gold + Startkapital) |
+  | 4 | 6,99 € | `founder` (D: offline24 + cargo2 + xlic + skin_gold + exklusiver Skin skin_founder + Startkapital) – Beschreibung in ASC um „Gründer-Flotte“ ergänzen |
   | 5 | 9,99 € | `credits_l` (V, 30 h Einnahmen + 200 Kristalle, mind. 250 000 × Planetenfaktor) |
   Neu 03.12. (noch in App Store Connect anlegen): `skin_chrom`, `skin_neon`, `skin_lava`, `skin_aurora` (D, Stufe 2, 1,99 €), `skins_all` (D, Stufe 3, 3,99 €). Skins färben alle Fahrzeuge, 15 s Vorschau, Auswahl unter Einstellungen → Shop → Skins & Farben; Flitzer-Farbe kostenlos.
   Shop zeigt echte Preise, „Käufe wiederherstellen“ vorhanden. Credit-Pakete und Startkapital sind im Hard Mode ausgeblendet.

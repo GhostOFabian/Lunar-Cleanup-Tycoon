@@ -183,8 +183,8 @@ namespace LunarCleanup.Gameplay
                 v.root.position = pos; var rot = Quaternion.LookRotation(v.fwd, up); if (u.fly && air) rot *= Quaternion.Euler(Mathf.Clamp(mv.magnitude / Mathf.Max(dt, 1e-3f) * 1.2f, 0, 18), 0, 0);
                 v.root.rotation = Quaternion.Slerp(v.root.rotation, rot, 1 - Mathf.Exp(-6 * dt));
                 foreach (var w in v.wheels) w.Rotate(Vector3.right, mv.magnitude / .2f * Mathf.Rad2Deg, Space.Self);
-                if (v.rotor) v.rotor.Rotate(Vector3.up, (v.alt > .2f || air ? 1500 : 0) * dt, Space.Self);
-                if (v.tail) v.tail.Rotate(Vector3.right, (v.alt > .2f || air ? 2000 : 0) * dt, Space.Self);
+                if (v.rotor) v.rotor.Rotate(Vector3.up, (v.alt > .2f || air ? 1500 : 200) * dt, Space.Self); /* 03.12.: am Boden im Leerlauf langsam */
+                if (v.tail) v.tail.Rotate(Vector3.right, (v.alt > .2f || air ? 2000 : 260) * dt, Space.Self);
                 if (v.turret && monOn) { var t = monPos - v.turret.position; t -= up * Vector3.Dot(t, up); if (t.sqrMagnitude > 1e-4f) v.turret.rotation = Quaternion.Slerp(v.turret.rotation, Quaternion.LookRotation(t.normalized, up), 1 - Mathf.Exp(-5 * dt)); }
                 /* Wasserstrahl als Bogen */
                 bool spray = monOn && x.mode == "fight" && u.dps > 0;

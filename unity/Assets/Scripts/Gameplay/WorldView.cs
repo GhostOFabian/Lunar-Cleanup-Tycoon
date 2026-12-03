@@ -966,6 +966,7 @@ namespace LunarCleanup.Gameplay
                 tr.position = target; tr.rotation = Quaternion.Slerp(tr.rotation, rot, 1 - Mathf.Exp(-8 * Time.deltaTime));
                 float spin = mv.magnitude / Mathf.Max(.2f, .38f) * Mathf.Rad2Deg; foreach (var w in vp.wheels) w.Rotate(Vector3.up, spin, Space.Self);
                 if (vp.tool) vp.tool.Rotate(Vector3.up, (v.mode == "clean" ? 900 : 60) * Time.deltaTime, Space.Self);
+                for (int si = 0; si < vp.sweep.Length; si++) vp.sweep[si].Rotate(Vector3.up, (si % 2 == 0 ? 1 : -1) * (v.mode == "clean" || mv.sqrMagnitude > 1e-6f ? 900 : 120) * Time.deltaTime, Space.Self); /* 03.12.: Besen und Rotoren der Flotte drehen mit */
                 if (v.mode == "clean" && Random.value < Time.deltaTime * 12) EmitDust(v.d, GameData.Dirt[pd.cells[v.cell >= 0 ? v.cell : 0].type].lightC, 2);
             }
             foreach (var id in vehs.Keys.Where(k => !alive.Contains(k)).ToList()) { Destroy(vehs[id].root); vehs.Remove(id); vehOff.Remove(id); }

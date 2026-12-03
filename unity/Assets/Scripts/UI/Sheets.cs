@@ -1037,7 +1037,7 @@ namespace LunarCleanup.UI
             foreach (var sk in Skins.All)
             {
                 var kk = sk; var off = Platform.Offers.FirstOrDefault(x => x.id == kk.id);
-                h.Row(kk.name, () => kk.desc + (Skins.Owned(kk.id) ? "" : " · " + (off?.price ?? "") + " – im Shop unten kaufen"),
+                h.Row(kk.name, () => kk.desc + (Skins.Owned(kk.id) ? "" : Skins.Exclusive(kk.id) ? " · nur im Gründer-Paket (unten im Shop)" : " · " + (off?.price ?? "") + " – im Shop unten kaufen"),
                     () => Skins.Owned(kk.id) ? (Skins.Equipped == kk.id ? "Aktiv" : "Anlegen") : "Vorschau",
                     () => !(Skins.Owned(kk.id) && Skins.Equipped == kk.id),
                     () => { if (Skins.Owned(kk.id)) Skins.Equip(kk.id); else { Skins.Preview(kk.id); h.CloseSheet(); Game.CarPose(Game.Cur, out var cd, out _); LunarCleanup.Gameplay.GameRoot.FocusReq = cd; LunarCleanup.Gameplay.GameRoot.ZoomReq = 30; } }, false); /* Kamera fährt zum Flitzer */

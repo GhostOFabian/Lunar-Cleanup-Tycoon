@@ -82,7 +82,7 @@ namespace LunarCleanup.Core
             new ShopOffer { id = "offline24", tier = 3, name = "Langschläfer", desc = "Deine Basis arbeitet offline bis zu 24 Stunden statt 8 – dauerhaft, auch im Hard Mode" },
             new ShopOffer { id = "hardmode", tier = 3, name = "Hard Mode sofort", desc = "Schaltet den Hard Mode sofort frei, ohne erst alle 18 Planeten zu säubern: eigener Spielstand, du putzt selbst, Perks zum Finden, Anzug-Energie" },
             new ShopOffer { id = "supporter", tier = 3, name = "Unterstützer-Paket", desc = "Goldene Flotte, goldene Anzüge für deine Crew, goldene Fahnenmasten und dein Unterstützer-Abzeichen – kein Spielvorteil, nur Danke" },
-            new ShopOffer { id = "founder", tier = 4, name = "Gründer-Paket", desc = "Langschläfer, Großer Frachtraum, Export-Lizenz und Goldene Flotte zusammen – dazu das Startkapital, falls noch nicht genutzt. Du sparst rund 30 %" },
+            new ShopOffer { id = "founder", tier = 4, name = "Gründer-Paket", desc = "Langschläfer, Großer Frachtraum, Export-Lizenz, Goldene Flotte und die exklusive Gründer-Flotte (Nachtblau mit leuchtendem Gold, Wimpel und Leuchtleisten) – dazu das Startkapital, falls noch nicht genutzt. Du sparst rund 30 %" },
             new ShopOffer { id = "credits_l", tier = 5, name = "Credit-Tresor", descF = () => "+" + Game.Fmt(PackCredits(30, 250000)) + " Cr und +200 Kristalle – so viel, wie deine Basis in 30 Stunden verdient", consumable = true, show = () => !Game.Hard },
         };
         static Platform() { foreach (var o in Offers) if (string.IsNullOrEmpty(o.price)) o.price = TierPrice[o.tier]; }
@@ -98,6 +98,7 @@ namespace LunarCleanup.Core
             if (Acct.Contains(id)) return true;
             if (id == "hardmode" && Game.HardOpen) return true;
             if (id == "skin_gold" && Acct.Contains("supporter")) return true;
+            if (id == "skin_founder" && Acct.Contains("founder")) return true; /* 03.12.: exklusiver Gründer-Skin */
             if ((id == "offline24" || id == "cargo2" || id == "xlic" || id == "skin_gold") && Acct.Contains("founder")) return true; /* 03.12.: Gründer-Paket */
             if (Game.S != null && Game.S.owned != null && Game.S.owned.Contains(id)) { AcctAdd(id); return true; }
             return false;
@@ -116,7 +117,7 @@ namespace LunarCleanup.Core
                 case "startpack": if (S != null && !StartUsed) { S.credits += 25000; S.lk += 50; S.owned.Add("startpack_used"); Game.Toast("Startkapital: +25.000 Cr und +50 Kristalle", "good"); } return;
                 case "credits_s": { double c = PackCredits(4, 25000); if (S != null) S.credits += c; Game.Toast("Credit-Kiste: +" + Game.Fmt(c) + " Cr", "good"); return; }
                 case "credits_l": { double c = PackCredits(30, 250000); if (S != null) { S.credits += c; S.lk += 200; } Game.Toast("Credit-Tresor: +" + Game.Fmt(c) + " Cr und +200 Kristalle", "good"); return; }
-                case "founder": AcctAdd(id); foreach (var k in new[] { "offline24", "cargo2", "xlic", "skin_gold" }) AcctAdd(k); if (S != null && !StartUsed && !Game.Hard) { S.credits += 25000; S.lk += 50; S.owned.Add("startpack_used"); } Game.Toast("Danke! Gründer-Paket aktiv", "good"); return;
+                case "founder": AcctAdd(id); foreach (var k in new[] { "offline24", "cargo2", "xlic", "skin_gold" }) AcctAdd(k); if (S != null && !StartUsed && !Game.Hard) { S.credits += 25000; S.lk += 50; S.owned.Add("startpack_used"); } Skins.Equip("skin_founder"); Game.Toast("Danke! Gründer-Paket aktiv – deine Flotte trägt jetzt Gründer-Farben", "good"); return;
                 case "sd50": if (S != null) S.stardust += 50; return;
                 case "coffee": Game.Toast("Danke für den Kaffee!", "good"); PlayerPrefs.SetInt("LunarCleanup.Coffee", PlayerPrefs.GetInt("LunarCleanup.Coffee", 0) + 1); PlayerPrefs.Save(); return;
                 case "hardmode": AcctAdd(id); Game.UnlockHard(); return;

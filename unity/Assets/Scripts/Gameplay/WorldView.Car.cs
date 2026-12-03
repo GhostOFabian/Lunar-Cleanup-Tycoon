@@ -11,13 +11,15 @@ namespace LunarCleanup.Gameplay
         int carSkinV = -1;
         /// <summary>03.12.: Polarlicht-Skin – Farbe wandert langsam durch den Regenbogen.</summary>
         static void UpdateAurora() { var l = LcKit.AuroraMats; if (l.Count == 0) return; var c = Color.HSVToRGB(Mathf.Repeat(Time.time * .04f, 1), .5f, .95f); for (int i = l.Count - 1; i >= 0; i--) { if (!l[i]) { l.RemoveAt(i); continue; } l[i].SetColor("_BaseColor", c); l[i].color = c; } }
+        /// <summary>Gründer-Flotte: alle paar Sekunden läuft ein Goldglanz über Kanten, Leisten und Wimpel.</summary>
+        static void UpdateFounder() { var l = LcKit.FounderMats; if (l.Count == 0) return; float k = Mathf.Sin(Time.time * 1.3f); k = k > 0 ? Mathf.Pow(k, 10) : 0; var e = GameData.Hex("#ffcf5a") * (2.1f + 2.6f * k); for (int i = l.Count - 1; i >= 0; i--) { if (!l[i]) { l.RemoveAt(i); continue; } l[i].SetColor("_EmissionColor", e); } }
         Models.VehicleParts car; string carFor; int carTierShown = -1, carTierBuilt = -1; Transform carExtras; float toolW0 = -1;
         static readonly string[] CarColors = { "#6ff2d2", "#7fd8ff", "#b98cff", "#e3b341" }; /* Lackierung je Ausbaustufe */
         readonly System.Collections.Generic.List<(Models.VehicleParts vp, Transform bar)> trailers = new System.Collections.Generic.List<(Models.VehicleParts, Transform)>(); Vector3 carLast, carH; float carSpin, carAlt, carBank; bool carFly;
         public Vector3 CarPos => car != null && car.root ? car.root.transform.position : Vector3.zero;
         void UpdateCar()
         {
-            if (ps == null) return; Skins.Tick(); UpdateAurora(); UpdateUnderglow();
+            if (ps == null) return; Skins.Tick(); UpdateAurora(); UpdateFounder(); UpdateUnderglow();
             bool on = Game.DriveOpen, fly = on && Game.Flying;
             if (car != null && carSkinV != Platform.Version) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); } /* 03.12.: Skin/Farbe gewechselt */
             if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && carTierBuilt != Game.CarTier))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); }
@@ -109,6 +111,7 @@ namespace LunarCleanup.Gameplay
                 if (f.sqrMagnitude > .01f) tr.rotation = Quaternion.Slerp(tr.rotation, Quaternion.LookRotation(f.normalized, tup), 1 - Mathf.Exp(-4 * dt));
                 float mv = (tr.position - old).magnitude; foreach (var w in vp.wheels) w.Rotate(Vector3.up, mv / .38f * Mathf.Rad2Deg, Space.Self);
                 if (vp.tool) vp.tool.Rotate(Vector3.up, 900 * carSpin * dt, Space.Self);
+                for (int si = 0; si < vp.sweep.Length; si++) vp.sweep[si].Rotate(Vector3.up, (si % 2 == 0 ? 1 : -1) * 720 * carSpin * dt, Space.Self);
                 if (Game.Driving && Game.DriveV > 1f && Random.value < dt * 6) { var c = pd.CellOf(tdir); if (c >= 0 && !ps.clean[c]) EmitDust(tdir, GameData.Dirt[pd.cells[c].type].lightC, 2); }
             }
         }

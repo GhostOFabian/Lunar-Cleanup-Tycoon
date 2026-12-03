@@ -401,3 +401,5 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 03.12.: Inhaltsrechte, Altersfreigabe und Datenschutz-Fragebogen in App Store Connect sind Erklärungen von Fabian – nicht von Claude ausgefüllt.
 - 03.12. (Fabian): Skins für alle Fahrzeuge als Käufe (Chrom, Neon, Lava, Polarlicht; Gold schon da; Paket „Alle Skins“), je 15 s Vorschau; Flitzer-Farbe kostenlos (8 Farben oder automatisch je Stufe). Skin wirkt nur aufs Akzent-Material der Fahrzeuge (`LcKit.skinCtx`), Gebäude bleiben.
 - 03.12. (Fabian): Putzflitzer-Upgrades global statt je Planet (Übernahme: höchste Stufe aller Planeten), deutlich teurer, jede Stufe mit eigenem sichtbaren Bauteil.
+- 03.12. (Fabian): Gründer-Paket enthält den exklusiven Skin „Gründer-Flotte“ (`skin_founder`, nicht in „Alle Skins“), wird beim Kauf angelegt und ist Standard für Gründer.
+- 03.12.: Drehteile (Räder, Rotoren, Werkzeug) werden in die Mitte ihrer Form gesetzt, wenn der Drehpunkt mehr als 12 % daneben liegt.

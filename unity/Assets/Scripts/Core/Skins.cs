@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace LunarCleanup.Core
 {
-    public class SkinDef { public string id, name, desc; public Color body, trim; public float metal = .3f, smooth = .55f, emit; public Color glow; public bool aurora; } /* body: Karosserie (akzent/weiß/hell), trim: Zierteile (akzent2/mint), leuchten bei emit > 0 */
+    public class SkinDef { public string id, name, desc; public Color body, trim; public float metal = .3f, smooth = .55f, emit; public Color glow; public bool aurora, founder; } /* body: Karosserie (akzent/weiß/hell), trim: Zierteile (akzent2/mint), leuchten bei emit > 0 */
     public static class Skins
     {
         public static readonly List<SkinDef> All = new List<SkinDef>
@@ -16,6 +16,9 @@ namespace LunarCleanup.Core
             new SkinDef { id = "skin_chrom", name = "Chrom-Flotte", desc = "Spiegelnder Chrom – jedes Fahrzeug glänzt im Sonnenlicht", body = new Color(.86f, .88f, .92f), trim = GameData.Hex("#2b313c"), metal = .95f, smooth = .9f },
             new SkinDef { id = "skin_neon", name = "Neon-Flotte", desc = "Mattschwarz mit leuchtenden Kanten – nachts ein Hingucker", body = new Color(.08f, .09f, .12f), trim = GameData.Hex("#6ff2d2"), metal = .2f, smooth = .35f, emit = .8f, glow = GameData.Hex("#6ff2d2") },
             new SkinDef { id = "skin_lava", name = "Lava-Flotte", desc = "Dunkles Basaltgestein mit glühenden Adern", body = new Color(.16f, .12f, .11f), trim = GameData.Hex("#ff7a1a"), metal = .1f, smooth = .3f, emit = .7f, glow = GameData.Hex("#ff7a1a") },
+            /* Fabian 03.12.: exklusiv im Gründer-Paket – Nachtblau mit goldenen, leuchtenden Kanten, Goldglanz läuft über die Zierteile,
+               dazu Gründer-Wimpel am Heck und goldene Leuchtleisten an den Seiten jedes Fahrzeugs */
+            new SkinDef { id = "skin_founder", name = "Gründer-Flotte", desc = "Exklusiv im Gründer-Paket: Nachtblau mit leuchtenden Goldkanten, Goldglanz, Gründer-Wimpel und Leuchtleisten", body = GameData.Hex("#17213d"), trim = GameData.Hex("#ffcf5a"), metal = .8f, smooth = .85f, emit = .9f, glow = GameData.Hex("#ffcf5a"), founder = true },
             new SkinDef { id = "skin_aurora", name = "Polarlicht-Flotte", desc = "Die Farbe wandert langsam durch den Regenbogen", body = GameData.Hex("#7fd8ff"), trim = new Color(.92f, .95f, 1f), metal = .5f, smooth = .8f, aurora = true },
         };
         /// <summary>Kostenlose Farben für deinen Putzflitzer (−1 = je nach Ausbaustufe).</summary>
@@ -23,8 +26,9 @@ namespace LunarCleanup.Core
         const string SkinKey = "LunarCleanup.Skin", ColKey = "LunarCleanup.CarColor";
         static string previewId; static float previewUntil;
         public static int Version;
-        public static bool Owned(string id) => Platform.Owned(id) || Platform.Owned("skins_all");
-        public static string Equipped { get { var s = PlayerPrefs.GetString(SkinKey, Platform.Owned("skin_gold") ? "skin_gold" : ""); return s != "" && Owned(s) ? s : ""; } }
+        public static bool Owned(string id) => id == "skin_founder" ? Platform.Owned(id) : Platform.Owned(id) || Platform.Owned("skins_all"); /* Gründer-Skin nur mit dem Gründer-Paket */
+        public static bool Exclusive(string id) => id == "skin_founder";
+        public static string Equipped { get { var s = PlayerPrefs.GetString(SkinKey, Platform.Owned("skin_founder") ? "skin_founder" : Platform.Owned("skin_gold") ? "skin_gold" : ""); return s != "" && Owned(s) ? s : ""; } }
         public static void Equip(string id) { PlayerPrefs.SetString(SkinKey, id ?? ""); PlayerPrefs.Save(); Version++; Platform.Touch(); }
         /// <summary>Aktiver Skin: Vorschau hat Vorrang, sonst der angelegte (null = Standardfarben).</summary>
         public static SkinDef Active { get { if (previewId != null && Time.realtimeSinceStartup < previewUntil) return All.FirstOrDefault(s => s.id == previewId); var e = Equipped; return e == "" ? null : All.FirstOrDefault(s => s.id == e); } }
