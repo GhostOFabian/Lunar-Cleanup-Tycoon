@@ -13,6 +13,7 @@ namespace LunarCleanup.Core
             ("Squad", "Mit jeder Basisstufe bekommst du eine Einheit geschenkt, und das Squad rückt von selbst aus. Der Wasserstrahl kommt jetzt sichtbar aus der Düse."),
             ("Putzflitzer", "Der Flitzer ist in der Endstufe ruhiger: weniger Tempo, dezentere Optik, und die Upgrades kosten mehr – dafür bleibt er im Bild."),
             ("Fahren", "Der Flitzer fährt nicht mehr durch Gebäude, Bohrtürme oder Außenlager. Im Tutorial reicht eine kurze Runde, um weiterzukommen."),
+            ("Tutorial", "Hängt ein Schritt länger als 2,5 Minuten, kannst du ihn mit einem Tipp auf den Tutorial-Kasten überspringen. Die Rakete startest du, sobald Fracht drin ist."),
             ("Hinweise", "Ein schwaches Leuchten zeigt dir das nächste Puzzleteil. Beim Fahren siehst du, wie viele Beutekisten noch liegen."),
         };
         const string NewsKey = "LunarCleanup.NewsSeen";

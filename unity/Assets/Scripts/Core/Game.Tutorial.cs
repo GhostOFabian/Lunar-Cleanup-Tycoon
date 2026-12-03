@@ -22,7 +22,7 @@ namespace LunarCleanup.Core
             new TutStep { text = "Wische mit dem Finger über die leuchtende Parzelle", why = "Jede Parzelle ist voller Staub und Schrott. Wischen sammelt ihn in deinen Behälter.", done = p => QuestProgress(0) >= 1, prog = p => QuestProgress(0) },
             new TutStep { text = "Leere deinen Behälter: Tippe unten links auf den Behälter", why = "Was du sammelst, landet im Rohstofflager der Basis.", hud = "hand", done = p => S.stats.handUnloads > 0 },
             new TutStep { text = "Mach 3 Parzellen ganz sauber", why = "Saubere Parzellen bleiben für immer sauber. Ihre Nachbarn kannst du sofort putzen.", done = p => TutClean(p) >= 3, prog = p => TutClean(p) / 3f },
-            new TutStep { text = "Starte deine erste Rakete, sobald der Frachtraum voll ist", why = "Förderbänder bringen deine Rohstoffe in den Frachtraum der Rakete. Jede Rakete bringt Credits.", hud = "rocket", done = p => p.sv.nRockets > 0, prog = p => Mathf.Clamp01(Sum(p.sv.sellBuf) / Mathf.Max(1, SellTarget(p))) },
+            new TutStep { text = "Starte deine erste Rakete: Tippe auf die Rakete, sobald Fracht drin ist", why = "Förderbänder bringen deine Rohstoffe in den Frachtraum der Rakete. Jede Rakete bringt Credits – du musst nicht warten, bis sie ganz voll ist.", hud = "rocket", done = p => p.sv.nRockets > 0, prog = p => Mathf.Clamp01(Sum(p.sv.sellBuf) / Mathf.Max(1, SellTarget(p))) },
             new TutStep { text = "Kaufe ein Upgrade für dein Handgerät", why = "Upgrades machen dich schneller. Du findest sie unten unter „Upgrades“.", sheet = "upgrades", hud = "nav:upgrades", row = "Saugkopf", done = p => QuestProgress(5) >= 1 },
             /* Fabian 02.12.: früh zeigen, dass Behälter und Lager mitwachsen müssen */
             new TutStep { text = "Vergrößere deinen Sammelbehälter", why = "Ein größerer Behälter heißt: länger wischen, seltener leeren. Ohne geht es bald nicht weiter.", sheet = "upgrades", hud = "nav:upgrades", row = "Sammelbehälter", done = p => Lvl("handcap") >= 1 },
@@ -88,9 +88,13 @@ namespace LunarCleanup.Core
             Save(); OnPlanetChanged?.Invoke();
         }
         /// <summary>Neuer Schritt: kurze Erklärung, und genug Übungsgeld für das, was gekauft werden soll.</summary>
+        /* Fabian 03.12.: Sicherheitsnetz – hängt ein Schritt länger als 2,5 Minuten, kann man ihn mit einem Tipp auf den Tutorial-Kasten überspringen */
+        static float tutStepT = -1; static bool tutStuckMsg;
+        public static bool TutStuck => Tut && S != null && S.tutStep < TutSteps.Length && tutStepT >= 0 && Time.realtimeSinceStartup - tutStepT > 150;
+        public static void TutSkipStep() { if (!TutStuck) return; Toast("Schritt übersprungen – weiter geht's", "good"); S.tutStep++; TutEnter(S.tutStep); Save(); }
         static void TutEnter(int i)
         {
-            var ps = Cur;
+            tutStepT = Time.realtimeSinceStartup; tutStuckMsg = false; var ps = Cur;
             if (i >= TutSteps.Length)
             {
                 Toast("Geschafft! Doch was ist das … ein Komet hält direkt auf den Übungsbereich zu!", "bad");
@@ -109,7 +113,7 @@ namespace LunarCleanup.Core
         {
             if (!Tut || S == null || Offline) return; Attend(); /* keine Betreuungs-Warnung im Tutorial */ if (S.tutStep >= TutSteps.Length) return; var ps = Cur; bool ok;
             try { ok = TutSteps[S.tutStep].done(ps); } catch { ok = false; }
-            if (!ok) return; S.tutStep++; TutEnter(S.tutStep); Save();
+            if (!ok) { if (tutStepT < 0) tutStepT = Time.realtimeSinceStartup; /* nach Neustart der App */ if (TutStuck && !tutStuckMsg) { tutStuckMsg = true; Toast("Hängst du fest? Tippe auf den Tutorial-Kasten oben, um diesen Schritt zu überspringen", ""); } return; } S.tutStep++; TutEnter(S.tutStep); Save();
         }
     }
 }

@@ -133,7 +133,7 @@ namespace LunarCleanup.UI
         const int TutorialSteps = 10;
         void BuildGoal()
         {
-            var b = UiKit.Btn(root, "Ziel", () => { if (Game.Tut) { var tk = Game.TutSheet(); if (tk != null) { var tsp = tk.Split(':'); OpenSheet(tsp[0], tsp.Length > 1 ? tsp[1] : null); } else OnFocusQuest?.Invoke(); return; } if (!Game.ClaimQuest()) OnFocusQuest?.Invoke(); }, Pal.Glass, 16); goalGo = b.gameObject;
+            var b = UiKit.Btn(root, "Ziel", () => { if (Game.Tut) { if (Game.TutStuck) { Game.TutSkipStep(); return; } var tk = Game.TutSheet(); if (tk != null) { var tsp = tk.Split(':'); OpenSheet(tsp[0], tsp.Length > 1 ? tsp[1] : null); } else OnFocusQuest?.Invoke(); return; } if (!Game.ClaimQuest()) OnFocusQuest?.Invoke(); }, Pal.Glass, 16); goalGo = b.gameObject;
             ((RectTransform)b.transform).Anchor(0, 1, 1, 1, 12, -232, 12, 154); /* unter dem Warnhinweis */
             goalKick = UiKit.Text(b.transform, "Kopf", "", 10, Pal.Credit, true, FontStyles.Bold | FontStyles.UpperCase); goalKick.rectTransform.Anchor(0, 1, 1, 1, 14, -22, 14, 8); goalKick.characterSpacing = 8;
             goalText = UiKit.Text(b.transform, "Text", "", 14, Pal.Ink); goalText.rectTransform.Anchor(0, 0, 1, 1, 14, 14, 74, 24);
@@ -627,7 +627,7 @@ namespace LunarCleanup.UI
             if (Game.Tut) /* 12.11.: Tutorial – immer genau eine Aufgabe im Bild */
             {
                 goalGo.SetActive(!SheetOpen && !MenuOpen && !Game.TutFinale); int ti = Game.TutIndex;
-                if (ti < Game.TutSteps.Length) { float pr = Game.TutProg(); goalKick.text = "Tutorial · Schritt " + (ti + 1) + "/" + Game.TutSteps.Length + (Game.TutSheet() != null ? " · antippen öffnet das Fenster" : ""); goalText.text = Game.TutSteps[ti].text; goalReward.text = ""; UiKit.SetFill(goalFill, pr);
+                if (ti < Game.TutSteps.Length) { float pr = Game.TutProg(); goalKick.text = "Tutorial · Schritt " + (ti + 1) + "/" + Game.TutSteps.Length + (Game.TutStuck ? " · antippen = überspringen" : Game.TutSheet() != null ? " · antippen öffnet das Fenster" : ""); goalText.text = Game.TutSteps[ti].text; goalReward.text = ""; UiKit.SetFill(goalFill, pr);
                   var gi = goalGo.GetComponent<UnityEngine.UI.Image>(); if (gi) gi.color = Color.Lerp(Pal.Glass, new Color(.06f, .3f, .25f, .95f), .35f + .25f * Mathf.Sin(Time.time * 3)); }
             }
             else
