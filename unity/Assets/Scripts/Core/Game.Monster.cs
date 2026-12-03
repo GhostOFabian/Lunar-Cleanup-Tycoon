@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace LunarCleanup.Core
 {
-    [Serializable] public class MonSave { public bool on; public string key = ""; public Vector3 d; public float hp, hp0, t, soilT, hitT, next = -1; public int wins, phase; public List<LootSave> loot = new List<LootSave>(); }
+    [Serializable] public class MonSave { public bool on; public string key = ""; public Vector3 d; public float hp, hp0, t, soilT, hitT, next = -1; public int wins, phase; public List<LootSave> loot = new List<LootSave>(); public Vector3 tgt; /* 03.12.: Wanderziel */ }
     /// <summary>Fabian 02.12.: Beute des Bosses – liegt am Boden, bis du sie einsammelst (mit dem Flitzer drüberfahren oder drüberwischen).</summary>
     [Serializable] public class LootSave { public Vector3 d; public double cr; public float lk; }
     [Serializable] public class SquadSave { public int id; public string type = ""; public Vector3 d; public float hp, cool; public string mode = "home"; }
@@ -135,8 +135,13 @@ namespace LunarCleanup.Core
                 m.t += dt; m.hitT = Mathf.Max(0, m.hitT - dt);
                 var bc = pd.cells[pd.baseCell].c; float dist = MonDist(ps);
                 bool fighting = ps.sv.squad.Any(x => x.mode == "fight");
-                if (dist > MonStop(ps) && !fighting) m.d = MoveOn(pd, m.d, bc, def.speed * dt); /* bleibt stehen, solange es kämpft */
-                else if (!fighting) { /* 03.12.: am Basisrand stapft es um die Basis herum statt stillzustehen */ float sgn = Mathf.Repeat(m.t, 60) < 30 ? 1 : -1; var tan = Vector3.Cross(bc, m.d).normalized * sgn; m.d = (m.d + tan * (def.speed * .6f * dt / pd.R)).normalized; }
+                /* Fabian 03.12.: Bosse wandern über den ganzen Planeten – Ziel erreicht → neues Ziel, ab und zu Richtung Basis (nie hinein) */
+                if (!fighting)
+                {
+                    if (m.tgt.sqrMagnitude < .5f || pd.Arc(m.d, m.tgt) < 4f) m.tgt = MonPickTarget(ps);
+                    var nd = MoveOn(pd, m.d, m.tgt, def.speed * 2f * dt);
+                    if (pd.Arc(nd, bc) < MonStop(ps)) m.tgt = MonPickTarget(ps); else m.d = nd;
+                }
                 /* 03.12.: Squad rückt von selbst aus, sobald ein Boss da ist und Einheiten bereitstehen */
                 if (!SquadOut(ps) && ps.sv.squad.Any(x => x.mode == "home" && x.hp >= UnitHp(ps, UnitOf(x.type)) * .6f)) { foreach (var x in ps.sv.squad.Where(x => x.mode == "home")) x.mode = "go"; Toast("Dein Squad rückt automatisch gegen " + def.name + " aus", "good"); }
                 m.soilT -= dt; if (m.soilT <= 0) { m.soilT = m.phase > 0 ? 3f : 5f; SoilNear(ps, m.d, 1, 4); }
@@ -149,13 +154,25 @@ namespace LunarCleanup.Core
             SquadStep(ps, def, dt); LootStep(ps);
             if (m.on && m.hp <= 0) MonDefeat(ps, def);
         }
+        /// <summary>Nächstes Wanderziel: meist irgendwo auf dem Planeten, jedes dritte Mal knapp vor der Basis.</summary>
+        static Vector3 MonPickTarget(PState ps)
+        {
+            var pd = ps.pd; var bc = pd.cells[pd.baseCell].c; float stop = MonStop(ps);
+            for (int t = 0; t < 40; t++)
+            {
+                var c = pd.cells[UnityEngine.Random.Range(0, pd.N)]; if (c.IsBase || c.Wet) continue; float a = pd.Arc(c.c, bc);
+                if (a < stop + 2) continue; if (UnityEngine.Random.value < .33f && a > stop + 14) continue; /* öfter in Basisnähe */
+                return c.c.normalized;
+            }
+            return ps.sv.mon.d;
+        }
         static void MonSpawn(PState ps, MonDef def)
         {
             var pd = ps.pd; var m = ps.sv.mon; int maxRing = 0; for (int i = 0; i < pd.N; i++) maxRing = Math.Max(maxRing, pd.cells[i].ring);
             int ring = Mathf.Clamp(maxRing / 2, 6, 16);
             var cand = Enumerable.Range(0, pd.N).Where(i => !pd.cells[i].IsBase && !pd.cells[i].Wet && Math.Abs(pd.cells[i].ring - ring) <= 1).ToList();
             if (cand.Count == 0) { m.next = 300; return; }
-            m.on = true; m.key = def.key; m.d = pd.cells[cand[UnityEngine.Random.Range(0, cand.Count)]].c.normalized; m.hp0 = m.hp = def.hp; m.t = 0; m.soilT = 5; m.phase = 0; m.hitT = 0;
+            m.on = true; m.tgt = Vector3.zero; m.key = def.key; m.d = pd.cells[cand[UnityEngine.Random.Range(0, cand.Count)]].c.normalized; m.hp0 = m.hp = def.hp; m.t = 0; m.soilT = 5; m.phase = 0; m.hitT = 0;
             Toast(def.name + " nähert sich deiner Basis! Tippe oben auf die Warnung", "bad"); OnMonSpawn?.Invoke(m.d);
         }
         static void MonDefeat(PState ps, MonDef def)

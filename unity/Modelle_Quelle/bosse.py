@@ -569,13 +569,26 @@ def export_obj(B, key, out_dir, res=0.17, group="Monster"):
     g = np.mgrid[-14:14:res, -14:14:res, -0.5:24:res].astype(F); sh = g.shape[1:]; P = g.reshape(3, -1).T
     d = np.empty(len(P), F)
     for s0 in range(0, len(P), 400000): d[s0:s0 + 400000] = field(P[s0:s0 + 400000])
-    vol = d.reshape(sh)
+    vol = np.pad(d.reshape(sh), 1, constant_values=1.0)  # 03.12.: Rand auffüllen – sonst offene Löcher am Boden (Boss wirkte innen hohl)
     verts, faces, normals, _ = measure.marching_cubes(vol, 0.0, spacing=(res, res, res), gradient_direction='ascent')
     fn = np.cross(verts[faces[:, 1]] - verts[faces[:, 0]], verts[faces[:, 2]] - verts[faces[:, 0]])
     if (fn * normals[faces[:, 0]]).sum(1).mean() < 0: faces = faces[:, [0, 2, 1]]  # gegen den Uhrzeigersinn nach außen
-    verts = verts + np.array([-14, -14, -0.5], F)
-    cen = verts[faces].mean(1)
-    ds = np.stack([it[0](cen.astype(F)) for it in items]); near = ds.argmin(0)
+    verts = verts + np.array([-14 - res, -14 - res, -0.5 - res], F)
+    # 03.12.: Umgebungsverdeckung je Punkt (Falten und Ritzen dunkler) – gibt den Modellen im Spiel Tiefe wie in den Konzeptbildern
+    nn = normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-6); ao = np.zeros(len(verts), F)
+    for dk in (.25, .6, 1.2):
+        q = (verts + nn * dk).astype(F); fv = np.empty(len(q), F)
+        for s0 in range(0, len(q), 200000): fv[s0:s0 + 200000] = field(q[s0:s0 + 200000])
+        ao += np.clip(fv / dk, 0, 1)
+    ao /= 3
+    import scipy.sparse as sp  # Verdeckung über Nachbarpunkte glätten, damit keine Flecken entstehen
+    ii = np.concatenate([faces[:, 0], faces[:, 1], faces[:, 2], faces[:, 1], faces[:, 2], faces[:, 0]]); jj = np.concatenate([faces[:, 1], faces[:, 2], faces[:, 0], faces[:, 0], faces[:, 1], faces[:, 2]])
+    Adj = sp.coo_matrix((np.ones(len(ii), F), (ii, jj)), shape=(len(verts), len(verts))).tocsr(); deg = np.asarray(Adj.sum(1)).ravel() + 1
+    for _ in range(4): ao = (Adj @ ao + ao) / deg
+    # 03.12.: Farbe je Punkt bestimmen und über Nachbarn glätten – keine fleckigen Übergänge zwischen ähnlich nahen Teilen
+    dv = np.stack([it[0](verts.astype(F)) for it in items]); oh = np.zeros((len(verts), len(items)), F); oh[np.arange(len(verts)), dv.argmin(0)] = 1
+    for _ in range(3): oh = (Adj @ oh + oh) / deg[:, None]
+    vlab = oh.argmax(1); near = np.array([np.bincount(vlab[f3], minlength=len(items)).argmax() for f3 in faces])
     pal = {k: (np.array(LM._srgb(v[0])), v[3]) for k, v in LM.MATS.items()} if hasattr(LM, "_srgb") else {}
     def palname(mat):  # 02.12.: exakte Farben statt Palette – Name trägt Farbe, Leuchten (×10) und Glanz (×100); LcKit.Remap liest das
         col = np.clip(mat[0] ** (1 / 2.2), 0, 1); h = "".join("%02x" % int(round(float(v) * 255)) for v in col)
@@ -593,7 +606,9 @@ def export_obj(B, key, out_dir, res=0.17, group="Monster"):
         for u in used:
             nx, ny, nz = normals[u]; lines.append("vn %.4f %.4f %.4f" % LM._conv((float(nx), float(ny), float(nz))))
         bym = {}
-        for t, f3 in zip(fi, F_): bym.setdefault(mats[near[t]], []).append(f3)
+        for t, f3 in zip(fi, F_):
+            lv = float(ao[f3].mean()); k = 1.0 if lv > .5 else .72  # nur tiefe Falten dunkler
+            it = items[near[t]][1]; bym.setdefault(palname((it[0] * k ** 2.2, it[1], it[2])) if it[2] < .5 else mats[near[t]], []).append(f3)
         for mname, fl in bym.items():
             lines.append("usemtl " + mname)
             for a, b, c in fl:

@@ -10,7 +10,7 @@ namespace LunarCleanup.Core
     public static partial class Game
     {
         public static bool Driving { get; private set; }
-        public const float DRIVE_SPEED = 8f, DRIVE_TURN_DEG = 230f, DRIVE_RF = 1.6f, DRIVE_PF = 3f; /* 02.12.: Selbstfahren lohnt sich mehr */
+        public const float DRIVE_SPEED = 7f, /* 03.12.: etwas ruhiger */ DRIVE_TURN_DEG = 230f, DRIVE_RF = 1.6f, DRIVE_PF = 3f; /* 02.12.: Selbstfahren lohnt sich mehr */
         public static float DriveRF = 1, DrivePF = 1;   /* gelten nur während der Fahrzeug-Pinsel wischt (Stroke) */
         public static float DriveV;                     /* aktuelle Geschwindigkeit (m/s, für Räder und Ton) */
         public static Vector2 DevStick; /* Editor-Test */
@@ -41,7 +41,7 @@ namespace LunarCleanup.Core
         /// <summary>Platz von Begleiter k (1–4) in Metern: x = zur Seite, y = nach hinten. 2 links, 2 rechts, leicht versetzt – so wird die Spur breiter.</summary>
         public static Vector2 TrailerSlot(int k) { int row = (k + 1) / 2; float side = k % 2 == 1 ? -1 : 1; float s = CarScale; return new Vector2(side * (2.3f * s + 2.1f * (row - 1)), .9f + 1.6f * (row - 1)); }
         /// <summary>Der Flitzer wächst mit seiner Ausbaustufe (bis +36 %) und putzt dadurch breiter.</summary>
-        public static float CarScale => 1 + .12f * CarTier;
+        public static float CarScale => 1 + .06f * CarTier; /* 03.12.: war +12 % je Stufe – zu krass */
         /// <summary>Ausbaustufe fürs Aussehen (0–3) aus allen Flitzer-Upgrades.</summary>
         public static int CarTier { get { int n = Lvl("cspeed") + Lvl("cpower") + Lvl("cwidth") + Lvl("csteer") + Lvl("ctank"); return n >= 32 ? 3 : n >= 18 ? 2 : n >= 6 ? 1 : 0; } }
         public static bool DriveOpen => !Hard; /* 02.12.: auch im Tutorial */
@@ -80,7 +80,7 @@ namespace LunarCleanup.Core
                 float rate = DRIVE_TURN_DEG * Uv("csteer") * (Flying ? 1.15f : 1) * (Mathf.Abs(DriveV) < 1.5f ? 1.25f : 1f), step = Mathf.Clamp(ang, -rate * dt, rate * dt);
                 h = Quaternion.AngleAxis(step, d) * h;
                 float align = Mathf.Clamp01((Mathf.Cos(Mathf.Abs(ang - step) * Mathf.Deg2Rad) + .35f) / 1.35f); /* schaut er schon grob hin, fährt er los */
-                target = Mathf.Clamp01((mag - .12f) / .75f) * DRIVE_SPEED * Uv("cspeed") * (Flying ? 1.5f : 1) * align;
+                target = Mathf.Clamp01((mag - .12f) / .75f) * DRIVE_SPEED * Uv("cspeed") * (Flying ? 1.2f : 1) * align;
             }
             DriveV = Mathf.MoveTowards(DriveV, target, (target > DriveV ? 11f : 18f) * dt);
             if (DriveV > .01f)

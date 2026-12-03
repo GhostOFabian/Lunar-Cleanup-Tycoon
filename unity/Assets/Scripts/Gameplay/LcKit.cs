@@ -151,6 +151,7 @@ namespace LunarCleanup.Gameplay
                 if (em > .5f) m = MeshKit.Mat(bc * .5f, 0, sm, bc * Mathf.Min(em, 8f) * .3f);
                 else if (em > .05f) m = MeshKit.Mat(bc, 0, sm, bc * em * .6f);
                 else m = MeshKit.Mat(bc, sp > .6f ? .15f : 0, sm);
+                if (m.HasProperty("_Cull")) { m = new Material(m); m.SetFloat("_Cull", 0); m.doubleSidedGI = true; } /* 03.12.: von nah nicht mehr „innen hohl“ */
             }
             else m = MeshKit.Mat(src && src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src && src.HasProperty("_Color") ? src.GetColor("_Color") : Color.gray, .3f, .5f);
             m.name = n; MatCache[key] = m; return m;

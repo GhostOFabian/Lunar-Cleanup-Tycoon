@@ -2931,5 +2931,14 @@
  "Ein schwaches Leuchten zeigt dir, wo das nächste Puzzleteil liegt": "A faint glow shows you where the next puzzle piece is",
  "Beute: noch ": "Loot: ",
  " Kisten": " crates left",
- " Kiste": " crate left"
+ " Kiste": " crate left",
+ "Bosse wandern": "Bosses roam",
+ "Bosse ziehen jetzt über den ganzen Planeten und schauen immer wieder an deiner Basis vorbei. Sie bewegen sich lebendiger, wirken detaillierter und sind von nah nicht mehr hohl.": "Bosses now roam the whole planet and keep dropping by your base. They move in a livelier way, look more detailed and are no longer hollow up close.",
+ "Mit jeder Basisstufe bekommst du eine Einheit geschenkt, und das Squad rückt von selbst aus. Der Wasserstrahl kommt jetzt sichtbar aus der Düse.": "Every base stage gives you a free unit, and the squad deploys on its own. The water jet now visibly comes out of the nozzle.",
+ "Der Flitzer ist in der Endstufe ruhiger: weniger Tempo, dezentere Optik, und die Upgrades kosten mehr – dafür bleibt er im Bild.": "The racer is calmer at max level: less speed, subtler looks, and upgrades cost more – but it stays on screen.",
+ "Hinweise": "Hints",
+ "Ein schwaches Leuchten zeigt dir das nächste Puzzleteil. Beim Fahren siehst du, wie viele Beutekisten noch liegen.": "A faint glow shows you the next puzzle piece. While driving you see how many loot crates are left.",
+ "Neue Einheit fürs Squad: ": "New squad unit: ",
+ "Dein Squad rückt automatisch gegen ": "Your squad automatically deploys against ",
+ "Einsatzzentrale steht bereit – mit jeder Basisstufe bekommst du eine Einheit dazu": "Command center is ready – every base stage adds a unit"
 }

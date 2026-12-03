@@ -59,14 +59,14 @@ namespace LunarCleanup.Gameplay
             }
             if (tier >= 2) /* Stufe 2: Heckflügel und Doppelauspuff */
             {
-                B(gold, new Vector3(0, 1.05f, -1.22f), new Vector3(1.6f, .05f, .32f), new Vector3(-8, 0, 0));
+                B(dark, new Vector3(0, 1.0f, -1.22f), new Vector3(1.3f, .04f, .24f), new Vector3(-6, 0, 0)); /* 03.12.: dezenter */
                 foreach (float x in new[] { -.62f, .62f }) B(dark, new Vector3(x, .85f, -1.15f), new Vector3(.06f, .35f, .12f));
                 foreach (float x in new[] { -.3f, .3f }) { var ex = MeshKit.Part(carExtras, MeshKit.CylMesh(.07f, .07f, .3f, 10), gold, new Vector3(x, .38f, -1.42f), Vector3.one, new Vector3(90, 0, 0)); NoShadow(ex); }
             }
             if (tier >= 3) /* Stufe 3: goldene Zierleisten und Unterbodenlicht */
             {
                 foreach (float x in new[] { -.88f, .88f }) B(gold, new Vector3(x, .62f, .1f), new Vector3(.04f, .06f, 2.2f));
-                var glow = MeshKit.Part(carExtras, MeshKit.Quad, MeshKit.Unlit(new Color(.43f, .95f, .82f, .35f), true), new Vector3(0, .05f, 0), new Vector3(2.2f, 3.0f, 1), new Vector3(90, 0, 0)); NoShadow(glow);
+                var glow = MeshKit.Part(carExtras, MeshKit.Quad, MeshKit.Unlit(new Color(.43f, .95f, .82f, .14f), true), new Vector3(0, .05f, 0), new Vector3(1.8f, 2.6f, 1), new Vector3(90, 0, 0)); NoShadow(glow);
             }
         }
         /* ---------- Fabian 02.12.: Begleitflotte – 2 links, 2 rechts, je ein anderes Fahrzeug ---------- */

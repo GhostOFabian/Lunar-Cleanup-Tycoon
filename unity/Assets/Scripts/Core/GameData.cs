@@ -234,16 +234,16 @@ namespace LunarCleanup.Core
                 for (int i = 0; i <= max; i++) { vals[i] = v0 + step * i; show[i] = "×" + vals[i].ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("de-DE")); }
                 var u = new UpgDef { id = id, cat = "Putzflitzer", name = name, label = label, res = "", loc = true, baseCost = b, grow = g, max = max, stage = stage, vals = vals, show = show }; Upg.Add(u); Up[id] = u;
             }
-            A("cspeed", "Turbo-Antrieb", "Tempo", 120, 1.65f, 10, 0, .1f);
-            A("cpower", "Hochdruck-Bürsten", "Putzkraft", 180, 1.65f, 12, 0, .2f);
-            A("cwidth", "Breitere Walze", "Bürstenbreite", 150, 1.7f, 10, 0, .08f);
-            A("csteer", "Servolenkung", "Wendigkeit", 140, 1.8f, 6, 0, .1f);
-            A("ctank", "Bordtank", "Behälter beim Fahren", 260, 1.7f, 10, 2, .2f);
+            A("cspeed", "Turbo-Antrieb", "Tempo", 400, 2.0f, 10, 0, .05f); /* Fabian 03.12.: Endstufe war zu schnell (×2) und zu billig */
+            A("cpower", "Hochdruck-Bürsten", "Putzkraft", 500, 1.95f, 12, 0, .2f);
+            A("cwidth", "Breitere Walze", "Bürstenbreite", 450, 2.0f, 10, 0, .06f);
+            A("csteer", "Servolenkung", "Wendigkeit", 350, 2.1f, 6, 0, .08f);
+            A("ctank", "Bordtank", "Behälter beim Fahren", 700, 2.0f, 10, 2, .2f);
             { /* Fabian 02.12.: Begleitflotte – bis zu 4 Putzfahrzeuge fahren neben dem Flitzer mit (2 links, 2 rechts) */
-                var g = new UpgDef { id = "ctrail", cat = "Putzflitzer", name = "Begleitflotte", label = "Begleitfahrzeuge neben dir", res = "", loc = true, baseCost = 900, grow = 2.6f, max = 4, stage = 1, vals = new double[] { 0, 1, 2, 3, 4 }, show = new[] { "keiner", "+1", "+2", "+3", "+4" } };
+                var g = new UpgDef { id = "ctrail", cat = "Putzflitzer", name = "Begleitflotte", label = "Begleitfahrzeuge neben dir", res = "", loc = true, baseCost = 3000, grow = 3.2f, max = 4, stage = 1, vals = new double[] { 0, 1, 2, 3, 4 }, show = new[] { "keiner", "+1", "+2", "+3", "+4" } };
                 Upg.Add(g); Up[g.id] = g;
             }
-            var fly = new UpgDef { id = "cfly", cat = "Putzflitzer", name = "Putzgleiter", label = "Fliegen statt fahren", res = "", loc = true, baseCost = 40000, grow = 1, max = 1, stage = 4, vals = new double[] { 0, 1 }, show = new[] { "nein", "ja" } };
+            var fly = new UpgDef { id = "cfly", cat = "Putzflitzer", name = "Putzgleiter", label = "Fliegen statt fahren", res = "", loc = true, baseCost = 150000, grow = 1, max = 1, stage = 4, vals = new double[] { 0, 1 }, show = new[] { "nein", "ja" } };
             Upg.Add(fly); Up[fly.id] = fly;
         }
         public static string MachName(string pid, string id) { var L = Lines[pid]; return L.names.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n) ? n : Bld[id].name; }

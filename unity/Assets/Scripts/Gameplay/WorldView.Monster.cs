@@ -14,7 +14,7 @@ namespace LunarCleanup.Gameplay
         Transform monRoot; string monFor; GameObject hqGo; bool monHooked;
         Transform monBody, monHead, monArm0, monArm1, monLeg0, monLeg1; float monPhase, monPunch; Vector3 monLast;
         readonly Dictionary<Transform, Quaternion> hinge0 = new Dictionary<Transform, Quaternion>();
-        class UnitView { public Transform root, turret, rotor, tail; public List<Transform> wheels = new List<Transform>(); public LineRenderer jet; public Vector3 last, fwd; public float alt; }
+        class UnitView { public Transform root, turret, rotor, tail, nozzle; public float wob; public List<Transform> wheels = new List<Transform>(); public LineRenderer jet; public Vector3 last, fwd; public float alt; }
         readonly Dictionary<int, UnitView> unitViews = new Dictionary<int, UnitView>();
         static readonly Color WaterC = new Color(.62f, .86f, 1f), JunkC = new Color(.55f, .34f, .2f);
 
@@ -130,7 +130,7 @@ namespace LunarCleanup.Gameplay
             float dt = Time.deltaTime; var target = pd.Surf(m.d); float spd = (target - monLast).magnitude / Mathf.Max(dt, 1e-3f); monLast = target;
             var up = Vector3.Slerp(m.d, pd.SurfNormal(m.d), .5f).normalized;
             bool fight = ps.sv.squad.Any(x => x.mode == "fight");
-            var foe = fight ? ps.sv.squad.Where(x => x.mode == "fight").OrderBy(x => pd.Arc(x.d, m.d)).First().d : pd.cells[pd.baseCell].c;
+            var foe = fight ? ps.sv.squad.Where(x => x.mode == "fight").OrderBy(x => pd.Arc(x.d, m.d)).First().d : (m.tgt.sqrMagnitude > .5f ? m.tgt : pd.cells[pd.baseCell].c); /* 03.12.: schaut beim Wandern in Laufrichtung */
             var look = pd.Surf(foe) - target; look -= up * Vector3.Dot(look, up);
             monPhase += dt * (spd > .05f ? 5f : 1.2f); monPunch = Mathf.MoveTowards(monPunch, fight ? 1 : 0, dt * 2);
             float bob = Mathf.Abs(Mathf.Sin(monPhase)) * .18f * Mathf.Clamp01(spd * 2) + .12f * Mathf.Sin(Time.time * 1.4f); /* 03.12.: auch im Stehen leicht auf und ab */
@@ -168,9 +168,34 @@ namespace LunarCleanup.Gameplay
                 if (v.turret && monOn) { var t = monPos - v.turret.position; t -= up * Vector3.Dot(t, up); if (t.sqrMagnitude > 1e-4f) v.turret.rotation = Quaternion.Slerp(v.turret.rotation, Quaternion.LookRotation(t.normalized, up), 1 - Mathf.Exp(-5 * dt)); }
                 /* Wasserstrahl als Bogen */
                 bool spray = monOn && x.mode == "fight" && u.dps > 0;
-                if (v.jet) { v.jet.enabled = spray; if (spray) { var from = (v.turret ? v.turret.position + v.turret.forward * 2.3f + up * .5f : pos - up * .4f + v.fwd * .6f); var to = monPos + Random.insideUnitSphere * .4f; var mid = (from + to) / 2 + up * (u.fly ? -.5f : 2.2f); for (int k = 0; k < 8; k++) { float s = k / 7f; v.jet.SetPosition(k, Vector3.Lerp(Vector3.Lerp(from, mid, s), Vector3.Lerp(mid, to, s), s)); } } }
+                if (v.jet)
+                {   /* Fabian 03.12.: Strahl kommt aus der Düse (Rohrspitze bzw. Düse unter dem Bug), fliegt als flacher Wurfbogen und fächert zum Ziel hin auf */
+                    v.jet.enabled = spray;
+                    if (spray)
+                    {
+                        var from = v.nozzle ? v.nozzle.position : pos + up * .8f + v.fwd * 1.2f; var to = monPos + Random.insideUnitSphere * .25f; float dist = (to - from).magnitude;
+                        float h = u.fly ? dist * .03f : Mathf.Clamp(dist * .12f, .3f, 3f); v.wob += dt * 9f; var side = Vector3.Cross(to - from, up).normalized;
+                        int n = v.jet.positionCount;
+                        for (int k = 0; k < n; k++)
+                        {
+                            float s = k / (n - 1f); var p = Vector3.Lerp(from, to, s) + up * (4 * h * s * (1 - s)) + side * (Mathf.Sin(v.wob + s * 7f) * .06f * s) + up * (Mathf.Cos(v.wob * 1.3f + s * 5f) * .05f * s);
+                            v.jet.SetPosition(k, p);
+                        }
+                        if (Random.value < dt * 6) EmitDust(to.normalized, WaterC, 2);
+                    }
+                }
             }
             foreach (var id in unitViews.Keys.ToList()) if (!alive.Contains(id)) { if (unitViews[id].root) Destroy(unitViews[id].root.gameObject); unitViews.Remove(id); }
+        }
+        /// <summary>Düse finden: beim Panzer die Rohrspitze (vorderster Punkt des Turms, obere Hälfte), beim Heli der vorderste Punkt unten am Rumpf.</summary>
+        Transform FindNozzle(UnitView v, UnitDef u)
+        {
+            var basis = v.turret ? v.turret : v.root; float best = float.MinValue; Vector3 bp = Vector3.zero; float yMid = 0; int cnt = 0;
+            var mfs = basis.GetComponentsInChildren<MeshFilter>(); var pts = new List<Vector3>();
+            foreach (var mf in mfs) { if (!mf.sharedMesh || !mf.sharedMesh.isReadable) continue; foreach (var vv in mf.sharedMesh.vertices) { var p = basis.InverseTransformPoint(mf.transform.TransformPoint(vv)); pts.Add(p); yMid += p.y; cnt++; } }
+            if (cnt == 0) return null; yMid /= cnt;
+            foreach (var p in pts) { bool ok = v.turret ? p.y >= yMid : p.y <= yMid; if (!ok) continue; float sc = p.z - (v.turret ? 0 : .3f * p.y); if (sc > best) { best = sc; bp = p; } }
+            var t = new GameObject("Düse").transform; t.SetParent(basis, false); t.localPosition = bp + Vector3.forward * .1f; return t;
         }
         UnitView SpawnUnit(SquadSave x)
         {
@@ -182,8 +207,10 @@ namespace LunarCleanup.Gameplay
             var u = Game.UnitOf(x.type);
             if (u != null && u.dps > 0)
             {
-                var lg = new GameObject("Wasserstrahl"); lg.transform.SetParent(v.root, false); var lr = lg.AddComponent<LineRenderer>(); lr.positionCount = 8; lr.useWorldSpace = true;
-                lr.widthCurve = new AnimationCurve(new Keyframe(0, .22f), new Keyframe(1, .55f)); lr.material = MeshKit.Unlit(new Color(.62f, .86f, 1f, .75f), true); lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.enabled = false; v.jet = lr;
+                var lg = new GameObject("Wasserstrahl"); lg.transform.SetParent(v.root, false); var lr = lg.AddComponent<LineRenderer>(); lr.positionCount = 16; lr.useWorldSpace = true; lr.numCapVertices = 4;
+                lr.widthCurve = new AnimationCurve(new Keyframe(0, .1f), new Keyframe(.12f, .16f), new Keyframe(.7f, .32f), new Keyframe(1, .7f)); lr.material = MeshKit.Unlit(new Color(.75f, .9f, 1f, 1f), true);
+                var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(new Color(.9f, .97f, 1f), 0), new GradientColorKey(new Color(.55f, .8f, 1f), 1) }, new[] { new GradientAlphaKey(.9f, 0), new GradientAlphaKey(.6f, .6f), new GradientAlphaKey(.25f, 1) }); lr.colorGradient = gr;
+                v.nozzle = FindNozzle(v, u); lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.enabled = false; v.jet = lr;
             }
             v.last = pd.Surf(x.d); v.root.position = v.last; return v;
         }

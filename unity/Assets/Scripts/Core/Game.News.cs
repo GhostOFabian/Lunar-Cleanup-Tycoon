@@ -6,11 +6,13 @@ namespace LunarCleanup.Core
 {
     public static partial class Game
     {
-        public const string NewsVersion = "1.0 (0.4)";
+        public const string NewsVersion = "1.0 (0.5)";
         public static readonly (string title, string text)[] News =
         {
-            ("Puzzle-Hinweis", "Sobald du das erste Puzzleteil gefunden hast, zeigt ein schwaches Leuchten, wo das nächste liegt."),
-            ("Beute beim Fahren", "Liegen noch Kisten von einem Boss herum, siehst du beim Fahren, wie viele es sind – ein Pfeil zeigt zur nächsten."),
+            ("Bosse wandern", "Bosse ziehen jetzt über den ganzen Planeten und schauen immer wieder an deiner Basis vorbei. Sie bewegen sich lebendiger, wirken detaillierter und sind von nah nicht mehr hohl."),
+            ("Squad", "Mit jeder Basisstufe bekommst du eine Einheit geschenkt, und das Squad rückt von selbst aus. Der Wasserstrahl kommt jetzt sichtbar aus der Düse."),
+            ("Putzflitzer", "Der Flitzer ist in der Endstufe ruhiger: weniger Tempo, dezentere Optik, und die Upgrades kosten mehr – dafür bleibt er im Bild."),
+            ("Hinweise", "Ein schwaches Leuchten zeigt dir das nächste Puzzleteil. Beim Fahren siehst du, wie viele Beutekisten noch liegen."),
         };
         const string NewsKey = "LunarCleanup.NewsSeen";
         public static bool NewsUnread => PlayerPrefs.GetString(NewsKey, "") != NewsVersion;
