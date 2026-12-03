@@ -60,13 +60,22 @@ namespace LunarCleanup.Core
         static void SetCar(PState ps, Vector3 d, Vector3 h) { ps.sv.car = new[] { d.x, d.y, d.z, h.x, h.y, h.z }; }
         public static bool StartDrive() { if (!DriveOpen) return Fail(Hard ? "Im Hard Mode gibt es keine Fahrzeuge" : "Erst nach dem Tutorial"); Driving = true; DriveV = 0; BeginStroke(); Attend(); if (Flying && !S.flySeen) { S.flySeen = true; Toast("Dein Putzgleiter! Er fliegt über Gebäude hinweg und putzt mit der Saugscheibe unten", "good"); } if (!S.drvSeen) { S.drvSeen = true; Toast("Dein Putzflitzer! Lenk mit dem Stick links – er putzt mit deinem Handgerät, nur breiter und stärker", "good"); } return true; }
         public static void StopDrive() { Driving = false; DriveV = 0; }
-        /// <summary>Steht an dieser Stelle ein Gebäude im Weg? (Grundfläche + 0,8 m)</summary>
-        static bool Blocked(PState ps, Vector3 d)
+        /// <summary>Fabian 03.12.: Wie tief steckt der Flitzer an dieser Stelle in einem Hindernis (m, ≤ 0 = frei)?
+        /// Gebäude (Grundfläche), Bohrtürme, Außenlager und die Einsatzzentrale – plus halbe Fahrzeuglänge.</summary>
+        static float Pen(PState ps, Vector3 d)
         {
-            var p = ps.pd.PlanLocal(d);
-            foreach (var kv in ps.lay.pos) { if (!GameData.Bld.ContainsKey(kv.Key) || !ps.bld.Contains(kv.Key)) continue; float r = GameData.Bld[kv.Key].fp + 1.5f; /* Plattformrand + halbe Fahrzeuglänge */ if ((kv.Value - p).sqrMagnitude < r * r) return true; }
-            return false;
+            var p = ps.pd.PlanLocal(d); float car = 1.3f * CarScale, worst = -999;
+            void Chk(Vector2 c, float r) { float pen = r + car - (c - p).magnitude; if (pen > worst) worst = pen; }
+            foreach (var kv in ps.lay.pos) { if (!GameData.Bld.ContainsKey(kv.Key) || !ps.bld.Contains(kv.Key)) continue; Chk(kv.Value, GameData.Bld[kv.Key].fp + .3f); }
+            foreach (var r in ps.sv.rigs) if (r.cell >= 0 && r.cell < ps.pd.N) Chk(ps.pd.PlanLocal(ps.pd.cells[r.cell].c), 2.6f);
+            foreach (var o in ps.sv.outposts) if (o.cell >= 0 && o.cell < ps.pd.N) Chk(ps.pd.PlanLocal(ps.pd.cells[o.cell].c), 4.2f);
+            if (ps.sv.sqHq && ps.sv.sqHomeSet) Chk(ps.sv.sqHome, 2.6f);
+            return worst;
         }
+        static bool Blocked(PState ps, Vector3 d) => Pen(ps, d) > 0;
+        /// <summary>Darf der Flitzer von d nach nd? Frei – oder er steckt schon drin und kommt dabei heraus (nie tiefer hinein).</summary>
+        static bool CanGo(PState ps, Vector3 d, Vector3 nd) { float pn = Pen(ps, nd); return pn <= 0 || pn < Pen(ps, d) - 1e-4f; }
+        static float tutDriveM;
         /// <summary>Ein Bild fahren (Fabian 02.12., 2. Fassung): der Stick zeigt die Richtung auf dem Bildschirm (want, Tangente am Fahrzeug),
         /// mag = wie weit gedrückt. Der Flitzer dreht sich zügig dorthin und fährt los, in engen Kurven etwas langsamer.
         /// An Gebäuden gleitet er seitlich vorbei statt stehen zu bleiben. Liefert die aufgenommene Menge.</summary>
@@ -87,13 +96,13 @@ namespace LunarCleanup.Core
             {
                 float stepM = DriveV * dt; Vector3 Move(Vector3 dir) => (Quaternion.AngleAxis(stepM / pd.R * Mathf.Rad2Deg, Vector3.Cross(d, dir)) * d).normalized;
                 var nd = Move(h); bool moved = false;
-                if (Flying || !Blocked(ps, nd) || Blocked(ps, d)) { h = Quaternion.FromToRotation(d, nd) * h; d = nd; moved = true; }
+                if (Flying || CanGo(ps, d, nd)) { /* 03.12.: kein Durchfahren mehr, wenn man schon halb drinsteckt */ h = Quaternion.FromToRotation(d, nd) * h; d = nd; moved = true; }
                 else foreach (float a in new[] { 35f, -35f, 70f, -70f })   /* an der Gebäudekante entlanggleiten */
                 {
-                    var dir = Quaternion.AngleAxis(a, d) * h; var nd2 = Move(dir); if (Blocked(ps, nd2)) continue;
+                    var dir = Quaternion.AngleAxis(a, d) * h; var nd2 = Move(dir); if (!CanGo(ps, d, nd2)) continue;
                     var q = Quaternion.FromToRotation(d, nd2); h = q * h; d = nd2; DriveV *= Mathf.Pow(.15f, dt); moved = true; break;
                 }
-                if (!moved) DriveV = 0;
+                if (!moved) DriveV = 0; else if (Tut) { tutDriveM += stepM; if (tutDriveM > 25) TutSaw("drove"); } /* 03.12.: Tutorial – 25 m fahren reicht, auch wenn nichts mehr schmutzig ist */
             }
             h = (h - d * Vector3.Dot(h, d)).normalized; SetCar(ps, d, h); Attend();
             if (DriveV < .3f) return 0;

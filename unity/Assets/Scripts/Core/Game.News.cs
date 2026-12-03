@@ -12,6 +12,7 @@ namespace LunarCleanup.Core
             ("Bosse wandern", "Bosse ziehen jetzt über den ganzen Planeten und schauen immer wieder an deiner Basis vorbei. Sie bewegen sich lebendiger, wirken detaillierter und sind von nah nicht mehr hohl."),
             ("Squad", "Mit jeder Basisstufe bekommst du eine Einheit geschenkt, und das Squad rückt von selbst aus. Der Wasserstrahl kommt jetzt sichtbar aus der Düse."),
             ("Putzflitzer", "Der Flitzer ist in der Endstufe ruhiger: weniger Tempo, dezentere Optik, und die Upgrades kosten mehr – dafür bleibt er im Bild."),
+            ("Fahren", "Der Flitzer fährt nicht mehr durch Gebäude, Bohrtürme oder Außenlager. Im Tutorial reicht eine kurze Runde, um weiterzukommen."),
             ("Hinweise", "Ein schwaches Leuchten zeigt dir das nächste Puzzleteil. Beim Fahren siehst du, wie viele Beutekisten noch liegen."),
         };
         const string NewsKey = "LunarCleanup.NewsSeen";
