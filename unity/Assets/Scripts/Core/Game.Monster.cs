@@ -107,8 +107,22 @@ namespace LunarCleanup.Core
         public static void Recall() { var ps = Cur; foreach (var x in ps.sv.squad) if (x.mode == "go" || x.mode == "fight") x.mode = "back"; }
 
         /* ---------- Simulation (nur live auf dem aktiven Planeten) ---------- */
+        /// <summary>Fabian 03.12.: Zentrale gratis ab Basisstufe 3, und mit jeder Basisstufe kommt eine Einheit dazu (3: Panzer, 4: Helikopter, 5: Jet, Ausbaustufe: zweiter Panzer).</summary>
+        static void SquadGrant(PState ps)
+        {
+            var sv = ps.sv; if (!sv.sqHq) { sv.sqHq = true; if (!Offline && ps.pid == S.planet) Toast("Einsatzzentrale steht bereit – mit jeder Basisstufe bekommst du eine Einheit dazu", "good"); }
+            int gs = Gs(ps); string[] gift = { "panzer", "heli", "jet", "panzer" }; int want = Mathf.Clamp(gs - 2 + (sv.exp > 0 && gs >= 5 ? 1 : 0), 0, gift.Length);
+            while (sv.sqFree < want && sv.squad.Count < SQUAD_MAX)
+            {
+                var key = gift[sv.sqFree]; var u = UnitOf(key); sv.sqFree++; int id = sv.squad.Count == 0 ? 1 : sv.squad.Max(x => x.id) + 1;
+                sv.squad.Add(new SquadSave { id = id, type = key, d = SquadHome(ps, sv.squad.Count), hp = UnitHp(ps, u), mode = "home" });
+                if (!Offline && ps.pid == S.planet) Toast("Neue Einheit fürs Squad: " + u.name, "good");
+            }
+            if (sv.sqFree < want) sv.sqFree = want; /* Squad schon voll gekauft */
+        }
         static void MonStep(PState ps, float dt)
         {
+            if (!Hard && !Tut && MonOf(ps.pid) != null && Gs(ps) >= 3) SquadGrant(ps); /* auch offline – die Zentrale ist dann schon da */
             if (Offline || ps.pid != S.planet || !MonOpen(ps)) return;
             var m = ps.sv.mon ?? (ps.sv.mon = new MonSave()); var def = MonOf(ps.pid); var pd = ps.pd;
             if (!m.on)
@@ -120,7 +134,11 @@ namespace LunarCleanup.Core
             {
                 m.t += dt; m.hitT = Mathf.Max(0, m.hitT - dt);
                 var bc = pd.cells[pd.baseCell].c; float dist = MonDist(ps);
-                if (dist > MonStop(ps) && !ps.sv.squad.Any(x => x.mode == "fight")) m.d = MoveOn(pd, m.d, bc, def.speed * dt); /* bleibt stehen, solange es kämpft */
+                bool fighting = ps.sv.squad.Any(x => x.mode == "fight");
+                if (dist > MonStop(ps) && !fighting) m.d = MoveOn(pd, m.d, bc, def.speed * dt); /* bleibt stehen, solange es kämpft */
+                else if (!fighting) { /* 03.12.: am Basisrand stapft es um die Basis herum statt stillzustehen */ float sgn = Mathf.Repeat(m.t, 60) < 30 ? 1 : -1; var tan = Vector3.Cross(bc, m.d).normalized * sgn; m.d = (m.d + tan * (def.speed * .6f * dt / pd.R)).normalized; }
+                /* 03.12.: Squad rückt von selbst aus, sobald ein Boss da ist und Einheiten bereitstehen */
+                if (!SquadOut(ps) && ps.sv.squad.Any(x => x.mode == "home" && x.hp >= UnitHp(ps, UnitOf(x.type)) * .6f)) { foreach (var x in ps.sv.squad.Where(x => x.mode == "home")) x.mode = "go"; Toast("Dein Squad rückt automatisch gegen " + def.name + " aus", "good"); }
                 m.soilT -= dt; if (m.soilT <= 0) { m.soilT = m.phase > 0 ? 3f : 5f; SoilNear(ps, m.d, 1, 4); }
                 /* Monster schlägt zurück: auf die nächste kämpfende Einheit */
                 var tgt = ps.sv.squad.Where(x => x.mode == "fight").OrderBy(x => pd.Arc(x.d, m.d)).FirstOrDefault();

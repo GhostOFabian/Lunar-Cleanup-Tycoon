@@ -76,6 +76,7 @@ namespace LunarCleanup.Gameplay
             var g = LcKit.Spawn(path, monBody, Vector3.zero, 180, def.col, null, 1f); /* Modell ist schon 10 m groß (bosse.py) */ hinge0.Clear();
             monHead = Hinge(monBody, "_Kopf", -1); monArm0 = Hinge(monBody, "_Arm_0", 1); monArm1 = Hinge(monBody, "_Arm_1", 1); monLeg0 = Hinge(monBody, "_Bein_0", 1); monLeg1 = Hinge(monBody, "_Bein_1", 1);
             monLast = pd.Surf(m.d); monBody.position = monLast; monPhase = 0;
+            SetupDeform();
         }
         /// <summary>Gelenk für ein Modellteil (OBJ hat keine Drehpunkte): mode 1 = oben (Schulter/Hüfte), −1 = unten (Hals), 0 = Mitte, 2 = Drehkranz (Turm).</summary>
         Transform Hinge(Transform root, string suffix, int mode)
@@ -97,15 +98,42 @@ namespace LunarCleanup.Gameplay
         }
         void Swing(Transform h, float x, float z = 0, float y = 0) { if (h && hinge0.TryGetValue(h, out var q)) h.localRotation = q * Quaternion.Euler(x, y, z); }
 
+        /* Fabian 03.12.: Bosse ohne Gelenke (alle außer dem Rostgolem) bewegen sich trotzdem: das Modell wiegt, windet und atmet (Verformung der Punkte, je höher desto stärker) */
+        public static string DeformInfo = ""; readonly List<(Mesh mesh, Vector3[] v0, Vector3[] v, float y0, float h)> deform = new List<(Mesh, Vector3[], Vector3[], float, float)>();
+        void SetupDeform()
+        {
+            deform.Clear(); if (monArm0 || monLeg0) return; DeformInfo = "";
+            foreach (var mf in monBody.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.sharedMesh || !mf.sharedMesh.isReadable) { DeformInfo += "nicht lesbar:" + mf.sharedMesh?.name + " "; continue; } var mesh = Instantiate(mf.sharedMesh); mesh.MarkDynamic(); mf.sharedMesh = mesh;
+                var v0 = mesh.vertices; float lo = float.MaxValue, hi = float.MinValue; foreach (var v in v0) { lo = Mathf.Min(lo, v.y); hi = Mathf.Max(hi, v.y); }
+                deform.Add((mesh, v0, (Vector3[])v0.Clone(), lo, Mathf.Max(.5f, hi - lo))); DeformInfo += v0.Length + "P ";
+            }
+        }
+        void Deform(float t, float fight)
+        {
+            foreach (var (mesh, v0, v, y0, h) in deform)
+            {
+                if (!mesh) continue; float amp = h * (.045f + .045f * fight), br = 1 + .018f * Mathf.Sin(t * 2.1f);
+                for (int i = 0; i < v0.Length; i++)
+                {
+                    var p = v0[i]; float k = (p.y - y0) / h, k2 = k * k;
+                    p.x = p.x * br + Mathf.Sin(t * 1.7f + k * 3.2f) * amp * k2; p.z = p.z * br + Mathf.Cos(t * 1.3f + k * 2.6f) * amp * .7f * k2; p.y += Mathf.Sin(t * 2.1f + k * 1.5f) * amp * .15f * k;
+                    v[i] = p;
+                }
+                mesh.vertices = v; mesh.RecalculateBounds();
+            }
+        }
         void AnimateMonster(MonSave m)
         {
+            if (deform.Count > 0) Deform(Time.time + m.d.x * 10, monPunch);
             float dt = Time.deltaTime; var target = pd.Surf(m.d); float spd = (target - monLast).magnitude / Mathf.Max(dt, 1e-3f); monLast = target;
             var up = Vector3.Slerp(m.d, pd.SurfNormal(m.d), .5f).normalized;
             bool fight = ps.sv.squad.Any(x => x.mode == "fight");
             var foe = fight ? ps.sv.squad.Where(x => x.mode == "fight").OrderBy(x => pd.Arc(x.d, m.d)).First().d : pd.cells[pd.baseCell].c;
             var look = pd.Surf(foe) - target; look -= up * Vector3.Dot(look, up);
             monPhase += dt * (spd > .05f ? 5f : 1.2f); monPunch = Mathf.MoveTowards(monPunch, fight ? 1 : 0, dt * 2);
-            float bob = Mathf.Abs(Mathf.Sin(monPhase)) * .18f * Mathf.Clamp01(spd * 2);
+            float bob = Mathf.Abs(Mathf.Sin(monPhase)) * .18f * Mathf.Clamp01(spd * 2) + .12f * Mathf.Sin(Time.time * 1.4f); /* 03.12.: auch im Stehen leicht auf und ab */
             var shake = m.hitT > 0 ? Random.insideUnitSphere * .12f : Vector3.zero;
             monBody.position = target + up * bob + shake;
             if (look.sqrMagnitude > 1e-4f) monBody.rotation = Quaternion.Slerp(monBody.rotation, Quaternion.LookRotation(look.normalized, up), 1 - Mathf.Exp(-3 * dt));

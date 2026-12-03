@@ -396,3 +396,6 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 03.12. (Fabian): Shop mit 5 Preisstufen; Geld-Pakete jetzt erlaubt (frühere Regel „keine Geld-Pakete“ aufgehoben), aber an die eigenen Einnahmen gekoppelt, damit sie fair bleiben. Nicht im Hard Mode.
 - 03.12. (Fabian): Neuigkeiten-Briefumschlag in den Einstellungen (`Game.News.cs`, bei jedem Update ersetzen), roter Punkt am Zahnrad bis gelesen.
 - 03.12.: Apple-Schnittstellen (`DllImport __Internal`) im Editor abgeschaltet (`!UNITY_EDITOR`) – warfen bei jedem Start eine Exception.
+- 03.12. (Fabian): Squad wird geschenkt – Zentrale ab Basisstufe 3 gratis, je Basisstufe eine Einheit (`PlanetSave.sqFree`), Einsatz startet automatisch. Kaufen bleibt möglich (bis 4).
+- 03.12.: Bosse ohne Gelenke werden per CPU-Verformung animiert (Sinus nach Höhe, Atmen); Rostgolem behält seine Gelenke.
+- 03.12.: Inhaltsrechte, Altersfreigabe und Datenschutz-Fragebogen in App Store Connect sind Erklärungen von Fabian – nicht von Claude ausgefüllt.
