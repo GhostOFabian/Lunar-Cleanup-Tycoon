@@ -12,6 +12,9 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
 4. **Schwebebahn statt Ringbahn** (03.12., 21:00): Bahn auf Stelzen, Fahrzeuge fahren unten durch. Ein Bahnhof (Endlager) steht außerhalb der Basis, von dort bringt eine Pipeline alles automatisch ins Rohstofflager, damit am Ende immer automatisch gefördert wird.
    - Vorschlag Claude: Sternform – jeder Bohrturm hat seine eigene gerade Hochbahn-Linie zum Bahnhof, mit einer eigenen Kabine. So kreuzen sich die Linien nur am Bahnhof (dort fächern sie in getrennte Bahnsteige auf), und keine Kabine kann in eine andere fahren (löst 1 und 2). Höhe so, dass die Bahn über Gebäude und Fahrzeuge passt. Pipeline Bahnhof → Rohstofflager unterirdisch wie bei den Außenlagern, mit sichtbarer Pumpstation.
 
+5. **Tipp-Knopf „Was jetzt?“** (03.12., 21:04): Freiwilliger Hinweis, was man als Nächstes bauen oder tun könnte, wenn man feststeckt. Nichts vorschreiben – nur auf Nachfrage.
+   - Vorschlag Claude: kleiner Knopf (Glühbirne) in der Basis bzw. im Menü. Er prüft die Lage der Reihe nach (z. B. Lager voll → Rakete/Export, kein Strom → Energie, Gebäude durch Forschung gesperrt → welche Forschung, Geld fehlt → was am meisten Einnahmen bringt, nächste Basisstufe in Reichweite) und zeigt den einen wichtigsten Tipp mit Knopf „Hinbringen“. Darunter klein „Weiterer Tipp“ für die zweitbeste Idee.
+
 ## Von früher noch offen
 
 - Fahrzeuge (Flotte, Flitzer, Drohnen) in Blender neu bauen: schöneres Aussehen, Federung, echte Ketten.
