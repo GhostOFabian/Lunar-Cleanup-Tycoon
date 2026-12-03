@@ -12,7 +12,7 @@ namespace LunarCleanup.Gameplay
         /// <summary>03.12.: Polarlicht-Skin – Farbe wandert langsam durch den Regenbogen.</summary>
         static void UpdateSkinAurora() { var l = LcKit.AuroraMats; if (l.Count == 0) return; var c = Color.HSVToRGB(Mathf.Repeat(Time.time * .04f, 1), .5f, .95f); for (int i = l.Count - 1; i >= 0; i--) { if (!l[i]) { l.RemoveAt(i); continue; } l[i].SetColor("_BaseColor", c); l[i].color = c; } }
         /// <summary>Gründer-Flotte: alle paar Sekunden läuft ein Goldglanz über Kanten, Leisten und Wimpel.</summary>
-        static void UpdateFounder() { var l = LcKit.FounderMats; if (l.Count == 0) return; float k = Mathf.Sin(Time.time * 1.3f); k = k > 0 ? Mathf.Pow(k, 10) : 0; var e = GameData.Hex("#ffcf5a") * (2.1f + 2.6f * k); for (int i = l.Count - 1; i >= 0; i--) { if (!l[i]) { l.RemoveAt(i); continue; } l[i].SetColor("_EmissionColor", e); } }
+        static void UpdateFounder() { var l = LcKit.FounderMats; if (l.Count == 0) return; float k = Mathf.Sin(Time.time * 1.3f); k = k > 0 ? Mathf.Pow(k, 10) : 0; var e = GameData.Hex("#ffb52e") * (.8f + 1.3f * k); for (int i = l.Count - 1; i >= 0; i--) { if (!l[i]) { l.RemoveAt(i); continue; } l[i].SetColor("_EmissionColor", e); } }
         Models.VehicleParts car; string carFor; int carTierShown = -1, carTierBuilt = -1; Transform carExtras; float toolW0 = -1;
         static readonly string[] CarColors = { "#6ff2d2", "#7fd8ff", "#b98cff", "#e3b341" }; /* Lackierung je Ausbaustufe */
         readonly System.Collections.Generic.List<(Models.VehicleParts vp, Transform bar)> trailers = new System.Collections.Generic.List<(Models.VehicleParts, Transform)>(); Vector3 carLast, carH; float carSpin, carAlt, carBank; bool carFly;

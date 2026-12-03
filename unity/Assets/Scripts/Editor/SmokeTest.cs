@@ -65,7 +65,7 @@ namespace LunarCleanup.EditorTools
                 L(pid + ": Fenster ok, sauber " + Mathf.RoundToInt(Game.CleanPct(Game.Cur) * 100) + " %, Sterne " + Game.StarText(Game.Cur) + " (Limit " + Game.DurTxt(Game.StarTime(Game.Cur)) + ")");
             }
             /* 2. Fahren + Begleitflotte */
-            where = "fahren"; Game.Travel("mars"); yield return 2.5f;
+            H.HideMenu(); where = "fahren"; Game.Travel("mars"); yield return 2.5f;
             Game.DevDriveTurn(); yield return 2f; Game.DevDriveStraight(); yield return 2f;
             L("Fahren: " + Game.DevDriveHalt() + " · Begleiter " + Game.Trailers + " · Stufe " + Game.CarTier + " · UI aus=" + UI.Hud.DriveClean);
             Game.DevDriveOut(); yield return 1f;

@@ -18,7 +18,7 @@ namespace LunarCleanup.Core
             new SkinDef { id = "skin_lava", name = "Lava-Flotte", desc = "Dunkles Basaltgestein mit glühenden Adern", body = new Color(.16f, .12f, .11f), trim = GameData.Hex("#ff7a1a"), metal = .1f, smooth = .3f, emit = .7f, glow = GameData.Hex("#ff7a1a") },
             /* Fabian 03.12.: exklusiv im Gründer-Paket – Nachtblau mit goldenen, leuchtenden Kanten, Goldglanz läuft über die Zierteile,
                dazu Gründer-Wimpel am Heck und goldene Leuchtleisten an den Seiten jedes Fahrzeugs */
-            new SkinDef { id = "skin_founder", name = "Gründer-Flotte", desc = "Exklusiv im Gründer-Paket: Nachtblau mit leuchtenden Goldkanten, Goldglanz, Gründer-Wimpel und Leuchtleisten", body = GameData.Hex("#17213d"), trim = GameData.Hex("#ffcf5a"), metal = .8f, smooth = .85f, emit = .9f, glow = GameData.Hex("#ffcf5a"), founder = true },
+            new SkinDef { id = "skin_founder", name = "Gründer-Flotte", desc = "Exklusiv im Gründer-Paket: Nachtblau mit leuchtenden Goldkanten, Goldglanz, Gründer-Wimpel und Leuchtleisten", body = GameData.Hex("#17213d"), trim = GameData.Hex("#ffcf5a"), metal = .8f, smooth = .85f, emit = .35f, glow = GameData.Hex("#ffcf5a"), founder = true },
             new SkinDef { id = "skin_aurora", name = "Polarlicht-Flotte", desc = "Die Farbe wandert langsam durch den Regenbogen", body = GameData.Hex("#7fd8ff"), trim = new Color(.92f, .95f, 1f), metal = .5f, smooth = .8f, aurora = true },
         };
         /// <summary>Kostenlose Farben für deinen Putzflitzer (−1 = je nach Ausbaustufe).</summary>

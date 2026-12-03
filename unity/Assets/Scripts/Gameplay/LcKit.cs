@@ -268,7 +268,7 @@ namespace LunarCleanup.Gameplay
         {
             var rs = t.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return; var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
             var lo = t.InverseTransformPoint(b.min); var hi = t.InverseTransformPoint(b.max); var mn = Vector3.Min(lo, hi); var mx = Vector3.Max(lo, hi);
-            var gold = MeshKit.Mat(Hex("#ffcf5a") * .5f, .9f, .85f, Hex("#ffcf5a") * 2.6f); gold = new Material(gold) { name = "LC_gruender" }; FounderMats.Add(gold);
+            var gold = MeshKit.Mat(Hex("#ffcf5a") * .8f, .9f, .8f, Hex("#ffb52e") * .8f); gold = new Material(gold) { name = "LC_gruender" }; FounderMats.Add(gold);
             var mast = MeshKit.Mat(Hex("#c9d2e0"), .9f, .8f); var cloth = MeshKit.Mat(Hex("#17213d"), .2f, .5f);
             float len = (mx.z - mn.z) * .78f, y = Mathf.Lerp(mn.y, mx.y, fly ? .3f : .22f), cz = (mn.z + mx.z) * .5f;
             foreach (float sx in new[] { mn.x - .01f, mx.x + .01f }) NoCast(MeshKit.Box(t, gold, new Vector3(sx, y, cz), new Vector3(.06f, .07f, len)));
