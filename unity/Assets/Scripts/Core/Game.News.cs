@@ -11,6 +11,7 @@ namespace LunarCleanup.Core
         {
             ("Güterbahn und Endlager", "Im Fenster eines Bohrturms kannst du ein zentrales Endlager bauen. Dann fährt zu jedem Bohrturm ein Güterzug über eine Ringbahn um die Basis und bringt die Rohstoffe ins Endlager – Fahrzeuge und Drohnen werden frei."),
             ("Forschung nach Plan", "Die Forschung steht jetzt in der besten Ausbau-Reihenfolge, die nächste ist markiert, und jede zeigt, welches Gebäude sie freischaltet. Ist ein Gebäude noch gesperrt, bringt dich sein Knopf direkt zur Forschung."),
+            ("Seitenbürsten statt Begleiter", "Die Begleitfahrzeuge sind weg. Das Upgrade heißt jetzt Seitenbürsten und macht deinen Flitzer je Stufe 10 % breiter – gekaufte Stufen bleiben erhalten."),
             ("Ruhige Kamera", "Beim Fahren bleibt dein Flitzer immer in der Bildmitte."),
         };
         const string NewsKey = "LunarCleanup.NewsSeen";

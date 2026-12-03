@@ -48,7 +48,8 @@ namespace LunarCleanup.Core
         /// <summary>Endstufe „Putzmobil XL“ (früher Putzgleiter, gleicher Spielstand-Schlüssel cfly): größer, Doppelwalze, mehr Druck.</summary>
         public static bool XL => Lvl("cfly") >= 1;
         /// <summary>Fabian 02.12.: Begleitfahrzeuge (0–4; der Gleiter fliegt ohne).</summary>
-        public static int Trailers => Flying ? 0 : Mathf.Clamp(Lvl("ctrail"), 0, 4);
+        public static int Trailers => 0; /* 03.12. (Fabian): keine Begleitfahrzeuge mehr – das Upgrade gibt jetzt Putzbreite (SideBrush) */
+        public static float SideBrush => 1 + .1f * Mathf.Clamp(Lvl("ctrail"), 0, 4);
         /// <summary>Platz von Begleiter k (1–4) in Metern: x = zur Seite, y = nach hinten. 2 links, 2 rechts, leicht versetzt – so wird die Spur breiter.</summary>
         public static Vector2 TrailerSlot(int k) { int row = (k + 1) / 2; float side = k % 2 == 1 ? -1 : 1; float s = CarScale; return new Vector2(side * (2.3f * s + 2.1f * (row - 1)), .9f + 1.6f * (row - 1)); }
         /// <summary>Der Flitzer wächst mit seiner Ausbaustufe (bis +36 %) und putzt dadurch breiter.</summary>
@@ -118,7 +119,7 @@ namespace LunarCleanup.Core
             h = (h - d * Vector3.Dot(h, d)).normalized; SetCar(ps, d, h); Attend(); DriveCollect(ps, d);
             if (DriveV < .3f) return 0;
             /* Bürste vorne über die ganze Breite: drei Wischpunkte */
-            float wk = Uv("cwidth") * CarScale; var side = Vector3.Cross(d, h).normalized; float br = .9f * wk / pd.R, ahead = (Flying ? 0 : 1.6f) / pd.R, total = 0;
+            float wk = Uv("cwidth") * CarScale * SideBrush; var side = Vector3.Cross(d, h).normalized; float br = .9f * wk / pd.R, ahead = (Flying ? 0 : 1.6f) / pd.R, total = 0;
             DriveR = .95f * wk; DrivePF = DRIVE_PF * Uv("cpower") * (XL ? 1.4f : 1); /* 03.12. (Fabian): Radius war mit großem Saugkopf viel zu breit */
             try
             {

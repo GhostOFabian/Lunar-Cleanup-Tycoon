@@ -240,7 +240,7 @@ namespace LunarCleanup.Core
             A("csteer", "Servolenkung", "Wendigkeit", 4000, 2.2f, 6, 0, .08f);
             A("ctank", "Bordtank", "Behälter beim Fahren", 8000, 1.95f, 10, 2, .2f);
             { /* Fabian 02.12.: Begleitflotte – bis zu 4 Putzfahrzeuge fahren neben dem Flitzer mit (2 links, 2 rechts) */
-                var g = new UpgDef { id = "ctrail", cat = "Putzflitzer", name = "Begleitflotte", label = "Begleitfahrzeuge fahren links und rechts mit und putzen mit", res = "", loc = false, baseCost = 25000, grow = 4f, max = 4, stage = 1, vals = new double[] { 0, 1, 2, 3, 4 }, show = new[] { "keiner", "+1", "+2", "+3", "+4" } };
+                var g = new UpgDef { id = "ctrail", cat = "Putzflitzer", name = "Seitenbürsten", label = "Bürsten links und rechts am Flitzer: +10 % Putzbreite je Stufe", /* 03.12. (Fabian): statt Begleitfahrzeugen – gekaufte Stufen bleiben erhalten */ res = "", loc = false, baseCost = 25000, grow = 4f, max = 4, stage = 1, vals = new double[] { 0, 1, 2, 3, 4 }, show = new[] { "keine", "+10 %", "+20 %", "+30 %", "+40 %" } };
                 Upg.Add(g); Up[g.id] = g;
             }
             var fly = new UpgDef { id = "cfly", cat = "Putzflitzer", name = "Putzmobil XL", label = "Endstufe: größer, Doppelwalze, +40 % Druck", res = "", loc = false, baseCost = 2000000, grow = 1, max = 1, stage = 4, vals = new double[] { 0, 1 }, show = new[] { "nein", "ja" } };
