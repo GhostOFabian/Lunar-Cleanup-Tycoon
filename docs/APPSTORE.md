@@ -10,6 +10,7 @@
   | 3 | 3,99 € | `offline24` (D), `hardmode` (D), `supporter` (D) |
   | 4 | 6,99 € | `founder` (D: offline24 + cargo2 + xlic + skin_gold + Startkapital) |
   | 5 | 9,99 € | `credits_l` (V, 30 h Einnahmen + 200 Kristalle, mind. 250 000 × Planetenfaktor) |
+  Neu 03.12. (noch in App Store Connect anlegen): `skin_chrom`, `skin_neon`, `skin_lava`, `skin_aurora` (D, Stufe 2, 1,99 €), `skins_all` (D, Stufe 3, 3,99 €). Skins färben alle Fahrzeuge, 15 s Vorschau, Auswahl unter Einstellungen → Shop → Skins & Farben; Flitzer-Farbe kostenlos.
   Shop zeigt echte Preise, „Käufe wiederherstellen“ vorhanden. Credit-Pakete und Startkapital sind im Hard Mode ausgeblendet.
 - **Game Center an** (`LC_STORE` wird beim iPhone-Build gesetzt), „Mit Apple anmelden“ weggelassen. Erfolgsbilder: `docs/gamecenter_bilder/` (95 × 1024 px, `tools/gamecenter_bilder.py`).
 - **iPhone + iPad** (TARGETED_DEVICE_FAMILY 1,2); Oberfläche skaliert im 3:4-Format sauber (geprüft im Editor 2064 × 2752).

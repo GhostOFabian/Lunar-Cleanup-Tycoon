@@ -70,6 +70,11 @@ namespace LunarCleanup.Core
             new ShopOffer { id = "startpack", tier = 1, name = "Startkapital", descF = () => "Einmalig für diesen Spielstand: +25.000 Cr und +50 Kristalle – ideal für die ersten Fahrzeuge", consumable = true, show = () => !StartUsed && !Game.Hard },
             new ShopOffer { id = "timeskip", tier = 1, name = "Zeitsprung 4 h", desc = "Alle Planeten arbeiten sofort 4 Stunden weiter (wie offline)", consumable = true },
             new ShopOffer { id = "skin_gold", tier = 1, name = "Goldene Flotte", desc = "Goldene Lackierung für alle Fahrzeuge (nur Aussehen)" },
+            new ShopOffer { id = "skin_chrom", tier = 2, name = "Chrom-Flotte", desc = "Spiegelnder Chrom für alle Fahrzeuge (nur Aussehen)" },
+            new ShopOffer { id = "skin_neon", tier = 2, name = "Neon-Flotte", desc = "Mattschwarz mit leuchtenden Kanten für alle Fahrzeuge (nur Aussehen)" },
+            new ShopOffer { id = "skin_lava", tier = 2, name = "Lava-Flotte", desc = "Basalt mit glühenden Adern für alle Fahrzeuge (nur Aussehen)" },
+            new ShopOffer { id = "skin_aurora", tier = 2, name = "Polarlicht-Flotte", desc = "Farbwechsel durch den Regenbogen für alle Fahrzeuge (nur Aussehen)" },
+            new ShopOffer { id = "skins_all", tier = 3, name = "Alle Skins", desc = "Alle 5 Flotten-Skins auf einmal – auch künftige", show = () => !Skins.Owned("skin_chrom") || !Skins.Owned("skin_neon") || !Skins.Owned("skin_lava") || !Skins.Owned("skin_aurora") },
             new ShopOffer { id = "credits_s", tier = 2, name = "Credit-Kiste", descF = () => "+" + Game.Fmt(PackCredits(4, 25000)) + " Cr – so viel, wie deine Basis in 4 Stunden verdient", consumable = true, show = () => !Game.Hard },
             new ShopOffer { id = "cargo2", tier = 2, name = "Großer Frachtraum", desc = "Jede Rakete fasst dauerhaft 50 % mehr – auch im Hard Mode" },
             new ShopOffer { id = "xlic", tier = 2, name = "Export-Lizenz", desc = "Der Export-Frachter zahlt 60 % statt 40 % des Werts – auf allen Planeten, auch im Hard Mode" },
@@ -98,6 +103,8 @@ namespace LunarCleanup.Core
             return false;
         }
         public static bool Supporter => Owned("supporter");
+        /// <summary>03.12.: Fahrzeuge neu bauen (Skin/Farbe gewechselt).</summary>
+        public static void Touch() => Version++;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetAcct() { acct = null; Version = 0; }
         /// <summary>Wirkung eines bestätigten Kaufs (wird erst nach echter Store-Bestätigung aufgerufen).</summary>
         public static void Grant(string id)
@@ -116,6 +123,7 @@ namespace LunarCleanup.Core
                 case "supporter": AcctAdd(id); AcctAdd("skin_gold"); Game.Toast("Danke für deine Unterstützung!", "good"); return;
             }
             AcctAdd(id); if (S != null && !S.owned.Contains(id)) S.owned.Add(id);
+            if (id.StartsWith("skin_")) Skins.Equip(id); /* 03.12.: gekaufter Skin wird gleich angelegt */
         }
         public static int Coffees => PlayerPrefs.GetInt("LunarCleanup.Coffee", 0);
 

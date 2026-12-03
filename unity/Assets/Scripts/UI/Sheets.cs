@@ -1030,6 +1030,18 @@ namespace LunarCleanup.UI
             h.Note("Keine Werbung – nie. Kein Kauf ist nötig, um alles zu schaffen. Käufe gelten auf diesem Gerät für beide Spielstände (normal und Hard Mode).");
             if (Platform.Supporter) h.Note(Raw + "<color=#e3b341><b>Unterstützer</b></color> – danke, dass du Lunar Cleanup möglich machst!");
             if (Platform.Coffees > 0) h.Note("Kaffee spendiert: " + Platform.Coffees + "× – danke!");
+            /* Fabian 03.12.: Skins und Farben – kostenlose Flitzer-Farbe, Flotten-Skins mit 15-Sekunden-Vorschau */
+            h.Section("Skins & Farben");
+            h.Row("Farbe deines Putzflitzers", () => "Kostenlos · jetzt: " + Skins.CarColorName + (Skins.Active != null ? " (ein Flotten-Skin ist angelegt und färbt auch den Flitzer)" : ""), () => "Ändern", () => true, () => Skins.NextCarColor(), false);
+            h.Row("Standardfarben", () => "Jedes Fahrzeug in seiner eigenen Erkennungsfarbe", () => Skins.Equipped == "" ? "Aktiv" : "Anlegen", () => Skins.Equipped != "", () => Skins.Equip(""), false);
+            foreach (var sk in Skins.All)
+            {
+                var kk = sk; var off = Platform.Offers.FirstOrDefault(x => x.id == kk.id);
+                h.Row(kk.name, () => kk.desc + (Skins.Owned(kk.id) ? "" : " · " + (off?.price ?? "") + " – im Shop unten kaufen"),
+                    () => Skins.Owned(kk.id) ? (Skins.Equipped == kk.id ? "Aktiv" : "Anlegen") : "Vorschau",
+                    () => !(Skins.Owned(kk.id) && Skins.Equipped == kk.id),
+                    () => { if (Skins.Owned(kk.id)) Skins.Equip(kk.id); else { Skins.Preview(kk.id); h.CloseSheet(); Game.CarPose(Game.Cur, out var cd, out _); LunarCleanup.Gameplay.GameRoot.FocusReq = cd; LunarCleanup.Gameplay.GameRoot.ZoomReq = 30; } }, false); /* Kamera fährt zum Flitzer */
+            }
             int lastTier = -1; foreach (var o in Platform.Offers) { if (!o.Visible || (Store.Native && !o.live)) continue; /* 03.12.: im echten Store nur Produkte, die Apple geliefert hat – keine toten Knöpfe */ if (o.tier != lastTier) { lastTier = o.tier; h.Section("Preisstufe " + o.tier + " · " + Platform.TierPrice[o.tier]); } var oo = o; h.Row(o.name, () => oo.Desc, () => !oo.consumable && Platform.Owned(oo.id) ? "Gekauft" : oo.price, () => oo.consumable || !Platform.Owned(oo.id), () => Platform.Buy(oo, null), true); }
             if (Store.Native) h.Row("Käufe wiederherstellen", () => "Holt dauerhafte Käufe zurück, z. B. auf einem neuen Gerät", () => "Wiederherstellen", () => true, () => Store.Restore(), false);
             } if (stab == 0) {

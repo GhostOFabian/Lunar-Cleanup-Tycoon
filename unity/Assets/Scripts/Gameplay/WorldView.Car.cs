@@ -8,19 +8,23 @@ namespace LunarCleanup.Gameplay
 {
     public partial class WorldView
     {
+        int carSkinV = -1;
+        /// <summary>03.12.: Polarlicht-Skin – Farbe wandert langsam durch den Regenbogen.</summary>
+        static void UpdateAurora() { var l = LcKit.AuroraMats; if (l.Count == 0) return; var c = Color.HSVToRGB(Mathf.Repeat(Time.time * .04f, 1), .5f, .95f); for (int i = l.Count - 1; i >= 0; i--) { if (!l[i]) { l.RemoveAt(i); continue; } l[i].SetColor("_BaseColor", c); l[i].color = c; } }
         Models.VehicleParts car; string carFor; int carTierShown = -1, carTierBuilt = -1; Transform carExtras; float toolW0 = -1;
         static readonly string[] CarColors = { "#6ff2d2", "#7fd8ff", "#b98cff", "#e3b341" }; /* Lackierung je Ausbaustufe */
         readonly System.Collections.Generic.List<(Models.VehicleParts vp, Transform bar)> trailers = new System.Collections.Generic.List<(Models.VehicleParts, Transform)>(); Vector3 carLast, carH; float carSpin, carAlt, carBank; bool carFly;
         public Vector3 CarPos => car != null && car.root ? car.root.transform.position : Vector3.zero;
         void UpdateCar()
         {
-            if (ps == null) return;
+            if (ps == null) return; Skins.Tick(); UpdateAurora();
             bool on = Game.DriveOpen, fly = on && Game.Flying;
+            if (car != null && carSkinV != Platform.Version) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); } /* 03.12.: Skin/Farbe gewechselt */
             if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && carTierBuilt != Game.CarTier))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); }
             if (!on) { ClearTrailers(); return; }
             if (car == null)
             {
-                carTierBuilt = Game.CarTier; car = fly ? LcKit.Glider(GameData.Hex("#6ff2d2")) : LcKit.Car(GameData.Hex(CarColors[Mathf.Clamp(carTierBuilt, 0, 3)])); if (car != null && !fly) car.root.transform.localScale = Vector3.one * Game.CarScale; if (car == null) return; carFor = ps.pid; carFly = fly;
+                carTierBuilt = Game.CarTier; carSkinV = Platform.Version; var cc = Skins.CarColor >= 0 ? GameData.Hex(Skins.CarColors[Mathf.Clamp(Skins.CarColor, 0, Skins.CarColors.Length - 1)].hex) : GameData.Hex(CarColors[Mathf.Clamp(carTierBuilt, 0, 3)]); car = fly ? LcKit.Glider(Skins.CarColor >= 0 ? cc : GameData.Hex("#6ff2d2")) : LcKit.Car(cc); if (car != null && !fly) car.root.transform.localScale = Vector3.one * Game.CarScale; if (car == null) return; carFor = ps.pid; carFly = fly;
                 car.root.transform.SetParent(vehRoot, false); AddHeadlight(car); if (fly) { var beam = car.root.transform.Find("Lichtkegel"); if (beam) { glowRends.Remove(beam.GetComponent<MeshRenderer>()); Destroy(beam.gameObject); } } /* kein Lichtkegel in der Luft */ Game.CarPose(ps, out var d0, out carH); carAlt = fly && Game.Driving ? 3.2f : 0; car.root.transform.position = pd.Surf(d0, carAlt); carLast = car.root.transform.position;
             }
             Game.CarPose(ps, out var d, out var h);

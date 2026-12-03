@@ -134,8 +134,14 @@ namespace LunarCleanup.Gameplay
         static Material Remap(Material src, Color acc, Color acc2)
         {
             string n = src ? src.name.Replace(" (Instance)", "") : ""; int dot = n.IndexOf('.'); if (dot > 0) n = n.Substring(0, dot); // „LC_stahl.001“ → „LC_stahl“
-            string key = n + "|" + ColorUtility.ToHtmlStringRGB(acc) + ColorUtility.ToHtmlStringRGB(acc2);
+            var sk = n == "LC_akzent" ? skinCtx : null;
+            string key = n + "|" + ColorUtility.ToHtmlStringRGB(acc) + ColorUtility.ToHtmlStringRGB(acc2) + (sk != null ? "|" + sk.id : "");
             if (MatCache.TryGetValue(key, out var m)) return m;
+            if (sk != null)
+            {
+                m = MeshKit.Mat(sk.body, sk.metal, sk.smooth, sk.emit > 0 ? sk.glow * sk.emit * 2f : (Color?)null);
+                m = new Material(m) { name = n }; if (sk.aurora) AuroraMats.Add(m); MatCache[key] = m; return m;
+            }
             if (Pal.TryGetValue(n, out var p))
             {
                 Color c = n == "LC_akzent" ? acc : n == "LC_akzent2" ? acc2 : p.c; float sm = 1 - p.rough;
@@ -337,7 +343,7 @@ namespace LunarCleanup.Gameplay
 
         // ---------- Fahrzeuge, Suchtrupp, Drohnen ----------
         /// <summary>Erkennungsfarbe je Fahrzeugtyp (LC_akzent) – wie bisher, damit man die Typen im Gewimmel unterscheidet.</summary>
-        static Color BodyOf(VehDef T, Color acc) => LunarCleanup.Core.Platform.Owned("skin_gold") ? Hex("#e3b341") : BodyOf0(T, acc); /* Shop: Goldflotte */
+        static Color BodyOf(VehDef T, Color acc) => LunarCleanup.Core.Skins.Active != null ? LunarCleanup.Core.Skins.Active.body : BodyOf0(T, acc); /* 03.12.: Shop-Skins (vorher nur Goldflotte) */
         static Color BodyOf0(VehDef T, Color acc) => T.key == "staubi" ? Hex("#d9dee6") : T.key == "buggy" ? Hex("#ffbf4d") : T.key == "sauger" ? Hex("#58cdb4") : T.key == "truck" ? Hex("#e2553a") :
             T.key == "schwebe" ? Hex("#6fe0ff") : T.key == "magnetgleiter" ? Hex("#b79cff") : acc;
         /// <summary>Der FBX-Export dreht die Modelle um 180° (Vorderseite −Z, „Eigene Modelle prüfen“ meldet es). Hier ausgeglichen, damit Fahrzeuge vorwärts fahren.
@@ -348,9 +354,14 @@ namespace LunarCleanup.Gameplay
         public static Models.VehicleParts Glider(Color acc) => VehicleAt("Fahrzeuge/gleiter", "Putzgleiter", acc, false); /* 02.12.: Ausbaustufe des Flitzers */
         public static Models.VehicleParts Trailer(Color acc) => VehicleAt("Fahrzeuge/anhaenger", "Putzwagen", acc, false); /* 02.12.: Gespann */
         public static Models.VehicleParts Team(Color acc) => VehicleAt("Fahrzeuge/suchtrupp", "Suchtrupp", acc, false);
+        /* 03.12.: Skin gilt nur, während ein Fahrzeug gebaut wird (Gebäude bleiben unberührt) */
+        static LunarCleanup.Core.SkinDef skinCtx; public static readonly List<Material> AuroraMats = new List<Material>();
         static Models.VehicleParts VehicleAt(string path, string name, Color body, bool fly)
         {
-            if (!Has(path)) return null;
+            if (!Has(path)) return null; skinCtx = LunarCleanup.Core.Skins.Active; try { return VehicleAt0(path, name, body, fly); } finally { skinCtx = null; }
+        }
+        static Models.VehicleParts VehicleAt0(string path, string name, Color body, bool fly)
+        {
             var vp = new Models.VehicleParts(); var g = new GameObject(name); vp.root = g; var t = g.transform;
             var m = Spawn(path, t, new Vector3(0, fly ? .6f : 0, 0), FrontYaw, body); // Schwebefahrzeuge gleiten knapp über dem Boden (auch über Seen)
             /* 02.12.: OBJ-Modelle (Putzflitzer) haben keine Drehpunkte je Teil – dann dreht jedes Teil um die Mitte seiner Form */
