@@ -34,6 +34,11 @@ for kind, key in jobs:
         arm, body, center, size = mod.build(None)
         tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
         imgs = K.render_views(os.path.join(tmp, key), center, size)
+        if arm.animation_data and bpy.data.actions.get("Laufen"):  # Kontrolle der Animation: Laufen und Angriff mitten im Schritt
+            for nm, fr, idx in (("Laufen", 11, 2), ("Angriff", 22, 3)):
+                arm.animation_data.action = bpy.data.actions.get(nm); bpy.context.scene.frame_set(fr)
+                K.render_views(os.path.join(tmp, key + "_" + nm.lower()), center, size, views=((22, -30),))
+            arm.animation_data.action = bpy.data.actions.get("Idle"); bpy.context.scene.frame_set(1)
         K.export_fbx(os.path.join(outdir, key + ".fbx"), [arm, body])
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(blends, key + ".blend"))
         report.append("ok %s %d Dreiecke, %d Knochen, %.0f s" % (key, tris, len(arm.data.bones), time.time() - t0))

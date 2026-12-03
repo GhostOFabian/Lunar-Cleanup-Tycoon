@@ -405,3 +405,4 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 03.12.: Drehteile (Räder, Rotoren, Werkzeug) werden in die Mitte ihrer Form gesetzt, wenn der Drehpunkt mehr als 12 % daneben liegt.
 - 03.12. (Fabian): Gleiter entfernt – letzte Flitzer-Stufe ist das fahrende Putzmobil XL (gleicher Upgrade-Schlüssel cfly, kein Spielstand geht verloren).
 - 03.12. (Fabian): Bosse und Fahrzeuge sollen künftig in Blender gebaut werden (Skripte in Modelle_Quelle/blender, Unity startet Blender per Menü, Export FBX mit Animationen).
+- 03.12.: Blender-Bosse als FBX mit Skelett, Animation „Legacy“ (einfach, kein Animator-Controller nötig); Export mit bake_space_transform, sonst überschreibt die Animation die Achsen-Umrechnung. Alte OBJ-Bosse bleiben als Rückfall.
