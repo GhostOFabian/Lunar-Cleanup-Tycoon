@@ -15,6 +15,17 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
 5. **Tipp-Knopf „Was jetzt?“** (03.12., 21:04): Freiwilliger Hinweis, was man als Nächstes bauen oder tun könnte, wenn man feststeckt. Nichts vorschreiben – nur auf Nachfrage.
    - Vorschlag Claude: kleiner Knopf (Glühbirne) in der Basis bzw. im Menü. Er prüft die Lage der Reihe nach (z. B. Lager voll → Rakete/Export, kein Strom → Energie, Gebäude durch Forschung gesperrt → welche Forschung, Geld fehlt → was am meisten Einnahmen bringt, nächste Basisstufe in Reichweite) und zeigt den einen wichtigsten Tipp mit Knopf „Hinbringen“. Darunter klein „Weiterer Tipp“ für die zweitbeste Idee.
 
+6. **Hinweis: Fahrzeuge verbessern** (03.12., 21:27): Später darauf hinweisen, die Flotte aufzurüsten bzw. auf höhere Fahrzeugstufen umzusteigen, statt mit kleinem Roboter/Buggy herumzufahren.
+   - Vorschlag Claude: Teil des Tipp-Knopfs (Punkt 5) plus einmal ein sanfter Hinweis, wenn ein besseres Fahrzeug bezahlbar ist und noch alte Fahrzeuge putzen („Tauschen“ gibt einen Teil des Preises zurück).
+7. **Saison-Events** (03.12., 21:27): Weihnachten und weitere Events übers Jahr. Zum Beispiel Schnee, ab und zu landet ein Schlitten mit Rentieren. Das Schiff, das ab und zu vorbeifliegt, wirkt langweilig.
+   - Vorschlag Claude: Weihnachten zuerst (1.–31.12.): Schneefall, Lichterketten an Gebäuden, Rentierschlitten landet ab und zu mit Geschenkkiste (einsammeln mit dem Flitzer), Weihnachts-Skin für die Flotte als Event-Belohnung. Danach Silvester (Feuerwerk), Ostern (Eiersuche), Halloween (Kürbisse, Geisterboss). Vorbeifliegendes Schiff: unterschiedliche Schiffe, manche landen und handeln, manche werfen Kisten ab.
+8. **Mehr Tiefe je Planet oder Windräder?** (03.12., 21:27)
+   - Einschätzung Claude: Mehr Ausbaustufen je Planet (6–8) bringen mehr als Windräder, weil die Ressourcen weiter wachsen und neue Stufen neue Ziele geben. Windräder als planetentypische Energie nur auf Planeten mit Atmosphäre (Mars, Venus, Titan), als kleine Abwechslung.
+9. **Gründe zum Weiterspielen: Boss-Belohnungen** (03.12., 21:27): Bosse geben beim Besiegen besondere Belohnungen.
+   - Vorschlag Claude: je Boss eine einzigartige Trophäe (steht in der Basis), seltener Boss-Skin für den Flitzer, ein seltener Rohstoff oder ein dauerhafter kleiner Bonus für diesen Planeten.
+10. **Flitzer kämpft mit** (03.12., 21:27): Der selbst gesteuerte Flitzer kann helfen, den Boss zu besiegen.
+   - Vorschlag Claude: Wasserwerfer auf dem Flitzer. Fährst du nah an den Boss, spritzt er automatisch mit und macht Schaden. Je besser ausgebaut, desto mehr Schaden.
+
 ## Von früher noch offen
 
 - Fahrzeuge (Flotte, Flitzer, Drohnen) in Blender neu bauen: schöneres Aussehen, Federung, echte Ketten.
