@@ -17,7 +17,7 @@ namespace LunarCleanup.Gameplay
         public Vector3 CarPos => car != null && car.root ? car.root.transform.position : Vector3.zero;
         void UpdateCar()
         {
-            if (ps == null) return; Skins.Tick(); UpdateAurora();
+            if (ps == null) return; Skins.Tick(); UpdateAurora(); UpdateUnderglow();
             bool on = Game.DriveOpen, fly = on && Game.Flying;
             if (car != null && carSkinV != Platform.Version) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); } /* 03.12.: Skin/Farbe gewechselt */
             if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && carTierBuilt != Game.CarTier))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); }
@@ -25,7 +25,7 @@ namespace LunarCleanup.Gameplay
             if (car == null)
             {
                 carTierBuilt = Game.CarTier; carSkinV = Platform.Version; var cc = Skins.CarColor >= 0 ? GameData.Hex(Skins.CarColors[Mathf.Clamp(Skins.CarColor, 0, Skins.CarColors.Length - 1)].hex) : GameData.Hex(CarColors[Mathf.Clamp(carTierBuilt, 0, 3)]); car = fly ? LcKit.Glider(Skins.CarColor >= 0 ? cc : GameData.Hex("#6ff2d2")) : LcKit.Car(cc); if (car != null && !fly) car.root.transform.localScale = Vector3.one * Game.CarScale; if (car == null) return; carFor = ps.pid; carFly = fly;
-                car.root.transform.SetParent(vehRoot, false); AddHeadlight(car); if (fly) { var beam = car.root.transform.Find("Lichtkegel"); if (beam) { glowRends.Remove(beam.GetComponent<MeshRenderer>()); Destroy(beam.gameObject); } } /* kein Lichtkegel in der Luft */ Game.CarPose(ps, out var d0, out carH); carAlt = fly && Game.Driving ? 3.2f : 0; car.root.transform.position = pd.Surf(d0, carAlt); carLast = car.root.transform.position;
+                car.root.transform.SetParent(vehRoot, false); AddHeadlight(car); AddUnderglow(car.root, cc, fly); if (fly) { var beam = car.root.transform.Find("Lichtkegel"); if (beam) { glowRends.Remove(beam.GetComponent<MeshRenderer>()); Destroy(beam.gameObject); } } /* kein Lichtkegel in der Luft */ Game.CarPose(ps, out var d0, out carH); carAlt = fly && Game.Driving ? 3.2f : 0; car.root.transform.position = pd.Surf(d0, carAlt); carLast = car.root.transform.position;
             }
             Game.CarPose(ps, out var d, out var h);
             var tr = car.root.transform;
@@ -82,7 +82,7 @@ namespace LunarCleanup.Gameplay
                 for (int k = 0; k < nt; k++) { float x = nt == 1 ? 0 : (k == 0 ? -.3f : .3f); C(chrome, new Vector3(x, 1.0f + r * .5f, -.85f), r, len, new Vector3(0, 0, 90)); if (tk >= 8) foreach (float dz in new[] { -.25f, .25f }) C(gold, new Vector3(x + dz * len, 1.0f + r * .5f, -.85f), r * 1.06f, .05f, new Vector3(0, 0, 90)); }
             }
             /* ab Gesamtstufe 3 dezentes Unterbodenlicht */
-            if (Game.CarTier >= 3) { var glow = MeshKit.Part(carExtras, MeshKit.Quad, MeshKit.Unlit(new Color(.43f, .95f, .82f, .12f), true), new Vector3(0, .05f, 0), new Vector3(1.8f, 2.6f, 1), new Vector3(90, 0, 0)); NoShadow(glow); }
+            /* 03.12.: Unterbodenlicht haben jetzt alle Fahrzeuge (WorldView.Underglow.cs) */
         }
         /* ---------- Fabian 02.12.: Begleitflotte – 2 links, 2 rechts, je ein anderes Fahrzeug ---------- */
         static readonly string[] EscortKeys = { "buggy", "staubi", "sauger", "schwebe" };
@@ -95,7 +95,7 @@ namespace LunarCleanup.Gameplay
             while (trailers.Count < want)
             {
                 string key = EscortKeys[trailers.Count % EscortKeys.Length]; if (!GameData.Veh.ContainsKey(key)) key = "buggy";
-                var vp = LcKit.Vehicle(GameData.Veh[key], GameData.Hex(CarColors[Mathf.Clamp(Game.CarTier, 0, 3)])); if (vp == null) return; vp.root.transform.SetParent(vehRoot, false);
+                var vp = LcKit.Vehicle(GameData.Veh[key], GameData.Hex(CarColors[Mathf.Clamp(Game.CarTier, 0, 3)])); if (vp == null) return; vp.root.transform.SetParent(vehRoot, false); AddUnderglow(vp.root, LcKit.BodyColor(GameData.Veh[key], GameData.Hex(CarColors[Mathf.Clamp(Game.CarTier, 0, 3)])), GameData.Veh[key].fly);
                 var sl = Game.TrailerSlot(trailers.Count + 1); vp.root.transform.position = pd.Surf((d - h * (sl.y / pd.R) + side * (sl.x / pd.R)).normalized, GameData.Veh[key].fly ? .6f : 0); vp.root.transform.rotation = car.root.transform.rotation;
                 trailers.Add((vp, null));
             }

@@ -958,7 +958,7 @@ namespace LunarCleanup.Gameplay
             foreach (var v in ps.sv.veh)
             {
                 alive.Add(v.id);
-                if (!vehs.TryGetValue(v.id, out var vp)) { vp = Models.Vehicle(GameData.Veh[v.type], acc); vp.root.transform.SetParent(vehRoot, false); vp.root.transform.position = v.d * pd.R; AddHeadlight(vp); vehs[v.id] = vp; }
+                if (!vehs.TryGetValue(v.id, out var vp)) { vp = Models.Vehicle(GameData.Veh[v.type], acc); vp.root.transform.SetParent(vehRoot, false); vp.root.transform.position = v.d * pd.R; AddHeadlight(vp); AddUnderglow(vp.root, LcKit.BodyColor(GameData.Veh[v.type], acc), GameData.Veh[v.type].fly); vehs[v.id] = vp; }
                 float air = v.mode == "lifted" && liftAlt.TryGetValue(v.lift, out var la) ? Mathf.Max(0, la - 2.8f) : 0;
                 var tr = vp.root.transform; var target = pd.Surf(vehOff.TryGetValue(v.id, out var vo) ? (v.d * pd.R + vo).normalized : v.d, air); var mv = target - tr.position; var up = GameData.Veh[v.type].fly ? v.d : Vector3.Slerp(v.d, pd.SurfNormal(v.d), .85f); // Bodenfahrzeuge neigen sich mit dem Gelände
                 var fwd = mv - up * Vector3.Dot(mv, up);
