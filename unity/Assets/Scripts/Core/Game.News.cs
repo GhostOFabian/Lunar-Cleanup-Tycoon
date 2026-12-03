@@ -17,7 +17,8 @@ namespace LunarCleanup.Core
             ("Räder und Rotoren", "Räder, Bürsten und Rotoren drehen sich bei allen Fahrzeugen sauber um ihre Mitte – auch bei Flotte, Begleitern und Squad."),
             ("Unterbodenlicht", "Nachts leuchten alle Fahrzeuge von unten in ihrer Farbe – zoom heraus und sieh deine Flotte als Lichtpunkte über den Planeten ziehen."),
             ("Lebensanzeige für Bosse", "Über jedem Boss schwebt ein Lebensbalken, und oben zeigt eine Leiste Leben, Wut, Entfernung und was dein Squad gerade macht."),
-            ("Fahren", "Der Flitzer fährt nicht mehr durch Gebäude, Bohrtürme oder Außenlager. Im Tutorial reicht eine kurze Runde, um weiterzukommen."),
+            ("Fahren", "Der Flitzer fährt nicht mehr durch Gebäude, Bohrtürme oder Außenlager, putzt eine schmalere Spur und sammelt beim Vorbeifahren Beute-Kisten, reife Kristalle und Schatztruhen ein. Im Tutorial reicht eine kurze Runde, um weiterzukommen."),
+            ("Putzmobil XL", "Die letzte Flitzer-Stufe fliegt nicht mehr: Das Putzmobil XL fährt, ist größer, hat eine zweite Walze und putzt mit mehr Druck."),
             ("Tutorial", "Hängt ein Schritt länger als 2,5 Minuten, kannst du ihn mit einem Tipp auf den Tutorial-Kasten überspringen. Die Rakete startest du, sobald Fracht drin ist."),
             ("Hinweise", "Ein schwaches Leuchten zeigt dir das nächste Puzzleteil. Beim Fahren siehst du, wie viele Beutekisten noch liegen."),
         };

@@ -22,11 +22,11 @@ namespace LunarCleanup.Gameplay
             if (ps == null) return; Skins.Tick(); UpdateSkinAurora(); UpdateFounder(); UpdateUnderglow();
             bool on = Game.DriveOpen, fly = on && Game.Flying;
             if (car != null && carSkinV != Platform.Version) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); } /* 03.12.: Skin/Farbe gewechselt */
-            if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && carTierBuilt != Game.CarTier))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); }
+            if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && (carTierBuilt != Game.CarTier || carXLBuilt != Game.XL)))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); }
             if (!on) { ClearTrailers(); return; }
             if (car == null)
             {
-                carTierBuilt = Game.CarTier; carSkinV = Platform.Version; var cc = Skins.CarColor >= 0 ? GameData.Hex(Skins.CarColors[Mathf.Clamp(Skins.CarColor, 0, Skins.CarColors.Length - 1)].hex) : GameData.Hex(CarColors[Mathf.Clamp(carTierBuilt, 0, 3)]); car = fly ? LcKit.Glider(Skins.CarColor >= 0 ? cc : GameData.Hex("#6ff2d2")) : LcKit.Car(cc); if (car != null && !fly) car.root.transform.localScale = Vector3.one * Game.CarScale; if (car == null) return; carFor = ps.pid; carFly = fly;
+                carTierBuilt = Game.CarTier; carXLBuilt = Game.XL; carSkinV = Platform.Version; var cc = Skins.CarColor >= 0 ? GameData.Hex(Skins.CarColors[Mathf.Clamp(Skins.CarColor, 0, Skins.CarColors.Length - 1)].hex) : GameData.Hex(CarColors[Mathf.Clamp(carTierBuilt, 0, 3)]); car = fly ? LcKit.Glider(Skins.CarColor >= 0 ? cc : GameData.Hex("#6ff2d2")) : LcKit.Car(cc); if (car != null && !fly) car.root.transform.localScale = Vector3.one * Game.CarScale; if (car == null) return; carFor = ps.pid; carFly = fly;
                 car.root.transform.SetParent(vehRoot, false); AddHeadlight(car); AddUnderglow(car.root, cc, fly); if (fly) { var beam = car.root.transform.Find("Lichtkegel"); if (beam) { glowRends.Remove(beam.GetComponent<MeshRenderer>()); Destroy(beam.gameObject); } } /* kein Lichtkegel in der Luft */ Game.CarPose(ps, out var d0, out carH); carAlt = fly && Game.Driving ? 3.2f : 0; car.root.transform.position = pd.Surf(d0, carAlt); carLast = car.root.transform.position;
             }
             Game.CarPose(ps, out var d, out var h);
@@ -43,6 +43,7 @@ namespace LunarCleanup.Gameplay
             /* 02.12. (Fabian): Walze, Seitenbesen und Propeller drehen sich, solange du drin sitzt – schneller, wenn du fährst */
             carSpin = Mathf.Lerp(carSpin, Game.Driving ? .35f + .65f * Mathf.Clamp01(Game.DriveV / 4f) : 0, 1 - Mathf.Exp(-4 * Time.deltaTime));
             if (car.tool) car.tool.Rotate(Vector3.up, (fly ? 600 : -1100) * carSpin * Time.deltaTime, Space.Self);
+            if (xlRoll) xlRoll.Rotate(Vector3.up, -1100 * carSpin * Time.deltaTime, Space.Self);
             for (int i = 0; i < car.sweep.Length; i++) car.sweep[i].Rotate(Vector3.up, (i % 2 == 0 ? 1 : -1) * (fly ? 2400 : 720) * (fly ? Mathf.Max(carSpin, carAlt > .3f ? .6f : 0) : carSpin) * Time.deltaTime, Space.Self);
             float nf = Mathf.Clamp01((NightF - .2f) / .6f), lit = Game.Driving ? Mathf.Max(.35f, nf) : nf;
             if (car.head) { car.head.intensity = 3f * lit; car.head.enabled = lit > .02f; }
@@ -51,12 +52,12 @@ namespace LunarCleanup.Gameplay
         }
 
         /* ---------- Fabian 03.12.: Aussehen ändert sich mit JEDEM Upgrade (vorher nur 4 Stufen) ---------- */
-        string carLookSig;
+        string carLookSig; bool carXLBuilt; Transform xlRoll;
         void UpdateCarLook()
         {
             if (car.tool) { if (toolW0 < 0) toolW0 = car.tool.localScale.y; var sc = car.tool.localScale; sc.y = toolW0 * Game.Uv("cwidth"); car.tool.localScale = sc; } /* Walze wird mit „Breitere Walze“ sichtbar breiter */
             int sp = Game.Lvl("cspeed"), pw = Game.Lvl("cpower"), wd = Game.Lvl("cwidth"), st = Game.Lvl("csteer"), tk = Game.Lvl("ctank");
-            string sig = sp + "." + pw + "." + wd + "." + st + "." + tk; if (sig == carLookSig) return; carLookSig = sig; carTierShown = Game.CarTier;
+            bool xl = Game.XL; string sig = sp + "." + pw + "." + wd + "." + st + "." + tk + (xl ? ".xl" : ""); if (sig == carLookSig) return; carLookSig = sig; carTierShown = Game.CarTier;
             if (carExtras) Destroy(carExtras.gameObject); carExtras = new GameObject("Ausbau").transform; carExtras.SetParent(car.root.transform, false);
             var mint = MeshKit.Mat(GameData.Hex("#6ff2d2"), .3f, .6f, GameData.Hex("#6ff2d2") * .6f); var gold = MeshKit.Mat(GameData.Hex("#e3b341"), .85f, .75f); var dark = MeshKit.Mat(new Color(.12f, .13f, .16f), .5f, .5f);
             var chrome = MeshKit.Mat(new Color(.78f, .8f, .85f), .9f, .85f); var water = MeshKit.Mat(GameData.Hex("#7fd8ff"), .1f, .9f, GameData.Hex("#7fd8ff") * .5f);
@@ -82,6 +83,17 @@ namespace LunarCleanup.Gameplay
             {
                 int nt = tk >= 5 ? 2 : 1; float r = .2f + .018f * tk, len = .7f + .05f * tk;
                 for (int k = 0; k < nt; k++) { float x = nt == 1 ? 0 : (k == 0 ? -.3f : .3f); C(chrome, new Vector3(x, 1.0f + r * .5f, -.85f), r, len, new Vector3(0, 0, 90)); if (tk >= 8) foreach (float dz in new[] { -.25f, .25f }) C(gold, new Vector3(x + dz * len, 1.0f + r * .5f, -.85f), r * 1.06f, .05f, new Vector3(0, 0, 90)); }
+            }
+            /* 03.12. (Fabian): Endstufe Putzmobil XL statt Gleiter – zweite Walze hinten, Überrollbügel mit Scheinwerfern, breite Kotflügel, goldene Zierleiste */
+            if (xl)
+            {
+                xlRoll = new GameObject("Walze2").transform; xlRoll.SetParent(carExtras, false); xlRoll.localPosition = new Vector3(0, .3f, -1.55f); xlRoll.localRotation = Quaternion.Euler(0, 0, 90); /* dreht sich wie die vordere Walze */
+                NoShadow(MeshKit.Part(xlRoll, MeshKit.CylMesh(.26f, .26f, 1.7f, 12), dark, Vector3.zero, Vector3.one, Vector3.zero)); for (int k = 0; k < 6; k++) NoShadow(MeshKit.Part(xlRoll, MeshKit.Cube, mint, Quaternion.Euler(0, k * 60, 0) * new Vector3(.25f, 0, 0), new Vector3(.05f, 1.66f, .07f), new Vector3(0, k * 60, 0)));
+                foreach (float x in new[] { -.88f, .88f }) C(mint, new Vector3(x, .3f, -1.55f), .28f, .05f, new Vector3(0, 0, 90));
+                foreach (float x in new[] { -.55f, .55f }) B(chrome, new Vector3(x, 1.45f, -.15f), new Vector3(.07f, .5f, .07f)); B(chrome, new Vector3(0, 1.7f, -.15f), new Vector3(1.18f, .07f, .07f));
+                for (int k = 0; k < 4; k++) B(MeshKit.Glow(new Color(1f, .95f, .8f), 2.2f), new Vector3(-.39f + k * .26f, 1.78f, -.1f), new Vector3(.16f, .1f, .06f));
+                foreach (float x in new[] { -1.0f, 1.0f }) foreach (float z in new[] { -.8f, .8f }) B(dark, new Vector3(x, .62f, z), new Vector3(.18f, .08f, .7f));
+                foreach (float x in new[] { -.99f, .99f }) B(gold, new Vector3(x, .48f, 0), new Vector3(.03f, .04f, 2.1f));
             }
             /* ab Gesamtstufe 3 dezentes Unterbodenlicht */
             /* 03.12.: Unterbodenlicht haben jetzt alle Fahrzeuge (WorldView.Underglow.cs) */

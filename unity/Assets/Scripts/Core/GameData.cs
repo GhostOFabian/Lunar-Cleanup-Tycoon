@@ -243,7 +243,7 @@ namespace LunarCleanup.Core
                 var g = new UpgDef { id = "ctrail", cat = "Putzflitzer", name = "Begleitflotte", label = "Begleitfahrzeuge fahren links und rechts mit und putzen mit", res = "", loc = false, baseCost = 25000, grow = 4f, max = 4, stage = 1, vals = new double[] { 0, 1, 2, 3, 4 }, show = new[] { "keiner", "+1", "+2", "+3", "+4" } };
                 Upg.Add(g); Up[g.id] = g;
             }
-            var fly = new UpgDef { id = "cfly", cat = "Putzflitzer", name = "Putzgleiter", label = "Fliegen statt fahren", res = "", loc = false, baseCost = 2000000, grow = 1, max = 1, stage = 4, vals = new double[] { 0, 1 }, show = new[] { "nein", "ja" } };
+            var fly = new UpgDef { id = "cfly", cat = "Putzflitzer", name = "Putzmobil XL", label = "Endstufe: größer, Doppelwalze, +40 % Druck", res = "", loc = false, baseCost = 2000000, grow = 1, max = 1, stage = 4, vals = new double[] { 0, 1 }, show = new[] { "nein", "ja" } };
             Upg.Add(fly); Up[fly.id] = fly;
         }
         public static string MachName(string pid, string id) { var L = Lines[pid]; return L.names.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n) ? n : Bld[id].name; }

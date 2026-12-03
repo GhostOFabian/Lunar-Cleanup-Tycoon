@@ -547,7 +547,7 @@ namespace LunarCleanup.Core
                 strokeCells.Add(c0);
             }
             if (strokeCells.Count == 0) return 0;
-            float r = Uv("radius") * RadiusF * DriveRF, total = 0; /* 03.11.: Breiter Pinsel · 02.12.: Putzflitzer breiter */
+            float r = DriveR > 0 ? DriveR : Uv("radius") * RadiusF * DriveRF, total = 0; /* 03.11.: Breiter Pinsel · 02.12.: Putzflitzer breiter */
             foreach (int sc in strokeCells)
             {
                 var a = EnsureAct(ps, sc); if (a == null) continue;
