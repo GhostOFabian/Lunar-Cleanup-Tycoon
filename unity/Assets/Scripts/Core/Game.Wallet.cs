@@ -38,8 +38,18 @@ namespace LunarCleanup.Core
             S.credits -= amt; t.sv.cash += amt; t.sv.cashIn += amt; OnCashSent?.Invoke(pid); Toast(Fmt(amt) + " Cr an " + t.P.name + " geschickt", "good"); Save(); return true;
         }
         /// <summary>Alte Spielstände: alles Geld liegt bisher in einer Kasse. Jeder andere Planet bekommt sein Startbudget daraus, der Rest bleibt hier.</summary>
-        static void MigrateWallet()
+        /// <summary>Fabian 03.12.: Putzflitzer-Upgrades gelten jetzt auf allen Planeten – alte Stände: höchste Stufe aller Planeten übernehmen.</summary>
+        static void MigrateCar()
         {
+            foreach (var u in GameData.Upg)
+            {
+                if (u.cat != "Putzflitzer") continue; int best = GUpg.TryGetValue(u.id, out var g) ? g : 0;
+                foreach (var ps in P.Values) if (ps.upg.TryGetValue(u.id, out var l)) { best = Math.Max(best, l); ps.upg.Remove(u.id); }
+                if (best > 0) GUpg[u.id] = Math.Min(best, u.max);
+            }
+        }
+        static void MigrateWallet()
+        { MigrateCar();
             if (S.walletV >= 1) return; S.walletV = 1; if (S.planets.Count <= 1) return;
             double moved = 0; foreach (var ps in P.Values) { if (ps.pid == S.planet) continue; double g = Math.Min(S.credits, ImportCap(ps.pid)); S.credits -= g; ps.sv.cash += g; ps.sv.cashIn += g; moved += g; }
             if (moved > 0) Toast("Neu: Jeder Planet hat jetzt seine eigene Kasse. Deine anderen Planeten haben ihr Startbudget bekommen (zusammen " + Fmt(moved) + " Cr), der Rest bleibt hier.", "good");

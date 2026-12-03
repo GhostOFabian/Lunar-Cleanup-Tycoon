@@ -16,7 +16,7 @@ namespace LunarCleanup.Gameplay
         {
             if (ps == null) return;
             bool on = Game.DriveOpen, fly = on && Game.Flying;
-            if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && carTierBuilt != Game.CarTier))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; toolW0 = -1; ClearTrailers(); }
+            if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && carTierBuilt != Game.CarTier))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); }
             if (!on) { ClearTrailers(); return; }
             if (car == null)
             {
@@ -44,30 +44,41 @@ namespace LunarCleanup.Gameplay
             if (Game.Driving && Game.DriveV > 1f && Random.value < Time.deltaTime * 14) { var c = pd.CellOf(d); if (c >= 0 && !ps.clean[c]) EmitDust(fly ? d : (d + h * 1.6f / pd.R).normalized, GameData.Dirt[pd.cells[c].type].lightC, 3); }
         }
 
-        /* ---------- Fabian 02.12.: Aussehen je Ausbaustufe ---------- */
+        /* ---------- Fabian 03.12.: Aussehen ändert sich mit JEDEM Upgrade (vorher nur 4 Stufen) ---------- */
+        string carLookSig;
         void UpdateCarLook()
         {
             if (car.tool) { if (toolW0 < 0) toolW0 = car.tool.localScale.y; var sc = car.tool.localScale; sc.y = toolW0 * Game.Uv("cwidth"); car.tool.localScale = sc; } /* Walze wird mit „Breitere Walze“ sichtbar breiter */
-            int tier = Game.CarTier; if (tier == carTierShown) return; carTierShown = tier;
+            int sp = Game.Lvl("cspeed"), pw = Game.Lvl("cpower"), wd = Game.Lvl("cwidth"), st = Game.Lvl("csteer"), tk = Game.Lvl("ctank");
+            string sig = sp + "." + pw + "." + wd + "." + st + "." + tk; if (sig == carLookSig) return; carLookSig = sig; carTierShown = Game.CarTier;
             if (carExtras) Destroy(carExtras.gameObject); carExtras = new GameObject("Ausbau").transform; carExtras.SetParent(car.root.transform, false);
             var mint = MeshKit.Mat(GameData.Hex("#6ff2d2"), .3f, .6f, GameData.Hex("#6ff2d2") * .6f); var gold = MeshKit.Mat(GameData.Hex("#e3b341"), .85f, .75f); var dark = MeshKit.Mat(new Color(.12f, .13f, .16f), .5f, .5f);
+            var chrome = MeshKit.Mat(new Color(.78f, .8f, .85f), .9f, .85f); var water = MeshKit.Mat(GameData.Hex("#7fd8ff"), .1f, .9f, GameData.Hex("#7fd8ff") * .5f);
             void B(Material m, Vector3 p, Vector3 s, Vector3 e = default) { var g = MeshKit.Part(carExtras, MeshKit.Cube, m, p, s, e); NoShadow(g); }
-            if (tier >= 1) /* Stufe 1: Lichtleiste auf dem Dach, Seitenschweller */
+            void C(Material m, Vector3 p, float r, float h, Vector3 e) { var g = MeshKit.Part(carExtras, MeshKit.CylMesh(r, r, h, 12), m, p, Vector3.one, e); NoShadow(g); }
+            /* Turbo-Antrieb: Auspuffrohre werden länger und mehr, ab 3 Rennstreifen, ab 6 Heckspoiler, ab 9 goldene Spoilerkante + Rücklichtleiste */
+            if (sp >= 1) { int n = sp >= 5 ? 4 : 2; for (int k = 0; k < n; k++) { float x = (k - (n - 1) / 2f) * .2f; C(sp >= 8 ? gold : chrome, new Vector3(x, .38f, -1.36f - .02f * sp), .055f + .004f * sp, .2f + .04f * sp, new Vector3(90, 0, 0)); } }
+            if (sp >= 3) foreach (float x in new[] { -.18f, .18f }) B(mint, new Vector3(x, 1.02f, .55f), new Vector3(.1f, .02f, .5f + .08f * sp));
+            if (sp >= 6) { B(dark, new Vector3(0, .98f + .02f * sp, -1.22f), new Vector3(.9f + .05f * sp, .04f, .22f), new Vector3(-6, 0, 0)); foreach (float x in new[] { -.5f, .5f }) B(dark, new Vector3(x, .85f, -1.18f), new Vector3(.05f, .3f, .1f)); }
+            if (sp >= 9) { B(gold, new Vector3(0, 1.0f + .02f * sp, -1.33f), new Vector3(1.4f, .03f, .03f)); B(MeshKit.Glow(new Color(1f, .25f, .2f), 2f), new Vector3(0, .62f, -1.42f), new Vector3(1.2f, .05f, .03f)); }
+            /* Hochdruck-Bürsten: je Stufe eine Sprühdüse vorne (bis 6), ab 7 leuchten die Düsen, ab 10 zweite Reihe */
+            int nz = Mathf.Min(pw, 6); for (int k = 0; k < nz; k++) { float x = (k - (nz - 1) / 2f) * .26f; C(pw >= 7 ? water : chrome, new Vector3(x, .5f, 1.32f), .045f, .16f, new Vector3(90, 0, 0)); }
+            if (pw >= 10) for (int k = 0; k < 4; k++) C(water, new Vector3((k - 1.5f) * .3f, .72f, 1.28f), .04f, .14f, new Vector3(90, 0, 0));
+            /* Breitere Walze: ab 3 Seitenschweller, ab 7 Schutzbügel vorne */
+            if (wd >= 3) foreach (float x in new[] { -.92f, .92f }) B(wd >= 6 ? mint : dark, new Vector3(x, .32f, 0), new Vector3(.06f, .12f, 1.9f));
+            if (wd >= 7) { B(chrome, new Vector3(0, .55f, 1.48f), new Vector3(1.5f + .05f * wd, .05f, .05f)); foreach (float x in new[] { -.6f, .6f }) B(chrome, new Vector3(x, .45f, 1.44f), new Vector3(.05f, .25f, .05f)); }
+            /* Servolenkung: ab 1 Dachlichtleiste, ab 3 Spiegel, ab 5 Antenne mit Licht */
+            if (st >= 1) { B(dark, new Vector3(0, 1.32f, .15f), new Vector3(1.0f, .08f, .22f)); for (int k = 0; k < Mathf.Min(st, 4); k++) B(mint, new Vector3(-.36f + k * .24f, 1.38f, .15f), new Vector3(.18f, .06f, .16f)); }
+            if (st >= 3) foreach (float x in new[] { -.86f, .86f }) B(dark, new Vector3(x, .95f, .7f), new Vector3(.18f, .12f, .05f));
+            if (st >= 5) { C(dark, new Vector3(.45f, 1.6f, -.6f), .015f, .7f, Vector3.zero); B(MeshKit.Glow(GameData.Hex("#6ff2d2"), 3f), new Vector3(.45f, 1.96f, -.6f), Vector3.one * .07f); }
+            /* Bordtank: Tank hinten wächst mit, ab 5 zweiter Tank, ab 8 goldene Bänder */
+            if (tk >= 1)
             {
-                B(dark, new Vector3(0, 1.32f, .15f), new Vector3(1.0f, .08f, .22f)); B(mint, new Vector3(-.3f, 1.38f, .15f), new Vector3(.32f, .07f, .16f)); B(mint, new Vector3(.3f, 1.38f, .15f), new Vector3(.32f, .07f, .16f));
-                foreach (float x in new[] { -.92f, .92f }) B(mint, new Vector3(x, .32f, 0), new Vector3(.06f, .12f, 1.9f));
+                int nt = tk >= 5 ? 2 : 1; float r = .2f + .018f * tk, len = .7f + .05f * tk;
+                for (int k = 0; k < nt; k++) { float x = nt == 1 ? 0 : (k == 0 ? -.3f : .3f); C(chrome, new Vector3(x, 1.0f + r * .5f, -.85f), r, len, new Vector3(0, 0, 90)); if (tk >= 8) foreach (float dz in new[] { -.25f, .25f }) C(gold, new Vector3(x + dz * len, 1.0f + r * .5f, -.85f), r * 1.06f, .05f, new Vector3(0, 0, 90)); }
             }
-            if (tier >= 2) /* Stufe 2: Heckflügel und Doppelauspuff */
-            {
-                B(dark, new Vector3(0, 1.0f, -1.22f), new Vector3(1.3f, .04f, .24f), new Vector3(-6, 0, 0)); /* 03.12.: dezenter */
-                foreach (float x in new[] { -.62f, .62f }) B(dark, new Vector3(x, .85f, -1.15f), new Vector3(.06f, .35f, .12f));
-                foreach (float x in new[] { -.3f, .3f }) { var ex = MeshKit.Part(carExtras, MeshKit.CylMesh(.07f, .07f, .3f, 10), gold, new Vector3(x, .38f, -1.42f), Vector3.one, new Vector3(90, 0, 0)); NoShadow(ex); }
-            }
-            if (tier >= 3) /* Stufe 3: goldene Zierleisten und Unterbodenlicht */
-            {
-                foreach (float x in new[] { -.88f, .88f }) B(gold, new Vector3(x, .62f, .1f), new Vector3(.04f, .06f, 2.2f));
-                var glow = MeshKit.Part(carExtras, MeshKit.Quad, MeshKit.Unlit(new Color(.43f, .95f, .82f, .14f), true), new Vector3(0, .05f, 0), new Vector3(1.8f, 2.6f, 1), new Vector3(90, 0, 0)); NoShadow(glow);
-            }
+            /* ab Gesamtstufe 3 dezentes Unterbodenlicht */
+            if (Game.CarTier >= 3) { var glow = MeshKit.Part(carExtras, MeshKit.Quad, MeshKit.Unlit(new Color(.43f, .95f, .82f, .12f), true), new Vector3(0, .05f, 0), new Vector3(1.8f, 2.6f, 1), new Vector3(90, 0, 0)); NoShadow(glow); }
         }
         /* ---------- Fabian 02.12.: Begleitflotte – 2 links, 2 rechts, je ein anderes Fahrzeug ---------- */
         static readonly string[] EscortKeys = { "buggy", "staubi", "sauger", "schwebe" };

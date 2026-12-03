@@ -43,8 +43,8 @@ namespace LunarCleanup.Gameplay
             /* Monster */
             var m = ps.sv.mon; bool on = open && m != null && m.on;
             if (on && !monBody) SpawnMonster(m);
-            if (!on && monBody) { Destroy(monBody.gameObject); monBody = null; }
-            if (monBody) AnimateMonster(m);
+            if (!on && monBody) { Destroy(monBody.gameObject); monBody = null; if (hpBar) Destroy(hpBar.gameObject); hpBar = null; }
+            if (monBody) { AnimateMonster(m); UpdateHpBar(m); }
             SyncSquad(m, on); SyncLoot(m);
         }
         /* Fabian 02.12.: Beutekisten – golden, leuchtend, drehen und wippen */
@@ -76,7 +76,7 @@ namespace LunarCleanup.Gameplay
             var g = LcKit.Spawn(path, monBody, Vector3.zero, 180, def.col, null, 1f); /* Modell ist schon 10 m groß (bosse.py) */ hinge0.Clear();
             monHead = Hinge(monBody, "_Kopf", -1); monArm0 = Hinge(monBody, "_Arm_0", 1); monArm1 = Hinge(monBody, "_Arm_1", 1); monLeg0 = Hinge(monBody, "_Bein_0", 1); monLeg1 = Hinge(monBody, "_Bein_1", 1);
             monLast = pd.Surf(m.d); monBody.position = monLast; monPhase = 0;
-            SetupDeform();
+            SetupDeform(); SetupHpBar();
         }
         /// <summary>Gelenk für ein Modellteil (OBJ hat keine Drehpunkte): mode 1 = oben (Schulter/Hüfte), −1 = unten (Hals), 0 = Mitte, 2 = Drehkranz (Turm).</summary>
         Transform Hinge(Transform root, string suffix, int mode)
@@ -123,6 +123,26 @@ namespace LunarCleanup.Gameplay
                 }
                 mesh.vertices = v; mesh.RecalculateBounds();
             }
+        }
+        /* Fabian 03.12.: Lebensbalken über dem Boss – schaut immer zur Kamera, Farbe von Orange nach Rot, Aura-Licht macht den Boss sichtbarer */
+        Transform hpBar, hpFill; float hpTop; Light monLight;
+        void SetupHpBar()
+        {
+            var b = new Bounds(monBody.position, Vector3.zero); foreach (var r in monBody.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+            hpTop = Mathf.Max(4f, Vector3.Dot(b.max - monBody.position, monBody.up)) + 1.6f;
+            hpBar = new GameObject("Lebensbalken").transform; hpBar.SetParent(monRoot, false);
+            var bg = MeshKit.Part(hpBar, MeshKit.Quad, MeshKit.Unlit(new Color(.05f, .03f, .04f, .75f), true), Vector3.zero, new Vector3(6.4f, .7f, 1)); NoShadow(bg);
+            var fp = new GameObject("Füllung").transform; fp.SetParent(hpBar, false); fp.localPosition = new Vector3(-3.05f, 0, -.02f); hpFill = fp;
+            var fill = MeshKit.Part(fp, MeshKit.Quad, new Material(MeshKit.Unlit(new Color(.95f, .4f, .2f, 1), false)), new Vector3(3.05f, 0, 0), new Vector3(6.1f, .45f, 1)); NoShadow(fill);
+            var lg = new GameObject("Aura"); lg.transform.SetParent(monBody, false); lg.transform.localPosition = new Vector3(0, hpTop * .6f, 0); monLight = lg.AddComponent<Light>(); monLight.type = LightType.Point; monLight.range = hpTop * 2.2f; monLight.intensity = 1.6f; monLight.color = Color.Lerp(Color.white, Game.MonOf(ps.pid)?.col ?? Color.white, .35f); monLight.shadows = LightShadows.None;
+        }
+        void UpdateHpBar(MonSave m)
+        {
+            if (!hpBar) return; var cam = Camera.main; float v = Mathf.Clamp01(m.hp / Mathf.Max(1, m.hp0));
+            hpBar.position = monBody.position + monBody.up * hpTop; if (cam) hpBar.rotation = Quaternion.LookRotation(hpBar.position - cam.transform.position, cam.transform.up);
+            hpFill.localScale = new Vector3(Mathf.Max(.001f, v), 1, 1);
+            var r = hpFill.GetComponentInChildren<MeshRenderer>(); if (r) { var c = Color.Lerp(new Color(.95f, .25f, .2f), new Color(.98f, .7f, .25f), v); if (m.phase > 0) c *= .8f + .2f * Mathf.Sin(Time.time * 8); r.sharedMaterial.color = c; r.sharedMaterial.SetColor("_BaseColor", c); }
+            float s = cam ? Mathf.Clamp((cam.transform.position - hpBar.position).magnitude / 40f, .6f, 2.2f) : 1; hpBar.localScale = Vector3.one * s; /* aus der Ferne lesbar */
         }
         void AnimateMonster(MonSave m)
         {

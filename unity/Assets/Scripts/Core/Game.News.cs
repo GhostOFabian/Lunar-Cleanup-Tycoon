@@ -11,7 +11,8 @@ namespace LunarCleanup.Core
         {
             ("Bosse wandern", "Bosse ziehen jetzt über den ganzen Planeten und schauen immer wieder an deiner Basis vorbei. Sie bewegen sich lebendiger, wirken detaillierter und sind von nah nicht mehr hohl."),
             ("Squad", "Mit jeder Basisstufe bekommst du eine Einheit geschenkt, und das Squad rückt von selbst aus. Der Wasserstrahl kommt jetzt sichtbar aus der Düse."),
-            ("Putzflitzer", "Der Flitzer ist in der Endstufe ruhiger: weniger Tempo, dezentere Optik, und die Upgrades kosten mehr – dafür bleibt er im Bild."),
+            ("Flitzer überall", "Putzflitzer-Upgrades gelten jetzt auf allen Planeten und bleiben beim Reisen erhalten. Jede einzelne Stufe sieht man am Fahrzeug: Auspuffe, Düsen, Tank, Lichter, Spoiler. Dafür kosten sie deutlich mehr, und das Tempo ist ruhiger, damit der Flitzer im Bild bleibt."),
+            ("Lebensanzeige für Bosse", "Über jedem Boss schwebt ein Lebensbalken, und oben zeigt eine Leiste Leben, Wut, Entfernung und was dein Squad gerade macht."),
             ("Fahren", "Der Flitzer fährt nicht mehr durch Gebäude, Bohrtürme oder Außenlager. Im Tutorial reicht eine kurze Runde, um weiterzukommen."),
             ("Tutorial", "Hängt ein Schritt länger als 2,5 Minuten, kannst du ihn mit einem Tipp auf den Tutorial-Kasten überspringen. Die Rakete startest du, sobald Fracht drin ist."),
             ("Hinweise", "Ein schwaches Leuchten zeigt dir das nächste Puzzleteil. Beim Fahren siehst du, wie viele Beutekisten noch liegen."),

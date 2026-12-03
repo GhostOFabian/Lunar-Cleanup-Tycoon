@@ -30,9 +30,9 @@ namespace LunarCleanup.Core
                 if (best < 0) return "nichts zu putzen (" + near.Count + " verschmutzt)";
             } var to = pd.cells[best].c; var nd = Vector3.Slerp(d, to, .8f).normalized; var nh = (to - nd * Vector3.Dot(to, nd)).normalized; SetCar(ps, nd, nh); StartDrive(); DevStick = new Vector2(0, 1); return "Zelle " + best;
         }
-        public static string DevFly() { Cur.upg["cfly"] = Lvl("cfly") >= 1 ? 0 : 1; return Flying ? "Gleiter an" : "Gleiter aus"; }
-        public static string DevCarUp() { var u = Cur.upg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank" }) u[k] = Mathf.Min(GameData.Up[k].max, Lvl(k) + 4); u["ctrail"] = Mathf.Min(4, Lvl("ctrail") + 1); return "Stufe " + CarTier + " · Gespann +" + Trailers; }
-        public static string DevCarReset() { var u = Cur.upg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank", "ctrail" }) u[k] = 0; return "zurückgesetzt"; }
+        public static string DevFly() { GUpg["cfly"] = Lvl("cfly") >= 1 ? 0 : 1; return Flying ? "Gleiter an" : "Gleiter aus"; }
+        public static string DevCarUp() { var u = GUpg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank" }) u[k] = Mathf.Min(GameData.Up[k].max, Lvl(k) + 4); u["ctrail"] = Mathf.Min(4, Lvl("ctrail") + 1); return "Stufe " + CarTier + " · Gespann +" + Trailers; }
+        public static string DevCarReset() { var u = GUpg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank", "ctrail" }) u[k] = 0; return "zurückgesetzt"; }
         public static string DevDriveOut() { DevStick = Vector2.zero; StopDrive(); return "ausgestiegen"; }
         /// <summary>Putzgleiter freigeschaltet (letztes Flitzer-Upgrade auf diesem Planeten): fliegt über Gebäude, schneller und breiter.</summary>
         public static bool Flying => Lvl("cfly") >= 1;

@@ -445,16 +445,16 @@ namespace LunarCleanup.UI
 
         static void Upgrades(Hud h)
         {
-            h.Tabs("Hand", "Fahrzeuge", "Anlagen", "Wirtschaft");
+            h.Tabs("Hand & Flitzer", "Fahrzeuge", "Anlagen", "Wirtschaft"); /* 03.12.: klarer benannt */
             string[][] groups = { new[] { "Putzflitzer", "Handgerät", "Basis" }, new[] { "Fahrzeuge", "Einsatz", "Drohnen" }, new[] { "Entladestationen", "Förderbänder", "Maschinen", "Lager", "Außenlager" }, new[] { "Wirtschaft", "Verkauf", "Tiefenabbau", "Strahlenschutz" } };
             int tab = Mathf.Clamp(h.Tab, 0, groups.Length - 1);
-            if (tab == 0) h.Note("Handgerät und Wirtschaft gelten überall. Fahrzeug- und Anlagen-Upgrades baust du auf jedem Planeten neu auf.");
+            if (tab == 0) h.Note("Putzflitzer, Handgerät und Wirtschaft gelten auf allen Planeten. Fahrzeug- und Anlagen-Upgrades baust du auf jedem Planeten neu auf.");
             var maxed = new List<string>();
             foreach (var cat in groups[tab])
             {
                 var list = GameData.Upg.Where(u => u.cat == cat && UpVisible(u)).ToList(); if (list.Count == 0) continue;
                 foreach (var u in list) if (IsMax(u.id)) maxed.Add(u.id); list.RemoveAll(u => IsMax(u.id)); if (list.Count == 0) continue;
-                h.Section(cat); foreach (var u in list) UpRow(h, u.id);
+                h.Section(cat == "Putzflitzer" ? "Putzflitzer · jede Stufe sieht man am Fahrzeug" : cat); foreach (var u in list) UpRow(h, u.id);
             }
             MaxedRows(h, maxed);
         }

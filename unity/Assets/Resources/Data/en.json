@@ -2949,5 +2949,20 @@
  "Schritt übersprungen – weiter geht's": "Step skipped – let's go on",
  "Hängst du fest? Tippe auf den Tutorial-Kasten oben, um diesen Schritt zu überspringen": "Stuck? Tap the tutorial box at the top to skip this step",
  " · antippen = überspringen": " · tap = skip",
- "Hängt ein Schritt länger als 2,5 Minuten, kannst du ihn mit einem Tipp auf den Tutorial-Kasten überspringen. Die Rakete startest du, sobald Fracht drin ist.": "If a step takes longer than 2.5 minutes, tap the tutorial box to skip it. Launch the rocket as soon as there is cargo in it."
+ "Hängt ein Schritt länger als 2,5 Minuten, kannst du ihn mit einem Tipp auf den Tutorial-Kasten überspringen. Die Rakete startest du, sobald Fracht drin ist.": "If a step takes longer than 2.5 minutes, tap the tutorial box to skip it. Launch the rocket as soon as there is cargo in it.",
+ " im Kampf": " fighting",
+ " unterwegs": " on the way",
+ "Noch kein Squad": "No squad yet",
+ "Squad an der Basis": "Squad at base",
+ " in Reparatur": " repairing",
+ " m entfernt": " m away",
+ " · Beute: ": " · Loot: ",
+ "Hand & Flitzer": "Hand & Racer",
+ "Putzflitzer, Handgerät und Wirtschaft gelten auf allen Planeten. Fahrzeug- und Anlagen-Upgrades baust du auf jedem Planeten neu auf.": "Clean Racer, hand tool and economy apply on all planets. Vehicle and facility upgrades are built up again on each planet.",
+ "Putzflitzer · jede Stufe sieht man am Fahrzeug": "Clean Racer · every level shows on the vehicle",
+ "Begleitfahrzeuge fahren links und rechts mit und putzen mit": "Escort vehicles drive left and right of you and clean too",
+ "Lebensanzeige für Bosse": "Boss health bar",
+ "Flitzer überall": "Racer everywhere",
+ "Putzflitzer-Upgrades gelten jetzt auf allen Planeten und bleiben beim Reisen erhalten. Jede einzelne Stufe sieht man am Fahrzeug: Auspuffe, Düsen, Tank, Lichter, Spoiler. Dafür kosten sie deutlich mehr, und das Tempo ist ruhiger, damit der Flitzer im Bild bleibt.": "Clean Racer upgrades now apply on all planets and stay when you travel. Every single level shows on the vehicle: exhausts, nozzles, tank, lights, spoiler. In return they cost a lot more, and the speed is calmer so the racer stays on screen.",
+ "Über jedem Boss schwebt ein Lebensbalken, und oben zeigt eine Leiste Leben, Wut, Entfernung und was dein Squad gerade macht.": "A health bar floats above every boss, and a bar at the top shows health, rage, distance and what your squad is doing."
 }

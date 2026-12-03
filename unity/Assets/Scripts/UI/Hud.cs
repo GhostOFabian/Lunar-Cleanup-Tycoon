@@ -79,7 +79,7 @@ namespace LunarCleanup.UI
             I = this; UiKit.Init();
             root = UiKit.Rt(canvas, "SafeArea").Anchor(0, 0, 1, 1); root.gameObject.AddComponent<SafeAreaFitter>();
             floatLayer = UiKit.Rt(root, "Schwebetexte").Anchor(0, 0, 1, 1);
-            BuildTop(); BuildGoal(); BuildBottom(); BuildDrive(); BuildMenu(); BuildSheet(); BuildOffline();
+            BuildTop(); BuildGoal(); BuildBottom(); BuildDrive(); BuildBoss(); BuildMenu(); BuildSheet(); BuildOffline();
             /* Fabian 01.11.: Foto-Modus mit sichtbarem Knopf zum Zurückholen der Oberfläche (liegt außerhalb der ausgeblendeten Oberfläche) */
             { var pb = UiKit.Btn(canvas, "Foto-Modus beenden", () => OnPhotoExit?.Invoke(), new Color(.05f, .08f, .15f, .55f), 22); photoGo = pb.gameObject; photoCg = photoGo.AddComponent<CanvasGroup>();
               ((RectTransform)pb.transform).Anchor(0, 1, 0, 1, 24, -140, -330, 70);
@@ -205,7 +205,7 @@ namespace LunarCleanup.UI
             else if (Game.DoomActive && Game.S.doomPid != Game.S.planet) { var dp = Game.P[Game.S.doomPid]; t = "RIESENMETEOR auf " + dp.P.name + " in " + Mathf.CeilToInt(Game.S.doomT) + " s · Schild " + Mathf.RoundToInt(Game.ShieldChance(dp) * 100) + " %" + (dp.sv.flakLv > 0 ? " · Tippen: hinfliegen und abfangen" : " · Tippen: hinfliegen"); warnTarget = "doomgo"; }
             else if (Game.DoomActive && Game.Tut) { t = "KOMET im Anflug · Einschlag in " + Mathf.CeilToInt(Game.S.doomT) + " s · danach startet dein echtes Spiel"; warnTarget = ""; } /* 12.11.: Tutorial-Finale */
             else if (Game.DoomActive) { var dp = Game.Cur; t = "RIESENMETEOR auf " + dp.P.name + " · Einschlag in " + Mathf.CeilToInt(Game.S.doomT) + " s" + (dp.sv.msLv > 0 ? " · Schild " + Mathf.RoundToInt(Game.ShieldChance(dp) * 100) + " %" : "") + (dp.sv.flakLv > 0 ? " · " + Game.FlakRockets(dp) + " Raketen bereit – Brocken antippen, wenn der Ring GRÜN ist" : "") + (dp.sv.msLv == 0 && dp.sv.flakLv == 0 ? " · keine Abwehr! Tippen: Schild und Raketen kaufen" : ""); warnTarget = "doom"; } /* Fabian 01.11.: Countdown */
-            else if (Game.MonActive(ps) && Game.MonOpen(ps)) { var mo = ps.sv.mon; var md = Game.MonOf(ps.pid); int lo = Game.LootLeft(ps); t = md.name + " · " + Mathf.CeilToInt(Mathf.Max(0, mo.hp) / mo.hp0 * 100) + " %" + (mo.phase > 0 ? " · wütend" : "") + (Game.SquadOut(ps) ? " · Squad im Einsatz" : ps.sv.sqHq ? " · Tippen: Einsatz starten" : " · Tippen: Einsatzzentrale bauen"); warnTarget = "squad"; } /* 02.12.: Planetenmonster */
+            else if (Game.MonActive(ps) && Game.MonOpen(ps) && false) { /* 03.12.: jetzt eigene Boss-Leiste (Hud.Boss.cs) */ var mo = ps.sv.mon; var md = Game.MonOf(ps.pid); int lo = Game.LootLeft(ps); t = md.name + " · " + Mathf.CeilToInt(Mathf.Max(0, mo.hp) / mo.hp0 * 100) + " %" + (mo.phase > 0 ? " · wütend" : "") + (Game.SquadOut(ps) ? " · Squad im Einsatz" : ps.sv.sqHq ? " · Tippen: Einsatz starten" : " · Tippen: Einsatzzentrale bauen"); warnTarget = "squad"; } /* 02.12.: Planetenmonster */
             else if (Game.LootLeft(ps) > 0) { t = "Beute vom Boss: noch " + Game.LootLeft(ps) + " Kisten · fahr mit dem Flitzer drüber oder wisch sie ein"; warnTarget = "squad"; } /* 02.12.: Boss-Beute */
             else if (Game.EvOn(ps, "trader")) { t = "Händler kauft " + GameData.Mats[ps.sv.ev.mat].name + " ×3 · " + Game.Fmt(Game.TraderStock(ps)) + " E = " + Game.Fmt(Game.TraderValue(ps)) + " Cr · noch " + Mathf.CeilToInt(ps.sv.ev.t) + " s · antippen"; warnTarget = "trader"; }
             else if (Game.EvOn(ps, "pile")) { int crew = Game.PileCrew(ps); t = "Müllberg · " + Mathf.RoundToInt(Game.PileLeft(ps) * 100) + " % übrig · " + crew + " Fahrzeuge dran" + (crew < Game.PILE_TEAM ? " (mind. " + Game.PILE_TEAM + " nötig)" : "") + " · noch " + Mathf.CeilToInt(ps.sv.ev.t / 60f) + " min"; warnTarget = "focus"; }
@@ -609,7 +609,7 @@ namespace LunarCleanup.UI
         bool toastLow; PlanetData totFor; int totCells;
         void Update()
         {
-            if (Game.S == null) return; var ps = Game.Cur; var P = ps.P; UpdateDrive(); { bool nu = Game.NewsUnread && !Game.Tut; if (gearDot && gearDot.activeSelf != nu) gearDot.SetActive(nu); if (mailDot && mailDot.activeSelf != nu) mailDot.SetActive(nu); }
+            if (Game.S == null) return; var ps = Game.Cur; var P = ps.P; UpdateDrive(); UpdateBoss(); { bool nu = Game.NewsUnread && !Game.Tut; if (gearDot && gearDot.activeSelf != nu) gearDot.SetActive(nu); if (mailDot && mailDot.activeSelf != nu) mailDot.SetActive(nu); }
             if (Game.NeedClass && !MenuOpen && sheetKind != "class") OpenSheet("class");
             if (Game.StoryNew && !MenuOpen && !SheetOpen && !Game.PuzzleQuiet && !Game.ToastBusy && Time.realtimeSinceStartup >= Game.StoryAfter) { Game.StoryNew = false; if (Game.SecretKnown(Game.Cur)) OpenSheet("secret"); } /* 08.11.: neuer Logbuch-Eintrag */ /* 05.11.: Klasse wählen ist Pflicht – auch in alten Hard-Spielständen */
             /* Fabian 02.11.: beim Abfangen Meldungen nach unten, damit sie keine Brocken verdecken */

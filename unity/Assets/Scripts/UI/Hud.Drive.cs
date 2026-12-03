@@ -59,7 +59,7 @@ namespace LunarCleanup.UI
                 RectTransform hull = null;
                 foreach (var t in kids)
                 {
-                    bool keep = t == driveBtn.transform || t == stickGo.transform || t == toastBox || t == floatLayer || t == handImg.transform;
+                    bool keep = t == driveBtn.transform || t == stickGo.transform || t == toastBox || t == floatLayer || t == handImg.transform || (bossGo && t == bossGo.transform);
                     if (keep) { hull = null; continue; }
                     if (hull == null) { hull = UiKit.Rt(root, "Fahrhülle").Anchor(0, 0, 1, 1); hull.SetSiblingIndex(t.GetSiblingIndex()); var cg = hull.gameObject.AddComponent<CanvasGroup>(); driveHide.Add(cg); }
                     t.SetParent(hull, false);
