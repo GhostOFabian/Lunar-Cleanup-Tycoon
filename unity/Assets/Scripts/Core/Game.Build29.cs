@@ -107,17 +107,19 @@ namespace LunarCleanup.Core
         // =====================================================================
         // Herausforderungen: drei Angebote, eine läuft mit Zeitlimit
         // =====================================================================
-        public class ChalDef { public string id, name, desc; public float time; public Func<double> val; public Func<double> target; public int sd; }
+        public class ChalDef { public string id, name, desc; public float time; public Func<double> val; public Func<double> target; public int sd; public Func<bool> ok; }
         public static readonly List<ChalDef> Challenges = new List<ChalDef>
         {
-            new ChalDef { id = "cells", name = "Blitzputz", desc = "Reinige {0} Parzellen", time = 300, val = () => S.stats.cells, target = () => Math.Max(5, Math.Round(CellsPerMin() * 5 * 1.3)) },
+            new ChalDef { id = "cells", name = "Blitzputz", desc = "Reinige {0} Parzellen", time = 300, val = () => S.stats.cells, target = () => Math.Min(Math.Max(5, Math.Round(CellsPerMin() * 5 * 1.3)), Math.Max(3, Math.Round(DirtyLeft() * .6))), ok = () => DirtyLeft() >= 8 }, /* 03.12.: nie mehr als auf dem Planeten noch schmutzig ist */
             new ChalDef { id = "hand", name = "Handarbeit", desc = "Wische {0} m² selbst", time = 240, val = () => S.stats.handM2, target = () => Math.Round(120 + 40 * Uv("radius") * Uv("radius")) },
             new ChalDef { id = "unload", name = "Fleißige Schaufel", desc = "Entlade deinen Behälter {0}-mal", time = 300, val = () => S.stats.handUnloads, target = () => 5 },
             new ChalDef { id = "rockets", name = "Raketenwelle", desc = "Starte {0} Raketen", time = 600, val = () => S.planets.Sum(p => p.nRockets), target = () => 3, sd = 1 },
             new ChalDef { id = "money", name = "Geldregen", desc = "Verdiene {0} Cr", time = 600, val = () => S.stats.earned, target = () => Math.Max(500, Math.Round(IncomePerMin() * 10 * 1.4)) },
             new ChalDef { id = "crystal", name = "Kristallernte", desc = "Ernte {0} Kristalle", time = 900, val = () => S.stats.crystals, target = () => 4, sd = 1 },
-            new ChalDef { id = "meteor", name = "Sternenstaub-Jagd", desc = "Reinige {0} Meteoriten-Parzellen", time = 900, val = () => S.stats.meteors, target = () => 3 },
+            /* 03.12.: „Sternenstaub-Jagd“ zählte Meteoriteneinschläge (Zufall) statt Reinigung – ersetzt durch eine Flitzer-Aufgabe */
+            new ChalDef { id = "drive", name = "Flitzer-Tour", desc = "Putze {0} Parzellen mit dem Putzflitzer", time = 300, val = () => S.stats.driveCells, target = () => 4 + 2 * Trailers, ok = () => DriveOpen && DirtyLeft() >= 12 },
         };
+        static int DirtyLeft() { var ps = Cur; return Math.Max(0, NonBase(ps) - ps.nClean); }
         public static ChalDef Chal(string id) => Challenges.FirstOrDefault(c => c.id == id);
         static readonly Dictionary<string, double> chalTarget = new Dictionary<string, double>();
         public static double ChalTarget(string id) { if (!chalTarget.TryGetValue(id, out var t)) { t = Chal(id)?.target() ?? 1; chalTarget[id] = t; } return t; }
@@ -125,8 +127,8 @@ namespace LunarCleanup.Core
         public static void ChalRefresh(bool force = false)
         {
             var ch = S.chal ?? (S.chal = new ChalSave()); long now = Now();
-            if (!force && ch.offer.Count == 3 && now < ch.refresh) return;
-            if (ch.act != "") return; ch.offer = Challenges.OrderBy(_ => fr.Next()).Take(3).Select(c => c.id).ToList(); ch.refresh = now + 4 * 3600; chalTarget.Clear();
+            if (!force && ch.offer.Count == 3 && now < ch.refresh && ch.offer.All(i => Chal(i) != null)) return; /* 03.12.: alte Auftrags-IDs ersetzen */
+            if (ch.act != "") return; ch.offer = Challenges.Where(c => c.ok == null || c.ok()).OrderBy(_ => fr.Next()).Take(3).Select(c => c.id).ToList(); ch.refresh = now + 4 * 3600; chalTarget.Clear();
         }
         public static double ChalProgress() { var ch = S.chal; if (ch == null || ch.act == "") return 0; var c = Chal(ch.act); return c == null ? 0 : (c.val() - ch.v0) / ChalTarget(ch.act); }
         public static bool ChalStart(string id)

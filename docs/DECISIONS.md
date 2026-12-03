@@ -390,3 +390,9 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 02.12. (Fabian): Boss-Belohnung als 6 Kisten am Boden (4 × Credits, 2 × Kristalle), eingesammelt durch Drüberfahren oder Wischen; Kisten bleiben gespeichert (`MonSave.loot`). Boss-Leben 6 000–24 300 (vorher 2 400 – zu schnell besiegt).
 - 02.12. (Fabian): Güterbahn statt (unsichtbarer) Pipeline – ein gerades Gleis je Außenlager zu einem Umschlaglager knapp außerhalb der Gebäude. Reine Darstellung, Fördermenge unverändert.
 - 02.12.: Beim Anhängen an ein vorhandenes Xcode-Projekt fehlten StoreKit/GameKit in der Linkphase (nur Dateireferenz) – Nachbearbeitung entfernt und trägt sie neu ein; Menü „iPhone: vorhandenes Xcode-Projekt nachbearbeiten“.
+- 03.12. (Fabian): Beim Fahren wird die Oberfläche ausgeblendet (Hüllen mit CanvasGroup, Reihenfolge bleibt), Lenkkreuz mittig unten; Behälter, Aussteigen und Meldungen bleiben.
+- 03.12. (Fabian): 3. Stern „alle Teile schnell“ – Limit 60 min × (Parzellen/642)^0,6, mind. 60 min, auf 5 min gerundet (Mars 1 h … Poltergeist 7 h 20); Uhr läuft erst ab dem ersten Teil, nur auf dem Planeten, nicht offline.
+- 03.12.: Bonus-Auftrag „Sternenstaub-Jagd“ zählte Meteoriteneinschläge (Zufall) – ersetzt durch „Flitzer-Tour“ (neues Feld `stats.driveCells`). „Blitzputz“ höchstens 60 % der noch schmutzigen Parzellen; Aufträge mit `ok`-Bedingung.
+- 03.12. (Fabian): Shop mit 5 Preisstufen; Geld-Pakete jetzt erlaubt (frühere Regel „keine Geld-Pakete“ aufgehoben), aber an die eigenen Einnahmen gekoppelt, damit sie fair bleiben. Nicht im Hard Mode.
+- 03.12. (Fabian): Neuigkeiten-Briefumschlag in den Einstellungen (`Game.News.cs`, bei jedem Update ersetzen), roter Punkt am Zahnrad bis gelesen.
+- 03.12.: Apple-Schnittstellen (`DllImport __Internal`) im Editor abgeschaltet (`!UNITY_EDITOR`) – warfen bei jedem Start eine Exception.

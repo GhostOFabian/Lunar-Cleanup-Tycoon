@@ -28,7 +28,11 @@ namespace LunarCleanup.Core
         public static string GlyphName(PState ps) => Glyphs.TryGetValue(ps.pid, out var g) ? g.name : "Zeichen";
         public static int StarCount(PState ps) { int s = ps.sv.stars; return (s & 1) + ((s >> 1) & 1) + ((s >> 2) & 1); }
         public static string StarText(PState ps) { string r = ""; for (int i = 0; i < 3; i++) r += (ps.sv.stars & (1 << i)) != 0 ? "★" : "☆"; return r; }
-        public static readonly string[] StarNames = { "Planet komplett sauber", "Alle Puzzleteile gefunden", "Alle Teile in unter 60 min gefunden" };
+        public static readonly string[] StarNames = { "Planet komplett sauber", "Alle Puzzleteile gefunden", "Alle Teile schnell gefunden" };
+        /// <summary>Fabian 03.12.: Zeitlimit für den 3. Stern wächst mit der Planetengröße (Mars 60 min … Poltergeist ~7 h) – vorher 60 min überall, auf großen Planeten unmöglich.
+        /// Die Uhr läuft erst ab dem ersten gefundenen Teil, nur wenn du dort bist und nicht während der Offline-Zeit.</summary>
+        public static float StarTime(PState ps) => 60f * Mathf.Max(60f, Mathf.Round(60f * Mathf.Pow(ps.pd.N / 642f, .6f) / 5f) * 5f);
+        public static string StarName(PState ps, int i) => i == 2 ? "Schnell: alle Teile in unter " + DurTxt(StarTime(ps)) : StarNames[i];
         public static event Action<PState> OnStory; public static bool StoryNew; static float gooToastT = -999;
 
         /// <summary>Je Schritt (live und offline gleich): Schleim säen und ausbreiten, Logbuch und Sterne prüfen.</summary>
@@ -39,7 +43,7 @@ namespace LunarCleanup.Core
             sv.goo.RemoveAll(c => c < 0 || c >= ps.pd.N || (ps.clean[c] && !ps.act.ContainsKey(c)));
             if (sv.pieceN != glyph.Count) { sv.pieceN = glyph.Count; sv.pieceMask = 0; } /* Teilezahl geändert (Update) – neu zählen */
             PieceCheck(ps); float prog = SecretProgress(ps);
-            if (prog < 1 && ps.pid == S.planet) sv.secretT += dt; /* Uhr für den dritten Stern: läuft, solange du auf dem Mond bist und die Karte noch nicht frei ist */
+            if (prog < 1 && ps.pid == S.planet && !Offline && sv.pieceMask != 0) sv.secretT += dt; /* 03.12.: erst ab dem ersten Teil, nicht offline */ /* Uhr für den dritten Stern: läuft, solange du auf dem Mond bist und die Karte noch nicht frei ist */
             // säen: solange die Karte noch nicht frei ist, liegt immer etwas Schleim auf ihr
             if (prog < 1)
             {
@@ -83,8 +87,9 @@ namespace LunarCleanup.Core
             bool done = ps.nClean >= NonBase(ps); /* 10.11.: Meteorstaub zählt nicht gegen „komplett sauber“ */ /* jetzt wirklich sauber – nicht „früher einmal geschafft“ (Neustart) */
             if (done) GiveStar(ps, 0);
             if (prog >= 1) GiveStar(ps, 1); /* Sterne 2 und 3: alle Teile gefunden (das Zeichen erscheint erst bei 100 %) */
-            if (prog >= 1 && sv.secretT <= STAR_TIME) GiveStar(ps, 2);
+            if (prog >= 1 && sv.secretT <= StarTime(ps)) GiveStar(ps, 2);
         }
+        public static string DevStarInfo() { return string.Join(" | ", P.Values.Select(q => q.pid + " " + StarText(q) + " t=" + Mathf.RoundToInt(q.sv.secretT / 60) + "m best=" + Mathf.RoundToInt((float)MedalBest(q.pid) / 60) + "m tDone=" + Mathf.RoundToInt((float)q.sv.tDone / 60) + "m glyph=" + q.pd.GlyphCells.Count + "/" + q.pd.N)); }
         /// <summary>09.11.: Geschichts-Erfolge für Game Center (nur mit LC_STORE wirksam).</summary>
         public static void StoryAchCheck()
         {
@@ -99,7 +104,7 @@ namespace LunarCleanup.Core
         static void GiveStar(PState ps, int i)
         {
             if ((ps.sv.stars & (1 << i)) != 0) return; ps.sv.stars |= 1 << i; S.lk += 5;
-            if (!Offline) Toast("Stern " + StarCount(ps) + "/3 auf " + ps.P.name + ": " + StarNames[i] + " · +5 Kristalle", "good"); StoryAchCheck();
+            if (!Offline) Toast("Stern " + StarCount(ps) + "/3 auf " + ps.P.name + ": " + StarName(ps, i) + " · +5 Kristalle", "good"); StoryAchCheck();
         }
         public static event Action<PState, List<int>> OnPuzzle;
         public static int PiecesFound(PState ps) { int n = 0, m = ps.sv.pieceMask; for (int k = 0; k < ps.pd.GlyphCells.Count; k++) if ((m & (1 << k)) != 0) n++; return n; }

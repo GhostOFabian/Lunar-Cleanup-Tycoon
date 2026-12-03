@@ -2,8 +2,15 @@
 
 - Apple Developer Program bezahlt (Auftragsbestätigung da), Freischaltung läuft (bis 48 h). Xcode-Account eingetragen.
 - **Käufe:** direkt über StoreKit (`Plugins/iOS/LCStore.mm`, `Core/Platform.Store.cs`), kein Unity-IAP/Unity-Services (keine Datensammlung).
-  Produkt-IDs in App Store Connect: `com.fabian.lunarcleanup.<id>` für `offline24, timeskip, cargo2, xlic, skin_gold, hardmode, supporter, coffee`
-  (`timeskip`, `coffee` = Verbrauchsartikel, Rest = nicht verbrauchbar). Shop zeigt echte Preise, „Käufe wiederherstellen“ vorhanden.
+  Produkt-IDs in App Store Connect: `com.fabian.lunarcleanup.<id>`. Stand 03.12. (5 Preisstufen):
+  | Stufe | Preis | Produkte (V = Verbrauchsartikel, D = dauerhaft) |
+  |---|---|---|
+  | 1 | 0,99 € | `startpack` (V, einmal je Spielstand: +25 000 Cr, +50 Kristalle), `timeskip` (V), `skin_gold` (D) |
+  | 2 | 1,99 € | `credits_s` (V, 4 h Einnahmen, mind. 25 000 × Planetenfaktor), `cargo2` (D), `xlic` (D), `coffee` (V) |
+  | 3 | 3,99 € | `offline24` (D), `hardmode` (D), `supporter` (D) |
+  | 4 | 6,99 € | `founder` (D: offline24 + cargo2 + xlic + skin_gold + Startkapital) |
+  | 5 | 9,99 € | `credits_l` (V, 30 h Einnahmen + 200 Kristalle, mind. 250 000 × Planetenfaktor) |
+  Shop zeigt echte Preise, „Käufe wiederherstellen“ vorhanden. Credit-Pakete und Startkapital sind im Hard Mode ausgeblendet.
 - **Game Center an** (`LC_STORE` wird beim iPhone-Build gesetzt), „Mit Apple anmelden“ weggelassen. Erfolgsbilder: `docs/gamecenter_bilder/` (95 × 1024 px, `tools/gamecenter_bilder.py`).
 - **iPhone + iPad** (TARGETED_DEVICE_FAMILY 1,2); Oberfläche skaliert im 3:4-Format sauber (geprüft im Editor 2064 × 2752).
 - Nachbearbeitung läuft jetzt über `IPostprocessBuildWithReport` (das alte `[PostProcessBuild]` wurde nicht mehr aufgerufen): Info.plist ohne Verschlüsselungsfrage, StoreKit, Game Center, iCloud.

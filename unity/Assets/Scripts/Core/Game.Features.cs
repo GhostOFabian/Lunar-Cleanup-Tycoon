@@ -16,7 +16,7 @@ namespace LunarCleanup.Core
         // ---------- Parzelle fertig: Kombo, Funde, Wrack ----------
         static void OnCellDone(PState ps, int id, double bonus)
         { S.stats.cells++; HistCell(ps);
-            bool live = !Offline && ps.pid == S.planet;
+            bool live = !Offline && ps.pid == S.planet; if (live && Driving && strokeCells.Contains(id)) S.stats.driveCells++; /* 03.12.: Bonus-Auftrag Flitzer-Tour */
             // Kombo: nur eigene Handreinigung
             if (live && strokeCells.Contains(id))
             {

@@ -17,7 +17,7 @@ namespace LunarCleanup.UI
             ((RectTransform)b.transform).Anchor(1, 0, 1, 0, -64, 206, 12, -258);
             driveIcon = UiKit.Img(b.transform, "Icon", UiKit.Icon("car"), Pal.Clean); driveIcon.rectTransform.Anchor(.5f, .5f, .5f, .5f, -13, -9, -13, -17);
             driveTxt = UiKit.Text(b.transform, "Text", "Fahren", 9, Pal.Ink, false, FontStyles.Bold, TextAlignmentOptions.Center); driveTxt.rectTransform.Anchor(0, 0, 1, 0, 0, 2, 0, -14); driveTxt.textWrappingMode = TextWrappingModes.NoWrap;
-            var pad = UiKit.Glass(root, "Lenkstick", new Color(.05f, .09f, .14f, .42f), 70); pad.raycastTarget = true; ((RectTransform)pad.transform).Anchor(0, 0, 0, 0, 18, 212, -158, -352); stickGo = pad.gameObject;
+            var pad = UiKit.Glass(root, "Lenkstick", new Color(.05f, .09f, .14f, .42f), 88); pad.raycastTarget = true; ((RectTransform)pad.transform).Anchor(.5f, 0, .5f, 0, -88, 34, -88, -210); /* Fabian 03.12.: mittig unten, größer */ stickGo = pad.gameObject;
             var knob = UiKit.Glass(pad.transform, "Knopf", new Color(.43f, .95f, .82f, .85f), 22); knob.raycastTarget = false; knob.rectTransform.Anchor(.5f, .5f, .5f, .5f, -22, -22, -22, -22);
             var st = pad.gameObject.AddComponent<DriveStickUi>(); st.knob = knob.rectTransform;
             var hint = UiKit.Text(pad.transform, "Hinweis", "Lenken", 10, Pal.Ink2, false, FontStyles.Normal, TextAlignmentOptions.Center); hint.rectTransform.Anchor(0, 1, 1, 1, 0, 0, 0, -16);
@@ -31,6 +31,29 @@ namespace LunarCleanup.UI
             bool d = Game.Driving; string t = d ? (Game.Flying ? "Landen" : "Aussteigen") : Game.Flying ? "Fliegen" : "Fahren"; if (driveLbl != t) { driveLbl = t; driveTxt.text = t; }
             driveIcon.color = d ? Pal.Ink : Pal.Clean; driveBtn.GetComponent<Image>().color = d ? new Color(.2f, .55f, .47f, .95f) : Pal.Glass;
             bool show = d && !SheetOpen; if (stickGo.activeSelf != show) stickGo.SetActive(show); if (!show) DriveStick = Vector2.zero;
+            DriveFade(show && !Game.Tut);
+        }
+        /* Fabian 03.12.: beim Fahren ist die Oberfläche ausgeblendet – nur Lenkkreuz, Aussteigen, Behälter und Meldungen bleiben */
+        readonly System.Collections.Generic.List<CanvasGroup> driveHide = new System.Collections.Generic.List<CanvasGroup>(); float driveA = 1;
+        public static bool DriveClean;
+        void DriveFade(bool clean)
+        {
+            DriveClean = clean;
+            if (driveHide.Count == 0)
+            {   /* aufeinanderfolgende ausblendbare Teile in je eine Hülle mit eigener CanvasGroup (Reihenfolge bleibt, vorhandene CanvasGroups bleiben unberührt) */
+                var kids = new System.Collections.Generic.List<Transform>(); foreach (Transform t in root) kids.Add(t);
+                RectTransform hull = null;
+                foreach (var t in kids)
+                {
+                    bool keep = t == driveBtn.transform || t == stickGo.transform || t == toastBox || t == floatLayer || t == handImg.transform;
+                    if (keep) { hull = null; continue; }
+                    if (hull == null) { hull = UiKit.Rt(root, "Fahrhülle").Anchor(0, 0, 1, 1); hull.SetSiblingIndex(t.GetSiblingIndex()); var cg = hull.gameObject.AddComponent<CanvasGroup>(); driveHide.Add(cg); }
+                    t.SetParent(hull, false);
+                }
+            }
+            float goal = clean ? 0 : 1; if (Mathf.Approximately(driveA, goal)) return;
+            driveA = Mathf.MoveTowards(driveA, goal, Time.unscaledDeltaTime * 5);
+            foreach (var cg in driveHide) if (cg) { cg.alpha = driveA; cg.blocksRaycasts = driveA > .5f; cg.interactable = driveA > .5f; }
         }
     }
     /// <summary>Lenkstick: Finger auf das Feld und ziehen; loslassen = anhalten.</summary>

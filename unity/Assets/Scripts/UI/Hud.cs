@@ -19,7 +19,7 @@ namespace LunarCleanup.UI
         /// <summary>Foto-Modus: Oberfläche weg, nur ein dezenter Knopf zum Zurückholen (wird nach 3 s fast unsichtbar, bleibt aber antippbar).</summary>
         public void PhotoBtn(bool v) { if (photoGo) photoGo.SetActive(v); } /* Editor/Test: Werbebilder ganz ohne Knopf */
         public void SetPhoto(bool on) { if (root) root.gameObject.SetActive(!on); if (photoGo) { photoGo.SetActive(on); photoT = 0; } }
-        RectTransform root, sheetPanel, sheetContent, toastBox, floatLayer;
+        RectTransform root, sheetPanel, sheetContent, toastBox, floatLayer; GameObject mailBtn, mailDot, gearDot;
         TextMeshProUGUI credits, rate, pname, pprog, goalKick, goalText, goalReward, handTxt, sheetKick, sheetTitle, offlineTxt;
         RectTransform goalFill, handFill, rocketFill; Image rocketImg; TextMeshProUGUI rocketTxt; Image handImg, pdot; GameObject sheetGo, offlineGo, goalGo, goalBadge; TextMeshProUGUI goalBadgeTxt;
         readonly List<Action> liveLabels = new List<Action>(); Action lowWarn;
@@ -110,6 +110,7 @@ namespace LunarCleanup.UI
             goalBadgeTxt = UiKit.Text(bd.transform, "Zahl", "", 11, Pal.CreditInk, true, FontStyles.Bold, TextAlignmentOptions.Center); goalBadgeTxt.rectTransform.Anchor(0, 0, 1, 1); goalBadge.SetActive(false);
             var sb = UiKit.Btn(top, "Einstellungen", () => OpenSheet("settings"), Pal.Glass, 14); ((RectTransform)sb.transform).Anchor(.895f, 0, 1, 1, 2, 0, 0, 0);
             UiKit.Img(sb.transform, "Icon", UiKit.Icon("gear"), Pal.Ink2).rectTransform.Anchor(.5f, .5f, .5f, .5f, -11, -11, -11, -11);
+            gearDot = UiKit.Img(sb.transform, "Neu", UiKit.Circle(new Color(1f, .35f, .3f), new Color(.8f, .15f, .1f)), Color.white).gameObject; ((RectTransform)gearDot.transform).Anchor(1, 1, 1, 1, -14, -14, 2, 2); /* 03.12.: ungelesene Neuigkeiten */
             // Anzeigen
             var mr = UiKit.Rt(root, "Anzeigen").Anchor(0, 1, 1, 1, 12, -104, 12, 68);
             var hl = mr.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 8; hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true;
@@ -372,6 +373,10 @@ namespace LunarCleanup.UI
             sheetTitle = UiKit.Text(sh.transform, "Titel", "", 26, Pal.Ink, true, FontStyles.Bold); sheetTitle.rectTransform.Anchor(0, 1, 1, 1, 20, -70, 60, 34); sheetTitle.enableAutoSizing = true; sheetTitle.fontSizeMin = 13; sheetTitle.fontSizeMax = 26; sheetTitle.textWrappingMode = TextWrappingModes.NoWrap; sheetTitle.overflowMode = TextOverflowModes.Overflow; // lange Gebäudenamen werden kleiner statt abgeschnitten
             var x = UiKit.Btn(sh.transform, "Schließen", CloseSheet, new Color(1, 1, 1, .06f), 18); ((RectTransform)x.transform).Anchor(1, 1, 1, 1, -54, -54, 14, 14);
             UiKit.Img(x.transform, "Icon", UiKit.Icon("close"), Pal.Ink).rectTransform.Anchor(.5f, .5f, .5f, .5f, -10, -10, -10, -10);
+            /* Fabian 03.12.: Briefumschlag in den Einstellungen – öffnet die Neuigkeiten des neusten Updates, roter Punkt bis gelesen */
+            var mb = UiKit.Btn(sh.transform, "Neuigkeiten", () => OpenSheet("news"), new Color(.43f, .95f, .82f, .14f), 18); mailBtn = mb.gameObject; ((RectTransform)mb.transform).Anchor(1, 1, 1, 1, -104, -54, 62, 14);
+            UiKit.Img(mb.transform, "Icon", UiKit.Icon("mail"), Pal.Clean).rectTransform.Anchor(.5f, .5f, .5f, .5f, -12, -12, -12, -12);
+            mailDot = UiKit.Img(mb.transform, "Punkt", UiKit.Circle(new Color(1f, .35f, .3f), new Color(.8f, .15f, .1f)), Color.white).gameObject; ((RectTransform)mailDot.transform).Anchor(1, 1, 1, 1, -12, -12, -2, -2); mailBtn.SetActive(false);
             var sv = UiKit.Rt(sh.transform, "Inhalt").Anchor(0, 0, 1, 1, 0, 0, 0, 80); var scroll = sv.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 30;
             var vp = UiKit.Rt(sv, "Ausschnitt").Anchor(0, 0, 1, 1); vp.gameObject.AddComponent<RectMask2D>(); var vpi = vp.gameObject.AddComponent<Image>(); vpi.color = new Color(0, 0, 0, 0.001f); scroll.viewport = vp;
             sheetContent = UiKit.Rt(vp, "Liste"); sheetContent.anchorMin = new Vector2(0, 1); sheetContent.anchorMax = new Vector2(1, 1); sheetContent.pivot = new Vector2(.5f, 1); sheetContent.offsetMin = new Vector2(0, 0); sheetContent.offsetMax = new Vector2(0, 0);
@@ -398,6 +403,7 @@ namespace LunarCleanup.UI
         {
             if (kind == "clean") { CloseSheet(); return; }
             sheetKind = kind; sheetArg = arg; lastKind = null; sheetGo.SetActive(true); Game.TutSaw(kind); Rebuild();
+            if (kind == "news") Game.NewsRead(); if (mailBtn) { mailBtn.SetActive(kind == "settings" && !Game.Tut); mailDot.SetActive(Game.NewsUnread); }
         }
         public void CloseSheet() { if (sheetKind == "class" && Game.NeedClass) { Game.Toast("Wähle erst deine Klasse", ""); return; } sheetGo.SetActive(false); sheetKind = null; lastKind = null; binders.Clear(); }
         string lastKind, lastArg;
@@ -603,7 +609,7 @@ namespace LunarCleanup.UI
         bool toastLow; PlanetData totFor; int totCells;
         void Update()
         {
-            if (Game.S == null) return; var ps = Game.Cur; var P = ps.P; UpdateDrive();
+            if (Game.S == null) return; var ps = Game.Cur; var P = ps.P; UpdateDrive(); { bool nu = Game.NewsUnread && !Game.Tut; if (gearDot && gearDot.activeSelf != nu) gearDot.SetActive(nu); if (mailDot && mailDot.activeSelf != nu) mailDot.SetActive(nu); }
             if (Game.NeedClass && !MenuOpen && sheetKind != "class") OpenSheet("class");
             if (Game.StoryNew && !MenuOpen && !SheetOpen && !Game.PuzzleQuiet && !Game.ToastBusy && Time.realtimeSinceStartup >= Game.StoryAfter) { Game.StoryNew = false; if (Game.SecretKnown(Game.Cur)) OpenSheet("secret"); } /* 08.11.: neuer Logbuch-Eintrag */ /* 05.11.: Klasse wählen ist Pflicht – auch in alten Hard-Spielständen */
             /* Fabian 02.11.: beim Abfangen Meldungen nach unten, damit sie keine Brocken verdecken */

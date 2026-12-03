@@ -95,6 +95,7 @@ namespace LunarCleanup.UI
                 case "bucket": Poly(6, 8, 18, 8, 16.6f, 19.2f, 15, 21, 9, 21, 7.4f, 19.2f, 6, 8); Circ(12, 8, 3, 180, 360); break;
                 case "globe": Circ(12, 12, 9); Poly(3, 12, 21, 12); Circ(12, 12, 9, 0, 0); Poly(12, 3, 12, 21); Circ(7.5f, 12, 9, -30, 30); Circ(16.5f, 12, 9, 150, 210); break;
                 case "close": Poly(6, 6, 18, 18); Poly(18, 6, 6, 18); break;
+                case "mail": Poly(3, 6, 21, 6, 21, 18, 3, 18, 3, 6); Poly(3, 6.5f, 12, 13.5f, 21, 6.5f); Poly(3, 17.5f, 9.5f, 11.5f); Poly(21, 17.5f, 14.5f, 11.5f); break; /* 03.12.: Neuigkeiten */
                 case "rocket": Poly(12, 3, 15, 8, 15, 16, 9, 16, 9, 8, 12, 3); Poly(9, 13, 6, 17, 9, 17); Poly(15, 13, 18, 17, 15, 17); Poly(11, 19, 11, 21); Poly(13, 19, 13, 21); break;
             }
             var px = new Color32[S * S]; for (int i = 0; i < a.Length; i++) px[i] = new Color32(255, 255, 255, (byte)(a[i] * 255));

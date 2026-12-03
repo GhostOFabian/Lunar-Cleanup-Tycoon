@@ -6,7 +6,7 @@ using UnityEngine;
 namespace LunarCleanup.Core
 {
     [Serializable] public class KV { public string k; public int v; }
-    [Serializable] public class Stats { public double sold, earned; public float bricks, barren; public int handUnloads, lifts, airlifts, crystals, cells; public float handM2; public int comboMax, meteors, salvage, storms, geysers, nightMin, flags; } // Erfolge 01.11.: neue Zähler, Default 0
+    [Serializable] public class Stats { public double sold, earned; public float bricks, barren; public int handUnloads, lifts, airlifts, crystals, cells; public float handM2; public int comboMax, meteors, salvage, storms, geysers, nightMin, flags, driveCells; } // Erfolge 01.11.: neue Zähler, Default 0
 
     [Serializable] public class StSave { public string id; public float[] buf; public int[] docks = new int[0]; public int cell = -1, dc = -1; [NonSerialized] public bool busy; }
     [Serializable] public class VehSave { public int cr = -1; public float crT; public int id; public string type; public Vector3 d; public string mode = "seek"; public int cell = -1, ti = -1, last = -1; public float[] tank; public string sid; public float coll, qT, fullT, ph; public float bat = -1, wear, doom, repT; public bool repSlow; public int drone = -1, lift = -1, rep, rig = -1; public float xp; public int spec, skin; public string vname = ""; public int zone; [NonSerialized] public bool busy, charging; [NonSerialized] public string avoid; [NonSerialized] public float avoidT, idleT, driveT, skipT; [NonSerialized] public int skipCell = -1; [NonSerialized] public float sweepT, sweepCheck, stuckT; [NonSerialized] public Vector3 stuckP; }

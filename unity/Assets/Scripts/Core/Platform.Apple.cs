@@ -9,7 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
 using System.Runtime.InteropServices;
 #endif
 
@@ -41,7 +41,7 @@ namespace LunarCleanup.Core
     /// <summary>Brücke zu den Apple-Diensten. Ohne LC_STORE: alles still aus.</summary>
     public static class AppleServices
     {
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void LC_GCAuthenticate();
         [DllImport("__Internal")] static extern bool LC_GCIsAuthenticated();
         [DllImport("__Internal")] static extern void LC_GCReportAchievement(string ident, double percent);
@@ -64,7 +64,7 @@ namespace LunarCleanup.Core
         public static void Authenticate()
         {
             if (!Enabled) return; AppleBridge.Ensure();
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_GCAuthenticate();
 #endif
         }
@@ -73,49 +73,49 @@ namespace LunarCleanup.Core
         public static void ReportAchievement(string ident)
         {
             if (!Enabled || !SignedIn || reported.Contains(ident)) return; reported.Add(ident);
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_GCReportAchievement(ident, 100);
 #endif
         }
         public static void ReportScore(string board, long value)
         {
             if (!Enabled || !SignedIn) return;
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_GCReportScore(AppleIds.Board(board), value);
 #endif
         }
         public static void ShowDashboard(int state)
         {
             if (!Enabled) return;
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_GCShowDashboard(state);
 #endif
         }
         public static void SaveToAccount(string data)
         {
             if (!Enabled || !SignedIn) return;
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_GCSaveGame(data);
 #endif
         }
         public static void LoadFromAccount(Action<string> done)
         {
             if (!Enabled || !SignedIn) { done?.Invoke(null); return; } loadCb = done;
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_GCLoadGame();
 #endif
         }
         public static void SignInWithApple()
         {
             if (!Enabled) return; AppleBridge.Ensure();
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_AppleSignIn();
 #endif
         }
         public static void CheckAppleId()
         {
             if (!Enabled || string.IsNullOrEmpty(PlayerPrefs.GetString("LunarCleanup.AppleUser", ""))) return; AppleBridge.Ensure();
-#if UNITY_IOS && LC_STORE
+#if UNITY_IOS && LC_STORE && !UNITY_EDITOR
             LC_AppleCheckState(PlayerPrefs.GetString("LunarCleanup.AppleUser", ""));
 #endif
         }
