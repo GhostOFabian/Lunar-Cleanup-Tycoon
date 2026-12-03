@@ -19,6 +19,9 @@ namespace LunarCleanup.Core
             /* Fabian 03.12.: exklusiv im Gründer-Paket – Nachtblau mit goldenen, leuchtenden Kanten, Goldglanz läuft über die Zierteile,
                dazu Gründer-Wimpel am Heck und goldene Leuchtleisten an den Seiten jedes Fahrzeugs */
             new SkinDef { id = "skin_founder", name = "Gründer-Flotte", desc = "Exklusiv im Gründer-Paket: Nachtblau mit leuchtenden Goldkanten, Goldglanz, Gründer-Wimpel und Leuchtleisten", body = GameData.Hex("#17213d"), trim = GameData.Hex("#ffcf5a"), metal = .8f, smooth = .85f, emit = .35f, glow = GameData.Hex("#ffcf5a"), founder = true },
+            /* 03.12. (Fabian): Belohnung – nach 3 verschiedenen besiegten Bossen */
+            new SkinDef { id = "skin_boss", name = "Trophäenjäger-Flotte", desc = "Belohnung: besiege 3 verschiedene Bosse – Kampfstahl mit glühenden Kanten", body = GameData.Hex("#3a3f48"), trim = GameData.Hex("#ff6a3a"), metal = .75f, smooth = .5f, emit = .45f, glow = GameData.Hex("#ff6a3a") },
+            new SkinDef { id = "skin_xmas", name = "Weihnachts-Flotte", desc = "Event-Belohnung: sammel 5 Weihnachtsgeschenke – Rot mit Schneeweiß und goldenen Lichtern", body = GameData.Hex("#c8202a"), trim = GameData.Hex("#ffd27a"), metal = .4f, smooth = .7f, emit = .4f, glow = GameData.Hex("#ffd27a") },
             new SkinDef { id = "skin_aurora", name = "Polarlicht-Flotte", desc = "Die Farbe wandert langsam durch den Regenbogen", body = GameData.Hex("#7fd8ff"), trim = new Color(.92f, .95f, 1f), metal = .5f, smooth = .8f, aurora = true },
         };
         /// <summary>Kostenlose Farben für deinen Putzflitzer (−1 = je nach Ausbaustufe).</summary>
@@ -26,8 +29,8 @@ namespace LunarCleanup.Core
         const string SkinKey = "LunarCleanup.Skin", ColKey = "LunarCleanup.CarColor";
         static string previewId; static float previewUntil;
         public static int Version;
-        public static bool Owned(string id) => id == "skin_founder" ? Platform.Owned(id) : Platform.Owned(id) || Platform.Owned("skins_all"); /* Gründer-Skin nur mit dem Gründer-Paket */
-        public static bool Exclusive(string id) => id == "skin_founder";
+        public static bool Owned(string id) => id == "skin_xmas" ? Game.S != null && Game.S.gifts >= Game.XMAS_SKIN_AT : id == "skin_boss" ? Game.BossesBeaten() >= Game.BOSS_SKIN_AT : id == "skin_founder" ? Platform.Owned(id) : Platform.Owned(id) || Platform.Owned("skins_all"); /* Gründer-Skin nur mit dem Gründer-Paket */
+        public static bool Exclusive(string id) => id == "skin_founder" || id == "skin_boss" || id == "skin_xmas";
         public static string Equipped { get { var s = PlayerPrefs.GetString(SkinKey, Platform.Owned("skin_founder") ? "skin_founder" : Platform.Owned("skin_gold") ? "skin_gold" : ""); return s != "" && Owned(s) ? s : ""; } }
         public static void Equip(string id) { PlayerPrefs.SetString(SkinKey, id ?? ""); PlayerPrefs.Save(); Version++; Platform.Touch(); }
         /// <summary>Aktiver Skin: Vorschau hat Vorrang, sonst der angelegte (null = Standardfarben).</summary>

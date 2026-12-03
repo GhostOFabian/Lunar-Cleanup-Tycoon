@@ -106,6 +106,9 @@ namespace LunarCleanup.Gameplay
                     cometA = fmid - fal * flen / 2; cometB = fmid + fal * flen / 2; cometDur = Random.Range(9f, 13f); skyComet.transform.position = cometA;
                     float sc = fd * .03f; var fm = LcKit.Spawn("Ereignisse/frachter", skyComet.transform, Vector3.zero, 180 /* Fabian 01.11.: Bug nach vorn, Antrieb hinten */, GameData.Hex("#ffbf4d"), null, sc);
                     skyComet.transform.rotation = Quaternion.LookRotation(fal, up);
+                    /* 03.12. (Fabian): mehr Abwechslung – mal ein Konvoi mit zwei Begleitschiffen, mal wirft der Frachter eine Versorgungskiste ab */
+                    if (Random.value < .4f) foreach (var off in new[] { new Vector3(-3.2f, .6f, -4.5f), new Vector3(3.2f, -.4f, -5.5f) }) { var esc = LcKit.Spawn("Ereignisse/frachter", skyComet.transform, off * sc * 2.2f, 180, GameData.Hex(Random.value < .5f ? "#7fd8ff" : "#e2553a"), null, sc * .55f); if (esc) foreach (var r in esc.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+                    if (Random.value < .45f) Game.ShipDrop();
                     if (fm) foreach (var r in fm.GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
                     var eng = MeshKit.Part(skyComet.transform, MeshKit.Quad, GlowMat(MeshKit.GlowTex(), new Color(.5f, .8f, 1f, 1)), new Vector3(0, .9f, -3.3f) * sc, Vector3.one * sc * 3.2f); NoShadow(eng); eng.AddComponent<Billboard>();
                     foreach (var (pos, col) in new[] { (new Vector3(-1.9f, 1f, 0), new Color(1f, .2f, .2f, 1)), (new Vector3(1.9f, 1f, 0), new Color(.2f, 1f, .35f, 1)), (new Vector3(0, 2.1f, 1.5f), new Color(1, 1, 1, 1)) })

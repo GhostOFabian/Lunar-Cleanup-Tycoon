@@ -19,7 +19,7 @@ namespace LunarCleanup.Gameplay
         public Vector3 CarPos => car != null && car.root ? car.root.transform.position : Vector3.zero;
         void UpdateCar()
         {
-            if (ps == null) return; Skins.Tick(); UpdateSkinAurora(); UpdateFounder(); UpdateUnderglow();
+            if (ps == null) return; Skins.Tick(); UpdateSkinAurora(); UpdateFounder(); UpdateUnderglow(); UpdateCarJet();
             bool on = Game.DriveOpen, fly = on && Game.Flying;
             if (car != null && carSkinV != Platform.Version) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); } /* 03.12.: Skin/Farbe gewechselt */
             if (car != null && (!on || carFor != ps.pid || !car.root || carFly != fly || (!fly && (carTierBuilt != Game.CarTier || carXLBuilt != Game.XL)))) { if (car.root) Destroy(car.root); car = null; carTierShown = -1; carLookSig = null; toolW0 = -1; ClearTrailers(); }

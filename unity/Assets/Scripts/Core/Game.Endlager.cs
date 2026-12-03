@@ -19,7 +19,7 @@ namespace LunarCleanup.Core
             var ps = Cur; if (ps.sv.endl) return false; if (Hard) return Fail("Im Hard Mode nicht nötig");
             if (ps.sv.rigs.Count == 0) return Fail("Erst einen Bohrturm bauen"); double c = EndlagerCost(ps); if (S.credits < c) return Fail(Lacks(c));
             S.credits -= c; ps.sv.endl = true; ps.sv.endBuf = new float[NM]; foreach (var r in ps.sv.rigs) r.trT = 0; ps.baseVersion++;
-            Toast("Zentrales Endlager steht – Güterzüge holen jetzt die Rohstoffe aller Bohrtürme ab", "good"); return true;
+            Toast("Endlager steht – die Schwebebahn holt jetzt die Rohstoffe aller Bohrtürme ab", "good"); return true;
         }
         /// <summary>Dauer einer Zugrunde (hin, laden, zurück, kippen) in Sekunden – wächst mit der Entfernung zur Basis.</summary>
         public static float TrainCycle(PState ps, RigSave r) => 16f + ps.pd.Arc(ps.pd.cells[r.cell].c, ps.pd.cells[ps.pd.baseCell].c) / 5f;

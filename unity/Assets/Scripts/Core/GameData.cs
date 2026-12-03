@@ -92,12 +92,19 @@ namespace LunarCleanup.Core
                 var o = kv.Value; Kinds.Add(new KindDef { key = kv.Key, name = J.S(o, "name"), desc = J.S(o, "desc"), amt = J.F(o, "amt"), hard = J.F(o, "hard", 1), cost = J.F(o, "cost", 1), tier = J.I(o, "tier") });
             }
             foreach (var o in J.A(J.G(root, "stages"))) Stages.Add(new StageDef { n = J.I(o, "n"), name = J.S(o, "name"), txt = J.S(o, "txt"), cost = J.F(o, "cost") });
+            /* 03.12. (Fabian): mehr Tiefe je Planet – drei weitere Basisstufen (je +4 Fahrzeugplätze und +15 % Verkaufswert) */
+            if (Stages.Count == 5)
+            {
+                Stages.Add(new StageDef { n = 6, name = "Orbitale Reinigungswerft", cost = 1500000, txt = "+4 Fahrzeugplätze, +15 % Verkaufswert, Werftkräne am Raumhafen." });
+                Stages.Add(new StageDef { n = 7, name = "Planetares Logistiknetz", cost = 9000000, txt = "+4 Fahrzeugplätze, weitere +15 % Verkaufswert." });
+                Stages.Add(new StageDef { n = 8, name = "Terraforming-Zentrale", cost = 60000000, txt = "+4 Fahrzeugplätze, weitere +15 % Verkaufswert – die höchste Stufe." });
+            }
             foreach (var o in J.A(J.G(root, "upg")))
             {
                 var u = new UpgDef { id = J.S(o, "id"), cat = J.S(o, "cat"), name = J.S(o, "name"), res = J.S(o, "res"), label = J.S(o, "label"), loc = J.B(o, "loc"), hide = J.B(o, "hide"), done = J.B(o, "done"), rad = J.B(o, "rad"), baseCost = J.F(o, "base"), grow = J.F(o, "grow"), max = J.I(o, "max"), stage = J.I(o, "stage"), vals = J.Dv(J.G(o, "vals")), show = ToStrings(J.G(o, "show")) };
                 Upg.Add(u); Up[u.id] = u;
             }
-            AddCarUpgrades(); AddSquadUpgrades();
+            AddCarUpgrades(); AddSquadUpgrades(); AddWindUpgrade();
             foreach (var kv in J.O(J.G(root, "vt")))
             {
                 var o = kv.Value; VehOrder.Add(kv.Key);
@@ -225,6 +232,12 @@ namespace LunarCleanup.Core
             A("sqdmg", "Hochdruckdüsen", "Wasserstrahl", 3000, 1.6f, 10, .2f);
             A("sqhp", "Panzerung", "Ausdauer der Einheiten", 2500, 1.6f, 10, .2f);
             A("sqspd", "Turbinen", "Tempo der Einheiten", 2000, 1.7f, 6, .1f);
+        }
+        /// <summary>03.12. (Fabian): Windräder – Energie nur auf Planeten mit Atmosphäre.</summary>
+        static void AddWindUpgrade()
+        {
+            var vals = new double[] { 0, 8, 16, 26, 38, 52 }; var show = new[] { "keine", "1 Windrad", "2 Windräder", "3 Windräder", "4 Windräder", "5 Windräder" };
+            var u = new UpgDef { id = "wind", cat = "Basis", name = "Windräder", label = "Strom aus dem Wind (nur mit Atmosphäre) – Energie", res = "", loc = true, baseCost = 4000, grow = 2.1f, max = 5, stage = 3, vals = vals, show = show }; Upg.Add(u); Up[u.id] = u;
         }
         static void AddCarUpgrades()
         {

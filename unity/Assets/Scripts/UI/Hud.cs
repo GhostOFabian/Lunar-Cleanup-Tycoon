@@ -354,6 +354,9 @@ namespace LunarCleanup.UI
             UiKit.Img(mb.transform, "Icon", UiKit.Icon("globe"), Pal.Ink).rectTransform.Anchor(.5f, .5f, .5f, .5f, -13, -13, -13, -13);
             /* Fabian 01.11.: ein Tipp zurück zur Basis-Ansicht */
             var hm = UiKit.Btn(root, "Zur Basis", () => OnHome?.Invoke(), Pal.Glass, 16); bottomBtns.Add(hm.gameObject); ((RectTransform)hm.transform).Anchor(1, 0, 1, 0, -64, 142, 12, -194);
+            /* 03.12. (Fabian): Tipp-Knopf „Was jetzt?“ */
+            var tb = UiKit.Btn(root, "Tipp", () => { Sheets.ResetTip(); OpenSheet("tipp"); }, Pal.Glass, 16); bottomBtns.Add(tb.gameObject); ((RectTransform)tb.transform).Anchor(1, 0, 1, 0, -64, 206, 12, -258);
+            UiKit.Img(tb.transform, "Icon", UiKit.Icon("bulb"), Pal.Credit).rectTransform.Anchor(.5f, .5f, .5f, .5f, -13, -13, -13, -13);
             UiKit.Img(hm.transform, "Icon", UiKit.Icon("home"), Pal.Ink).rectTransform.Anchor(.5f, .5f, .5f, .5f, -13, -13, -13, -13);
             var nav = UiKit.Glass(root, "Leiste", Pal.GlassHi, 2); nav.rectTransform.Anchor(0, 0, 1, 0, 0, 0, 0, -66);
             var hl = nav.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.childControlWidth = true; hl.childForceExpandWidth = true; hl.childControlHeight = true; hl.padding = new RectOffset(4, 4, 6, 6); hl.spacing = 2;

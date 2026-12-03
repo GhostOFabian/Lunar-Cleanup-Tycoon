@@ -67,7 +67,7 @@ namespace LunarCleanup.Core
         public List<StSave> outposts = new List<StSave>();
         public List<LifterSave> lifters = new List<LifterSave>();
         public List<RigSave> rigs = new List<RigSave>();
-        public bool endl; public float[] endBuf; // 03.12.: zentrales Endlager mit Güterbahn
+        public bool endl; public float[] endBuf; public int vehHint; public bool giftOn; public Vector3 giftD; public string giftKind = ""; // vehHint: höchste Fahrzeugklasse, für die schon ein Tipp kam // 03.12.: zentrales Endlager mit Güterbahn
         public List<CrystalSave> crystals = new List<CrystalSave>(); public float crT; public int crN; // Leuchtkristalle (wachsen nach)
         public float deep;
         public int nextDrone = 1;
@@ -99,6 +99,7 @@ namespace LunarCleanup.Core
     [Serializable]
     public class SaveData
     {
+        public int gifts; public float xmasT; /* 03.12.: Weihnachts-Event */
         public int saveVersion = 1; public string hClass = ""; /* 05.11.: Hard-Mode-Klasse (leer = noch nicht gewählt) */
         public double credits;
         public string planet = "moon";

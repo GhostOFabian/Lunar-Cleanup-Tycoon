@@ -348,7 +348,7 @@ namespace LunarCleanup.Core
         public static double MatValue(int m, PState ps)
         {
             var M = GameData.Mats[m]; bool port = P.Values.Any(x => x.bld.Contains("port"));
-            return M.v * Uv("price", ps) * (M.raw ? 1 : Uv("mqual", ps)) * (port ? 1.2 : 1) * ps.P.diff * (1 + .1 * DoneCount()) * (1 + AlbumBonus(ps.pid)) * (1 + .05 * SdLv("price")) * MedalPriceF() * RestSellF * (Hard ? HARD_PRICE : 1); /* Fabian 02.11.: jeder ruhende, gerettete Planet +5 %; 03.11.: Hard Mode ×3 */
+            return M.v * Uv("price", ps) * (M.raw ? 1 : Uv("mqual", ps)) * (port ? 1.2 : 1) * ps.P.diff * (1 + .1 * DoneCount()) * (1 + AlbumBonus(ps.pid)) * (1 + BossBonus(ps)) * (1 + .15 * Math.Max(0, ps.sv.stage - 5)) /* 03.12.: Stufen 6–8 */ * (1 + .05 * SdLv("price")) * MedalPriceF() * RestSellF * (Hard ? HARD_PRICE : 1); /* Fabian 02.11.: jeder ruhende, gerettete Planet +5 %; 03.11.: Hard Mode ×3 */
         }
         public static void Earn(double cr) { HistEarn(cr); S.stats.earned += cr; if (S.debt > 0 && cr > 0) { double pay = Math.Min(S.debt, cr * .5); S.debt -= pay; cr -= pay; if (S.debt < .5) { S.debt = 0; if (!Offline) Toast("Reisekredit abbezahlt", "good"); } } if (earnPid != null && earnPid != S.planet && P.TryGetValue(earnPid, out var eps)) eps.sv.cash += cr; else S.credits += cr; } /* 03.11.: Planetenkasse */
         /// <summary>Fabian 01.11.: Spieler mit sauberem Planeten, aber ohne Geld sollen nie festsitzen.
@@ -875,7 +875,7 @@ namespace LunarCleanup.Core
 
         // ================= Fahrzeuge =================
         public static double VehCost(PState ps, string t) { int n = ps.sv.veh.Count(v => v.type == t); return Math.Round(GameData.Veh[t].cost * ps.P.diff * Math.Pow(1.22, n)); }
-        public static int VehSlots(PState ps) => Math.Min(VehMax(ps), (Gs(ps) >= 2 ? 4 : 0) + (ps.bld.Contains("werkstatt") ? 4 : 0) + (ps.sv.stage >= 4 ? 4 : 0) + (ps.sv.stage >= 5 ? 6 : 0) + (int)Uv("slots", ps) + DoneCount() + ExpN(ps));
+        public static int VehSlots(PState ps) => Math.Min(VehMax(ps), (Gs(ps) >= 2 ? 4 : 0) + (ps.bld.Contains("werkstatt") ? 4 : 0) + (ps.sv.stage >= 4 ? 4 : 0) + (ps.sv.stage >= 5 ? 6 : 0) + 4 * Math.Max(0, ps.sv.stage - 5) /* 03.12.: Stufen 6–8 */ + (int)Uv("slots", ps) + DoneCount() + ExpN(ps));
         public static string VehWhy(PState ps, string t)
         {
             if (Hard) return "Im Hard Mode putzt du selbst – keine Putzfahrzeuge";
@@ -1214,14 +1214,17 @@ namespace LunarCleanup.Core
             if (ps.sv.rigs.Any(r => r.cell == id)) return "Hier steht schon ein Bohrturm"; if (ps.sv.outposts.Any(o => o.cell == id)) return "Hier steht ein Außenlager";
             if (OutpostSites(ps.pid).Contains(id)) return "Dieser Platz ist für ein Außenlager reserviert";
             int oc = RigOutpost(ps, id);
+            if (oc < 0) { float minD = RigSpacing(ps); foreach (var r in ps.sv.rigs) if (RigOutpost(ps, r.cell) < 0 && ps.pd.Arc(ps.pd.cells[r.cell].c, cl.c) < minD) return "Zu nah am nächsten Bohrturm – freie Bohrtürme brauchen mindestens " + Mathf.RoundToInt(minD) + " m Abstand"; } /* 03.12. (Fabian): gleichmäßig über den Planeten verteilt */
             if (oc >= 0) { if (RigsAt(ps, oc) >= RIG_PER_OUTPOST) return "An diesem Außenlager stehen schon " + RIG_PER_OUTPOST + " Bohrtürme – reiß einen ab oder bau woanders"; }
             else if (ps.sv.rigs.Count(r => RigOutpost(ps, r.cell) < 0) >= RIG_FREE) return "Höchstens " + RIG_FREE + " freie Bohrtürme – weitere nur direkt an einem Außenlager (je " + RIG_PER_OUTPOST + ")";
             return "";
         }
+        /// <summary>Mindestabstand freier Bohrtürme (m): so passen alle freien Türme gleichmäßig verteilt auf den Planeten.</summary>
+        public static float RigSpacing(PState ps) => ps.pd.R * Mathf.Sqrt(4 * Mathf.PI / (RIG_FREE + 1)) * .55f;
         public static int BestRigCell(PState ps)
         {
             var cnt = new Dictionary<int, int>(); foreach (var r in ps.sv.rigs) { int q = RigMat(ps, r.cell); cnt[q] = (cnt.TryGetValue(q, out var n) ? n : 0) + 1; }
-            int best = -1; float bs = -1; foreach (var cl in ps.pd.cells) { if (cl.IsBase || RigWhy(ps, cl.id) != "") continue; int m = GameData.Dirt[cl.type].mat; float sc = RigRich(ps.pid, cl.id) / (1 + cl.ring * .05f) * (cnt.TryGetValue(m, out var k) ? 1f / (1 + k) : 3); if (sc > bs) { bs = sc; best = cl.id; } }
+            int best = -1; float bs = -1; foreach (var cl in ps.pd.cells) { if (cl.IsBase || RigWhy(ps, cl.id) != "") continue; int m = GameData.Dirt[cl.type].mat; float sc = RigRich(ps.pid, cl.id) / (1 + cl.ring * .05f) * (cnt.TryGetValue(m, out var k) ? 1f / (1 + k) : 3); float nd = float.MaxValue; foreach (var r in ps.sv.rigs) nd = Mathf.Min(nd, ps.pd.Arc(ps.pd.cells[r.cell].c, cl.c)); if (nd < float.MaxValue) sc *= Mathf.Clamp(nd / (ps.pd.R * 1.2f), .2f, 1.5f); /* weit weg von den anderen bevorzugen */ if (sc > bs) { bs = sc; best = cl.id; } }
             return best;
         }
         public static bool BuildRig(int id)
@@ -1776,7 +1779,9 @@ namespace LunarCleanup.Core
         public static Vector3 SunDir(PState ps) { var c = ps.pd.cells[ps.pd.baseCell]; float a = SunAng(ps); return (c.c * Mathf.Sin(a) + c.e1 * Mathf.Cos(a)).normalized; }
         public static float EnergyCap(PState ps) => (150 + (ps.bld.Contains("energy") ? 150 : 0) + Uv("ecap", ps)) * BlF(ps, "energy") + (ps.bld.Contains("reactor") ? 1000 : 0);
         public static float SolarProd(PState ps) => (3 + (ps.bld.Contains("energy") ? 8 : 0)) * Uv("energy", ps) * BlF(ps, "energy") * ps.solar * GameData.SolarPeak * (EvOn(ps, "solar") ? FeatureData.SOLAR_MULT : 1);
-        public static float ExtraProd(PState ps) => (ps.bld.Contains("rtg") ? 10 : 0) + (ps.bld.Contains("geo") ? 30 * GeoF(ps.pid) : 0) + (ps.bld.Contains("reactor") ? 150 : 0);
+        public static float ExtraProd(PState ps) => (ps.bld.Contains("rtg") ? 10 : 0) + (ps.bld.Contains("geo") ? 30 * GeoF(ps.pid) : 0) + (ps.bld.Contains("reactor") ? 150 : 0) + (WindOk(ps.pid) ? Uv("wind", ps) : 0);
+        /// <summary>03.12. (Fabian): Planeten mit Atmosphäre – dort lohnen sich Windräder.</summary>
+        public static bool WindOk(string pid) => pid == "mars" || pid == "venus" || pid == "titan" || pid == "kepler" || pid == "gliese";
         public static float EnergyProd(PState ps) => SolarProd(ps) + ExtraProd(ps);
         // ================= Forschung =================
         public static bool ResDone(string id) => S.resDone.Contains(id);
@@ -1855,7 +1860,7 @@ namespace LunarCleanup.Core
         {
             foreach (var ps in P.Values) StepPlanet(ps, dt);
             ResearchStep(dt); DoomStep(dt); if (!Tut) { ChalStep(dt); OrdersStep(dt); FindStep(dt); AchievementStep(dt); } else if (Time.frameCount % 30 == 0) TutTick(); /* 12.11.: im Tutorial ruhen Nebensysteme */
-            SuitStep(dt); if (!Offline) { FloatFlush(); ToastFlush(); StatTick(dt); if (Time.frameCount % 600 == 0 || S.contracts == null || S.contracts.list.Count == 0) DailyContracts(); }
+            SuitStep(dt); XmasStep(dt); if (!Offline) { FloatFlush(); ToastFlush(); StatTick(dt); if (Time.frameCount % 600 == 0 || S.contracts == null || S.contracts.list.Count == 0) DailyContracts(); }
         }
         static void StepPlanet(PState ps, float dt) { earnPid = ps.pid; try { StepPlanet0(ps, dt); CrewStep(ps, dt); MedalStep(ps, dt); MonStep(ps, dt); } finally { earnPid = null; RohTrack(ps, dt); } }
         static void StepPlanet0(PState ps, float dt)
@@ -1871,7 +1876,7 @@ namespace LunarCleanup.Core
             if (ps.bld.Contains("lifter")) foreach (var L in ps.sv.lifters) LifterStep(ps, L, dt, f); else foreach (var v in ps.sv.veh) if (v.mode == "liftwait" || v.mode == "lifted") { v.lift = -1; v.mode = "drive"; }
             CrystalStep(ps, dt);
             foreach (var r in ps.sv.rigs) { RigStep(ps, r, dt, f); if (r.dc >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.id == r.dc && d.tk == "r" && d.tgt == r.cell && (d.mode == "out" || d.mode == "load")))) r.dc = -1; }
-            EndlagerStep(ps, dt); /* 03.12.: Güterzüge Bohrturm → Endlager → Rohstofflager */
+            EndlagerStep(ps, dt); VehHintStep(ps); /* 03.12.: Güterzüge Bohrturm → Endlager → Rohstofflager */
             foreach (var o in ps.sv.outposts) { OutpostStep(ps, o, dt, f); if (o.dc >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.id == o.dc && d.tk == "o" && d.tko == o.id && (d.mode == "out" || d.mode == "load")))) o.dc = -1; }
             foreach (var v in ps.sv.veh) if (v.drone >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.tgt == v.id && d.id == v.drone))) v.drone = -1;
             int sub = dt > .3f ? Mathf.CeilToInt(dt / .25f) : 1; float sdt = dt / sub;

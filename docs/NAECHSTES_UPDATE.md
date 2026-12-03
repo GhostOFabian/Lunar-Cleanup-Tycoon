@@ -1,4 +1,8 @@
-# Sammelliste fürs nächste Update (0.8)
+# Sammelliste fürs nächste Update
+
+**Stand 03.12., 21:45: Punkte 1–10 sind in 0.8 umgesetzt. Offen bleibt unten „Von früher noch offen“.**
+
+## Umgesetzt in 0.8
 
 Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das neue Update schreiben“.**
 

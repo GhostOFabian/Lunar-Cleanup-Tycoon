@@ -29,6 +29,7 @@ namespace LunarCleanup.UI
                 case "goals": title = "Ziele"; Goals(h); break;
                 case "energy": title = "Energie"; Energy(h); break;
                 case "research": title = "Forschung"; Research(h); break;
+                case "tipp": title = "Was jetzt?"; TipSheet(h); break;
                 case "hazard": title = "Gefahren"; Hazard(h); break;
                 case "squad": title = "Einsatzzentrale"; SquadSheet(h); break; /* 02.12.: Planetenmonster */
                 case "outpost": title = "Außenlager"; Outpost(h, int.Parse(arg)); BuildingUpgrades(h, "outpost"); break;
@@ -162,7 +163,7 @@ namespace LunarCleanup.UI
         }
         /// <summary>Upgrades für Systeme, die in Unity noch fehlen (Tiefenabbau), bleiben bis dahin ausgeblendet – kein Knopf ohne Wirkung.</summary>
         static readonly string[] NotPorted = { };
-        static bool UpVisible(UpgDef u) => Game.HardUpgOk(u) && (u.cat != "Einsatz" || (Game.MonOpen(ps) && ps.sv.sqHq)) && (!u.hide || (Game.Hard && u.id == "cartspd")) && /* 03.11.: Hard Mode */ System.Array.IndexOf(NotPorted, u.id) < 0 && (!u.done || Game.CleanPct(ps) >= .999f) && (!u.rad || ps.P.rad > 0) && (u.stage == 0 || Game.Gs(ps) >= u.stage) && (string.IsNullOrEmpty(u.res) || Game.ResDone(u.res));
+        static bool UpVisible(UpgDef u) => (u.id != "wind" || Game.WindOk(ps.pid)) && Game.HardUpgOk(u) && (u.cat != "Einsatz" || (Game.MonOpen(ps) && ps.sv.sqHq)) && (!u.hide || (Game.Hard && u.id == "cartspd")) && /* 03.11.: Hard Mode */ System.Array.IndexOf(NotPorted, u.id) < 0 && (!u.done || Game.CleanPct(ps) >= .999f) && (!u.rad || ps.P.rad > 0) && (u.stage == 0 || Game.Gs(ps) >= u.stage) && (string.IsNullOrEmpty(u.res) || Game.ResDone(u.res));
 
         static readonly Color AccVeh = new Color(.43f, .95f, .82f), AccBld = new Color(1f, .75f, .3f), AccDrone = new Color(.5f, .7f, 1f);
         static void Vehicles(Hud h)
@@ -824,8 +825,8 @@ namespace LunarCleanup.UI
                 if (!Game.Hard)
                 {
                     var rr = r;
-                    if (!ps.sv.endl) h.Row("Zentrales Endlager mit Güterbahn", () => "Zu jedem Bohrturm fährt ein Güterzug und bringt die Rohstoffe ins Endlager am Basisrand. Von dort füllt es dein Rohstofflager – Fahrzeuge und Drohnen werden frei.", () => Cr(Game.EndlagerCost(ps)), () => Game.S.credits >= Game.EndlagerCost(ps), () => Game.BuildEndlager(), true);
-                    else h.Note("", () => "Güterzug: alle " + Mathf.RoundToInt(Game.TrainCycle(ps, rr)) + " s bis zu " + Mathf.RoundToInt(Game.TrainLoad(rr)) + " · Endlager " + Mathf.RoundToInt(Game.EndSum(ps)) + " / " + Mathf.RoundToInt(Game.EndCap(ps)));
+                    if (!ps.sv.endl) h.Row("Endlager mit Schwebebahn", () => "Von jedem Bohrturm fährt eine eigene Schwebebahn zum Bahnhof außerhalb der Basis. Eine Pipeline pumpt alles automatisch ins Rohstofflager – Fahrzeuge fahren unten durch und werden frei.", () => Cr(Game.EndlagerCost(ps)), () => Game.S.credits >= Game.EndlagerCost(ps), () => Game.BuildEndlager(), true);
+                    else h.Note("", () => "Schwebebahn: alle " + Mathf.RoundToInt(Game.TrainCycle(ps, rr)) + " s bis zu " + Mathf.RoundToInt(Game.TrainLoad(rr)) + " · Endlager " + Mathf.RoundToInt(Game.EndSum(ps)) + " / " + Mathf.RoundToInt(Game.EndCap(ps)));
                 }
                 h.Note((r.bag ? "Gräbt alle Rohstoffe des Planeten zu gleichen Teilen aus. " : "") + "Fördert " + GameData.Mats[m].name + " aus der Tiefe und sammelt es im eigenen Lager. Deine Fahrzeuge holen es ab, sobald sie nichts zu reinigen haben oder das Lager zu 70 % voll ist. Braucht Strom – auch nachts.");
                 h.Row("Status", () => Game.RigStatus(ps, r));
@@ -945,6 +946,17 @@ namespace LunarCleanup.UI
             if (UpVisible(GameData.Up["research"])) UpRow(h, "research");
         }
 
+        /* 03.12. (Fabian): Tipp-Knopf – zeigt den wichtigsten Tipp, auf Wunsch den nächsten */
+        static int tipIdx;
+        static void TipSheet(Hud h)
+        {
+            var l = Game.Tips(ps); if (l.Count == 0) return; int i = tipIdx % l.Count; var t = l[i];
+            h.Section(Raw + "Tipp " + (i + 1) + " von " + l.Count);
+            h.Row(t.title, () => t.text, () => t.sheet == "" ? "OK" : "Hinbringen", () => true, () => { if (t.sheet == "") h.CloseSheet(); else h.OpenSheet(t.sheet, t.arg == "" ? null : t.arg); }, true);
+            if (l.Count > 1) h.Row("Weiterer Tipp", () => "Noch eine Idee, was du tun könntest", () => "Weiter", () => true, () => { tipIdx++; h.OpenSheet("tipp"); }, false);
+            h.Note("Nur ein Vorschlag – du entscheidest, wie du deine Basis baust.");
+        }
+        public static void ResetTip() => tipIdx = 0;
         static readonly string[] ResWay = { "rtg", "raff", "drones", "motor", "off12", "shield", "outpost", "nuclear", "airlift", "off24" };
         static IEnumerable<ResDef> ResOrdered() => GameData.Res.OrderBy(r => { int i = System.Array.IndexOf(ResWay, r.id); return i < 0 ? 99 : i; });
         static ResDef ResNext() => ResOrdered().FirstOrDefault(r => !Game.ResDone(r.id) && (string.IsNullOrEmpty(r.req) || Game.ResDone(r.req)));
@@ -1052,7 +1064,7 @@ namespace LunarCleanup.UI
             foreach (var sk in Skins.All)
             {
                 var kk = sk; var off = Platform.Offers.FirstOrDefault(x => x.id == kk.id);
-                h.Row(kk.name, () => kk.desc + (Skins.Owned(kk.id) ? "" : Skins.Exclusive(kk.id) ? " · nur im Gründer-Paket (unten im Shop)" : " · " + (off?.price ?? "") + " – im Shop unten kaufen"),
+                h.Row(kk.name, () => kk.desc + (Skins.Owned(kk.id) ? "" : Skins.Exclusive(kk.id) ? (kk.id == "skin_xmas" ? " · Geschenke: " + Game.S.gifts + " / " + Game.XMAS_SKIN_AT : kk.id == "skin_boss" ? " · besiegte Bosse: " + Game.BossesBeaten() + " / " + Game.BOSS_SKIN_AT : " · nur im Gründer-Paket (unten im Shop)") : " · " + (off?.price ?? "") + " – im Shop unten kaufen"),
                     () => Skins.Owned(kk.id) ? (Skins.Equipped == kk.id ? "Aktiv" : "Anlegen") : "Vorschau",
                     () => !(Skins.Owned(kk.id) && Skins.Equipped == kk.id),
                     () => { if (Skins.Owned(kk.id)) Skins.Equip(kk.id); else { Skins.Preview(kk.id); h.CloseSheet(); Game.CarPose(Game.Cur, out var cd, out _); LunarCleanup.Gameplay.GameRoot.FocusReq = cd; LunarCleanup.Gameplay.GameRoot.ZoomReq = 30; } }, false); /* Kamera fährt zum Flitzer */

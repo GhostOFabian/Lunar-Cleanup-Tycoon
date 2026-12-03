@@ -151,7 +151,7 @@ namespace LunarCleanup.Core
                 if (m.phase == 0 && m.hp < m.hp0 * .5f) { m.phase = 1; SoilNear(ps, m.d, 3, 6); Toast(def.name + " wird wütend und schleudert Dreck!", "bad"); OnMonHit?.Invoke(m.d); }
                 if (m.t > MON_STAY && !SquadOut(ps)) { m.on = false; m.next = MON_EVERY; Toast(def.name + " ist weitergezogen", ""); }
             }
-            SquadStep(ps, def, dt); LootStep(ps);
+            SquadStep(ps, def, dt); LootStep(ps); CarFight(ps, m, dt);
             if (m.on && m.hp <= 0) MonDefeat(ps, def);
         }
         /// <summary>Nächstes Wanderziel: meist irgendwo auf dem Planeten, jedes dritte Mal knapp vor der Basis.</summary>
@@ -178,6 +178,11 @@ namespace LunarCleanup.Core
         static void MonDefeat(PState ps, MonDef def)
         {
             var m = ps.sv.mon; m.on = false; m.next = MON_EVERY; m.wins++; S.monWins++;
+            if (m.wins == 1) /* 03.12. (Fabian): besondere Belohnung für den ersten Sieg – Trophäe in der Basis und dauerhaft +10 % Verkaufswert hier */
+            {
+                Toast("Trophäe: " + def.name + " steht jetzt als Statue in deiner Basis · dauerhaft +10 % Verkaufswert auf " + ps.P.name, "good");
+                if (BossesBeaten() == BOSS_SKIN_AT) Toast("Neuer Skin freigeschaltet: Trophäenjäger-Flotte – leg ihn im Shop unter „Skins & Farben“ an", "good");
+            }
             double cr = Math.Round(20000 * ps.P.diff * (1 + .25 * Math.Min(m.wins - 1, 8)));
             /* Fabian 02.12.: Beute fällt in Kisten um den Boss herum – 4 × Credits, 2 × Kristalle (3 + 1 je weiterem Sieg, höchstens 8) */
             if (m.loot == null) m.loot = new List<LootSave>(); float lk = Mathf.Min(8, 3 + (m.wins - 1));
@@ -224,11 +229,26 @@ namespace LunarCleanup.Core
         }
         /* ---------- Beute einsammeln ---------- */
         public static event Action<Vector3> OnLoot;
+        /* 03.12. (Fabian): der selbst gesteuerte Flitzer kämpft mit – fährst du nah genug an den Boss, spritzt sein Wasserwerfer automatisch */
+        public const float CAR_REACH = 17f; public static bool CarFiring; public static float CarFireT;
+        public static float CarDps(PState ps) => 22f * (1 + .12f * Lvl("cpower")) * (XL ? 1.5f : 1f);
+        static void CarFight(PState ps, MonSave m, float dt)
+        {
+            CarFiring = false; if (!Driving || !m.on || ps.pid != S.planet || Hard) return;
+            CarPose(ps, out var d, out _); if (ps.pd.Arc(d, m.d) > CAR_REACH) return;
+            CarFiring = true; m.hp -= CarDps(ps) * dt; m.hitT = Mathf.Max(m.hitT, .2f); CarFireT += dt;
+            if (CarFireT > 0 && CarFireT < dt * 1.5f) Toast("Dein Flitzer spritzt mit – " + Mathf.RoundToInt(CarDps(ps)) + " Schaden pro Sekunde", "good");
+        }
+        /* 03.12. (Fabian): Boss-Belohnungen */
+        public const int BOSS_SKIN_AT = 3;
+        public static double BossBonus(PState ps) => ps.sv.mon != null && ps.sv.mon.wins > 0 ? .10 : 0;
+        public static int BossesBeaten() => S == null ? 0 : P.Values.Count(p => p.sv.mon != null && p.sv.mon.wins > 0);
         public static int LootLeft(PState ps) => ps.sv.mon?.loot?.Count ?? 0;
         static void LootStep(PState ps) { if (Driving && LootLeft(ps) > 0) { CarPose(ps, out var d, out _); LootTouch(ps, d, 4f + 1.5f * Trailers); } }
         /// <summary>Kisten im Umkreis (m) einsammeln – vom Flitzer und beim Wischen.</summary>
         public static void LootTouch(PState ps, Vector3 d, float radius)
         {
+            GiftTouch(ps, d, radius + 1.5f); /* 03.12.: Weihnachtsgeschenk */
             var l = ps.sv.mon?.loot; if (l == null || l.Count == 0) return;
             for (int i = l.Count - 1; i >= 0; i--)
             {
