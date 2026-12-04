@@ -48,6 +48,10 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
 20. **Menüführung einfacher: weniger Klicks, weniger Scrollen; Shop in Kategorien** (04.12., 10:30).
     - Shop: eigener Knopf statt Einstellungen → Tab „Shop“ (z. B. Tipp auf die Credits oben links öffnet ihn). Tabs statt Liste nach Preisstufe: **Pakete** (Gründerpaket, Startpaket, Credits klein/groß), **Komfort** (Offline 24 h, Zeitsprung, Fracht ×2, XL-Lizenz, Hard Mode), **Skins** (Flitzerfarbe, Flotten-Skins, alle Skins), **Unterstützen** (Kaffee, Unterstützer). „Käufe wiederherstellen“ unten in jedem Tab.
     - Alle großen Fenster durchgehen (Upgrades, Basis, Fahrzeuge, Produktion, Ziele, Einstellungen): Wichtigstes nach oben, kaufbare Zeilen zuerst, Erklärtexte kürzen/zuklappbar, ausgereizte Zeilen zusammenfassen; wo sinnvoll direkt aus der Hinweiszeile springen (ein Tipp statt Menü → Tab → Scrollen). Vorher Klickwege messen (Ziel: alles Wichtige in ≤ 2 Tipps, ohne Scrollen auf dem iPhone-Bildschirm).
+21. **Skins: gleicher Preis, professioneller Shop mit Bild-Vorschau und 30-Minuten-Testfahrt** (04.12., 11:15).
+    - Geprüft: Gold kostet 0,99 € (Stufe 1), Chrom/Neon/Lava/Polarlicht 1,99 € (Stufe 2), „Alle Skins“ 3,99 €. → Alle normalen Flotten-Skins einheitlich **1,99 €** (Gold von Stufe 1 auf 2, auch in App Store Connect umstellen). „Alle Skins“ bleibt das günstige Paket. Nur **Special-Skins** dürfen mehr kosten (künftige animierte/besondere Skins, z. B. 2,99 €); verdiente Skins (Gründer, Trophäenjäger, Weihnachten) bleiben nicht kaufbar.
+    - Skin-Tab als Karten-Raster: je Skin ein gerendertes Bild (Putzflitzer + Buggy im Skin, in Unity vorab gerendert → `Resources/LC/SkinBilder/`), Name, Preis, Knopf „Testfahrt“ bzw. „Kaufen“/„Anlegen“. Gekennzeichnet: „Special“-Plakette für die teureren.
+    - **Testfahrt 30 Minuten** statt 15 s Vorschau: Skin wird für 30 min Echtzeit angelegt (einmal je Skin, Zeit im Spielstand: neues Feld mit Default), oben kleiner Zähler „Testfahrt Neon · 24 min · Kaufen“. Danach zurück zum vorherigen Skin + Hinweis „Gefällt er dir? Jetzt kaufen“.
 
 ## Von früher noch offen
 
