@@ -56,6 +56,7 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
     - Jedes Fahrzeug bekommt beim Kauf einen zufälligen Namen (Vorname-/Spitznamen-Liste, z. B. „Kalle“, „Staubi“, „Nova“), **keine doppelten** – über alle Planeten eindeutig; ist die Liste erschöpft, mit Zusatz („Nova II“). Alte Spielstände: fehlende Namen beim Laden vergeben (`VehSave.name`, Default leer → normalize).
     - Im Flotten-Tab: Name antippen → umbenennen (Tastatur, max. ~14 Zeichen, doppelte Namen abgelehnt mit Hinweis). Name erscheint in Flottenliste, Toasts („Kalle fährt zur Werkstatt“) und über dem Fahrzeug, wenn man es antippt.
     - **Eintauschen**: In der Flottenzeile Knopf „Tauschen“ → Auswahl der größeren freigeschalteten Typen; das alte Fahrzeug wird mit Restwert angerechnet (wie `ReplaceVeh`: 15 % + Anteil je nach Verschleiß), das neue übernimmt Name und Platz. Bisher gibt es nur „gleichen Typ neu kaufen“, wenn er verschlissen ist.
+23. **Unity-Diagnose aus** (04.12., 15:44, erledigt im Projekt): `InsightsSettings.m_EngineDiagnosticsEnabled` und `submitAnalytics` auf 0 (Befehl `nodiag`), damit „Keine Daten erfasst“ im App-Datenschutz stimmt. Gilt ab dem nächsten Build – **für die App-Store-Prüfung diesen neuen Build an Version 1.0 hängen, nicht 0.10.**
 
 ## Von früher noch offen
 

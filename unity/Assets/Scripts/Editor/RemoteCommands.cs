@@ -127,6 +127,10 @@ namespace LunarCleanup.EditorTools
                         if (c.StartsWith("gvsize ")) { var a = c.Split(' '); Write("ok " + GvSize(int.Parse(a[1]), int.Parse(a[2]))); break; } /* 04.12.: App-Store-Bilder in fester Auflösung */
                         if (c.StartsWith("setcr ")) { var a = c.Split(); LunarCleanup.Core.Game.S.credits = double.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture); if (a.Length > 2) LunarCleanup.Core.Game.S.lk = float.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture); Write("ok " + c); break; } /* 04.12.: Werte für App-Store-Bilder */
                         if (c == "noxmas") { LunarCleanup.Core.Game.DevNoXmas = true; Write("ok noxmas"); break; }
+                        if (c == "nodiag") { /* 04.12.: keine Diagnosedaten an Unity – App-Datenschutz „keine Daten erfasst“ */
+                            var cs = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/UnityConnectSettings.asset")[0]); var p1 = cs.FindProperty("InsightsSettings.m_EngineDiagnosticsEnabled"); if (p1 != null) p1.boolValue = false; cs.ApplyModifiedPropertiesWithoutUndo();
+                            var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); var p2 = ps.FindProperty("submitAnalytics"); if (p2 != null) p2.boolValue = false; ps.ApplyModifiedPropertiesWithoutUndo();
+                            AssetDatabase.SaveAssets(); Write("ok nodiag diag=" + (p1 != null ? p1.boolValue.ToString() : "?") + " submit=" + (p2 != null ? p2.boolValue.ToString() : "?")); break; }
                         if (c == "hidemenu") { Object.FindFirstObjectByType<LunarCleanup.UI.Hud>().HideMenu(); Write("ok hidemenu"); break; }
                         if (c == "lookboss") { var mm = LunarCleanup.Core.Game.Cur.sv.mon; if (mm != null) LunarCleanup.Gameplay.GameRoot.FocusReq = mm.d; Write("ok lookboss"); break; }
                         if (c == "spawnboss") { Write("ok " + LunarCleanup.Core.Game.DevMonster()); break; }

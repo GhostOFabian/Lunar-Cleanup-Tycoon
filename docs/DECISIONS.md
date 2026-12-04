@@ -410,3 +410,4 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 03.12. (Fabian): Begleitfahrzeuge entfernt; das Upgrade ctrail bleibt als „Seitenbürsten“ (+10 % Putzbreite je Stufe), damit gekaufte Stufen nicht verfallen.\n
 - 04.12. (Fabian): Schwebebahn verworfen → Erzkanonen + Fangtrichter. Bohrtürme nur auf festen Bohrplätzen gleichen Abstands; Außenlager bleiben Abladestelle und schießen ebenfalls per Erzkanone.
 - 04.12. (Fabian): Putzflitzer wird ab Basisstufe 3 für 2.500 Cr freigeschaltet (Upgrade `car`); alte Stände mit Fahrstrecke, Flitzer-Upgrades oder fertigem Planeten behalten ihn. Flitzer-Saugkraft hängt nicht mehr an Handgerät/Turbo/Talenten/Werkstatt (DRIVE_PF 3→5). Medaillen-Schritte und Erfolge × EarlyF (Stufe 1: 25 %, ab Stufe 5 bzw. nach dem ersten fertigen Planeten: 100 %).
+- 04.12.: Unity Engine Diagnostics/Analytics aus – die App erfasst keine Daten (App-Datenschutz: „Keine Daten erfasst“).
