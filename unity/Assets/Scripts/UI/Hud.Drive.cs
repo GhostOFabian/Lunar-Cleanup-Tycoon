@@ -13,7 +13,7 @@ namespace LunarCleanup.UI
         GameObject driveBtn, stickGo; TextMeshProUGUI driveTxt; Image driveIcon; string driveLbl;
         void BuildDrive()
         {
-            var b = UiKit.Btn(root, "Fahren", () => { if (Game.Driving) Game.StopDrive(); else Game.StartDrive(); }, Pal.Glass, 16); driveBtn = b.gameObject; tutTargets["drive"] = (RectTransform)b.transform; bottomBtns.Add(driveBtn);
+            var b = UiKit.Btn(root, "Fahren", () => { if (Game.Driving) Game.StopDrive(); else Game.StartDrive(); }, Pal.Glass, 16); driveBtn = b.gameObject; tutTargets["drive"] = (RectTransform)b.transform; /* 04.12.: nicht in bottomBtns – sonst taucht „Fahren“ ohne Flitzer wieder auf */
             ((RectTransform)b.transform).Anchor(1, 0, 1, 0, -64, 206, 12, -258);
             driveIcon = UiKit.Img(b.transform, "Icon", UiKit.Icon("car"), Pal.Clean); driveIcon.rectTransform.Anchor(.5f, .5f, .5f, .5f, -13, -9, -13, -17);
             driveTxt = UiKit.Text(b.transform, "Text", "Fahren", 9, Pal.Ink, false, FontStyles.Bold, TextAlignmentOptions.Center); driveTxt.rectTransform.Anchor(0, 0, 1, 0, 0, 2, 0, -14); driveTxt.textWrappingMode = TextWrappingModes.NoWrap;
@@ -39,8 +39,8 @@ namespace LunarCleanup.UI
         }
         void UpdateDrive()
         {
-            if (!driveBtn) return; bool open = Game.DriveOpen && !MenuOpen;
-            if (driveBtn.activeSelf != open && Game.Icp == null) driveBtn.SetActive(open);
+            if (!driveBtn) return; bool open = Game.DriveOpen && !MenuOpen, vis = open && Game.Icp == null && !SheetOpen;
+            if (driveBtn.activeSelf != vis) driveBtn.SetActive(vis);
             if (!open && Game.Driving) Game.StopDrive();
             bool d = Game.Driving; string t = d ? (Game.Flying ? "Landen" : "Aussteigen") : Game.Flying ? "Fliegen" : "Fahren"; if (driveLbl != t) { driveLbl = t; driveTxt.text = t; }
             driveIcon.color = d ? Pal.Ink : Pal.Clean; driveBtn.GetComponent<Image>().color = d ? new Color(.2f, .55f, .47f, .95f) : Pal.Glass;

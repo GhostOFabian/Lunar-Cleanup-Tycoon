@@ -163,7 +163,7 @@ namespace LunarCleanup.UI
         }
         /// <summary>Upgrades für Systeme, die in Unity noch fehlen (Tiefenabbau), bleiben bis dahin ausgeblendet – kein Knopf ohne Wirkung.</summary>
         static readonly string[] NotPorted = { };
-        static bool UpVisible(UpgDef u) => (u.id != "wind" || Game.WindOk(ps.pid)) && Game.HardUpgOk(u) && (u.cat != "Einsatz" || (Game.MonOpen(ps) && ps.sv.sqHq)) && (!u.hide || (Game.Hard && u.id == "cartspd")) && /* 03.11.: Hard Mode */ System.Array.IndexOf(NotPorted, u.id) < 0 && (!u.done || Game.CleanPct(ps) >= .999f) && (!u.rad || ps.P.rad > 0) && (u.stage == 0 || Game.Gs(ps) >= u.stage) && (string.IsNullOrEmpty(u.res) || Game.ResDone(u.res));
+        static bool UpVisible(UpgDef u) => (u.cat != "Putzflitzer" || u.id == "car" || Game.CarOwned) && (u.id != "car" || !Game.CarOwned || Game.Lvl("car") >= 1) && (u.id != "wind" || Game.WindOk(ps.pid)) && Game.HardUpgOk(u) && (u.cat != "Einsatz" || (Game.MonOpen(ps) && ps.sv.sqHq)) && (!u.hide || (Game.Hard && u.id == "cartspd")) && /* 03.11.: Hard Mode */ System.Array.IndexOf(NotPorted, u.id) < 0 && (!u.done || Game.CleanPct(ps) >= .999f) && (!u.rad || ps.P.rad > 0) && (u.stage == 0 || Game.Gs(ps) >= u.stage) && (string.IsNullOrEmpty(u.res) || Game.ResDone(u.res));
 
         static readonly Color AccVeh = new Color(.43f, .95f, .82f), AccBld = new Color(1f, .75f, .3f), AccDrone = new Color(.5f, .7f, 1f);
         static void Vehicles(Hud h)

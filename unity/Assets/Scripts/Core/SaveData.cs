@@ -99,6 +99,7 @@ namespace LunarCleanup.Core
     [Serializable]
     public class SaveData
     {
+        public bool carHint; /* 04.12.: Hinweis „Flitzer freischalten“ schon gezeigt */
         public int gifts; public float xmasT; /* 03.12.: Weihnachts-Event */
         public int saveVersion = 1; public string hClass = ""; /* 05.11.: Hard-Mode-Klasse (leer = noch nicht gewählt) */
         public double credits;

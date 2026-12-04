@@ -247,6 +247,10 @@ namespace LunarCleanup.Core
                 for (int i = 0; i <= max; i++) { vals[i] = v0 + step * i; show[i] = "×" + vals[i].ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("de-DE")); }
                 var u = new UpgDef { id = id, cat = "Putzflitzer", name = name, label = label, res = "", loc = false, /* 03.12. (Fabian): gilt auf allen Planeten */ baseCost = b, grow = g, max = max, stage = stage, vals = vals, show = show }; Upg.Add(u); Up[id] = u;
             }
+            { /* 04.12. (Fabian): Flitzer erst später – am Anfang putzt man von Hand */
+                var car = new UpgDef { id = "car", cat = "Putzflitzer", name = "Putzflitzer freischalten", label = "Dein eigenes Fahrzeug – putzt viel breiter als von Hand", res = "", loc = false, baseCost = 2500, grow = 1, max = 1, stage = Game.CAR_STAGE, vals = new double[] { 0, 1 }, show = new[] { "nein", "ja" } };
+                Upg.Add(car); Up[car.id] = car;
+            }
             A("cspeed", "Turbo-Antrieb", "Tempo", 5000, 2.0f, 10, 0, .05f); /* Fabian 03.12.: Endstufe war zu schnell (×2) und zu billig */
             A("cpower", "Hochdruck-Bürsten", "Putzkraft", 6000, 1.9f, 12, 0, .2f);
             A("cwidth", "Breitere Walze", "Bürstenbreite", 5500, 2.0f, 10, 0, .06f);

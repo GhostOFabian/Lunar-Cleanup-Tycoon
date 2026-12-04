@@ -10,7 +10,7 @@ namespace LunarCleanup.Core
     public static partial class Game
     {
         public static bool Driving { get; private set; }
-        public const float DRIVE_SPEED = 7f, /* 03.12.: etwas ruhiger */ DRIVE_TURN_DEG = 230f, DRIVE_RF = 1.6f, DRIVE_PF = 3f; /* 02.12.: Selbstfahren lohnt sich mehr */
+        public const float DRIVE_SPEED = 7f, /* 03.12.: etwas ruhiger */ DRIVE_TURN_DEG = 230f, DRIVE_RF = 1.6f, DRIVE_PF = 5f; /* 04.12.: Hand-Saugkraft zählt nicht mehr mit – eigene Grundstärke */ /* 02.12.: Selbstfahren lohnt sich mehr */
         public static float DriveRF = 1, DrivePF = 1, DriveR; /* 03.12. (Fabian): DriveR = fester Bürstenradius des Flitzers in m, unabhängig vom Handgerät */   /* gelten nur während der Fahrzeug-Pinsel wischt (Stroke) */
         public static float DriveV;                     /* aktuelle Geschwindigkeit (m/s, für Räder und Ton) */
         public static Vector2 DevStick; /* Editor-Test */
@@ -30,6 +30,7 @@ namespace LunarCleanup.Core
                 if (best < 0) return "nichts zu putzen (" + near.Count + " verschmutzt)";
             } var to = pd.cells[best].c; var nd = Vector3.Slerp(d, to, .8f).normalized; var nh = (to - nd * Vector3.Dot(to, nd)).normalized; SetCar(ps, nd, nh); StartDrive(); DevStick = new Vector2(0, 1); return "Zelle " + best;
         }
+        public static void DevCarUnlock() { GUpg["car"] = 1; }
         public static string DevFly() { GUpg["cfly"] = Lvl("cfly") >= 1 ? 0 : 1; return XL ? "Putzmobil XL an" : "Putzmobil XL aus"; }
         public static string DevCarUp() { var u = GUpg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank" }) u[k] = Mathf.Min(GameData.Up[k].max, Lvl(k) + 4); u["ctrail"] = Mathf.Min(4, Lvl("ctrail") + 1); return "Stufe " + CarTier + " · Gespann +" + Trailers; }
         public static string DevCarReset() { var u = GUpg; foreach (var k in new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank", "ctrail" }) u[k] = 0; return "zurückgesetzt"; }
@@ -56,7 +57,10 @@ namespace LunarCleanup.Core
         public static float CarScale => 1 + .06f * CarTier + (XL ? .12f : 0); /* 03.12.: war +12 % je Stufe – zu krass */
         /// <summary>Ausbaustufe fürs Aussehen (0–3) aus allen Flitzer-Upgrades.</summary>
         public static int CarTier { get { int n = Lvl("cspeed") + Lvl("cpower") + Lvl("cwidth") + Lvl("csteer") + Lvl("ctank"); return n >= 32 ? 3 : n >= 18 ? 2 : n >= 6 ? 1 : 0; } }
-        public static bool DriveOpen => !Hard; /* 02.12.: auch im Tutorial */
+        public const int CAR_STAGE = 3;
+        /// <summary>04.12. (Fabian): Flitzer wird ab Basisstufe 3 gekauft. Alte Spielstände, die schon gefahren sind oder Flitzer-Upgrades haben, behalten ihn.</summary>
+        public static bool CarOwned => Lvl("car") >= 1 || (S != null && ((S.stats != null && S.stats.driveCells > 0) || (S.done != null && S.done.Count > 0))) || new[] { "cspeed", "cpower", "cwidth", "csteer", "ctank", "ctrail", "cfly" }.Any(k => Lvl(k) > 0);
+        public static bool DriveOpen => !Hard && CarOwned;
         /// <summary>Position und Fahrtrichtung des Flitzers auf dem aktuellen Planeten (Einheitsvektoren). Startet neben dem Parkplatz.</summary>
         public static void CarPose(PState ps, out Vector3 d, out Vector3 h)
         {
@@ -70,7 +74,7 @@ namespace LunarCleanup.Core
             else { d = new Vector3(c[0], c[1], c[2]).normalized; h = new Vector3(c[3], c[4], c[5]); h = (h - d * Vector3.Dot(h, d)).normalized; }
         }
         static void SetCar(PState ps, Vector3 d, Vector3 h) { ps.sv.car = new[] { d.x, d.y, d.z, h.x, h.y, h.z }; }
-        public static bool StartDrive() { if (!DriveOpen) return Fail(Hard ? "Im Hard Mode gibt es keine Fahrzeuge" : "Erst nach dem Tutorial"); Driving = true; DriveV = 0; BeginStroke(); Attend(); if (XL && !S.flySeen) { S.flySeen = true; Toast("Dein Putzmobil XL! Größer, mit Doppelwalze und mehr Druck – putzt deutlich schneller", "good"); } if (!S.drvSeen) { S.drvSeen = true; Toast("Dein Putzflitzer! Lenk mit dem Stick links – er putzt mit deinem Handgerät, nur breiter und stärker", "good"); } return true; }
+        public static bool StartDrive() { if (!DriveOpen) return Fail(Hard ? "Im Hard Mode gibt es keine Fahrzeuge" : "Schalte den Putzflitzer ab Basisstufe " + CAR_STAGE + " unter „Upgrades“ frei"); Driving = true; DriveV = 0; BeginStroke(); Attend(); if (XL && !S.flySeen) { S.flySeen = true; Toast("Dein Putzmobil XL! Größer, mit Doppelwalze und mehr Druck – putzt deutlich schneller", "good"); } if (!S.drvSeen) { S.drvSeen = true; Toast("Dein Putzflitzer! Lenk mit dem Stick links – er putzt mit deinem Handgerät, nur breiter und stärker", "good"); } return true; }
         public static void StopDrive() { Driving = false; DriveV = 0; }
         /// <summary>Fabian 03.12.: Wie tief steckt der Flitzer an dieser Stelle in einem Hindernis (m, ≤ 0 = frei)?
         /// Gebäude (Grundfläche), Bohrtürme, Außenlager und die Einsatzzentrale – plus halbe Fahrzeuglänge.</summary>

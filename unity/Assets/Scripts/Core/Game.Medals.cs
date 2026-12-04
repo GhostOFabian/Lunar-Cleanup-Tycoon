@@ -88,7 +88,9 @@ namespace LunarCleanup.Core
         public static bool MStepOn(PState ps, int i) { var s = MedalSteps[i]; try { return s.on == null || s.on(ps); } catch { return false; } }
         public static float MStepProg(PState ps, int i) { try { return Mathf.Clamp01(MedalSteps[i].prog(ps)); } catch { return 0; } }
         public static bool MStepClaimed(PState ps, int i) => ps.sv.msDone != null && ps.sv.msDone.Contains(i);
-        public static double MStepReward(PState ps, int i) => Math.Round(250 * ps.P.diff * MedalSteps[i].k * GoalF);
+        public static double MStepReward(PState ps, int i) => Math.Round(250 * ps.P.diff * MedalSteps[i].k * GoalF * EarlyF(ps));
+        /// <summary>04.12. (Fabian: „am Anfang viel zu viel Geld durch Medaillen“): Belohnungen wachsen mit der Basisstufe – Stufe 1: 25 %, ab Stufe 5: 100 %.</summary>
+        public static double EarlyF(PState ps) => ps == null || DoneCount() > 0 ? 1 : Math.Min(1, .25 + .1875 * Math.Max(0, ps.sv.stage - 1));
         public static int MStepsReady(PState ps) { int n = 0; for (int i = 0; i < MedalSteps.Length; i++) if (MStepOn(ps, i) && !MStepClaimed(ps, i) && MStepProg(ps, i) >= 1) n++; return n; }
         public static int MStepsOpen(PState ps) { int n = 0; for (int i = 0; i < MedalSteps.Length; i++) if (MStepOn(ps, i) && !MStepClaimed(ps, i)) n++; return n; }
         public static int MStepsAll(PState ps) { int n = 0; for (int i = 0; i < MedalSteps.Length; i++) if (MStepOn(ps, i)) n++; return n; }

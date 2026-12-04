@@ -553,7 +553,7 @@ namespace LunarCleanup.Core
                 var a = EnsureAct(ps, sc); if (a == null) continue;
                 var l = pd.ToLocal(a.cl, d);
                 if (Mathf.Abs(l.x) > a.cl.H + r || Mathf.Abs(l.y) > a.cl.H + r) continue;
-                float k = 1 - Mathf.Exp(-.35f * Uv("power") * PowerF * DrivePF * (1 + .25f * SdLv("hand")) * Mathf.Min(dt, .1f) * 60f / (a.D.hard * a.K.hard * PileHard(ps, sc)));
+                float k = 1 - Mathf.Exp(-.35f * (DriveR > 0 ? DrivePF : Uv("power") * PowerF * (1 + .25f * SdLv("hand"))) /* 04.12. (Fabian): Flitzer und Handgerät getrennt aufwerten */ * Mathf.Min(dt, .1f) * 60f / (a.D.hard * a.K.hard * PileHard(ps, sc)));
                 if (IsPile(ps, sc)) { pileHandT = Time.realtimeSinceStartup; pileHandCell = sc; k = Mathf.Min(k, PileK(ps, sc, null, dt)); }
                 float got = CleanAt(ps, a, l.x, l.y, r, k); /* Pinsel wieder wie bis Build 21 (Fabian: Build 22 war schlechter) */
                 if (got <= 0) continue;
@@ -1903,7 +1903,7 @@ namespace LunarCleanup.Core
             if (ps.bld.Contains("lifter")) foreach (var L in ps.sv.lifters) LifterStep(ps, L, dt, f); else foreach (var v in ps.sv.veh) if (v.mode == "liftwait" || v.mode == "lifted") { v.lift = -1; v.mode = "drive"; }
             CrystalStep(ps, dt);
             foreach (var r in ps.sv.rigs) { RigStep(ps, r, dt, f); if (r.dc >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.id == r.dc && d.tk == "r" && d.tgt == r.cell && (d.mode == "out" || d.mode == "load")))) r.dc = -1; }
-            EndlagerStep(ps, dt); VehHintStep(ps); /* 03.12.: Güterzüge Bohrturm → Endlager → Rohstofflager */
+            EndlagerStep(ps, dt); VehHintStep(ps); CarHintStep(ps); /* 03.12.: Güterzüge Bohrturm → Endlager → Rohstofflager */
             foreach (var o in ps.sv.outposts) { OutpostStep(ps, o, dt, f); if (o.dc >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.id == o.dc && d.tk == "o" && d.tko == o.id && (d.mode == "out" || d.mode == "load")))) o.dc = -1; }
             foreach (var v in ps.sv.veh) if (v.drone >= 0 && !(ps.bld.Contains("hangar") && ps.sv.drones.Any(d => d.tgt == v.id && d.id == v.drone))) v.drone = -1;
             int sub = dt > .3f ? Mathf.CeilToInt(dt / .25f) : 1; float sdt = dt / sub;

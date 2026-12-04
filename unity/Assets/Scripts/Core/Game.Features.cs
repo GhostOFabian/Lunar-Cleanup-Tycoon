@@ -285,7 +285,7 @@ namespace LunarCleanup.Core
         public static int AchTier(AchDef a) { int t = 0; for (int i = 0; i < 3; i++) if (S.achievements.Contains("t:" + a.id + ":" + i)) t = i + 1; return t; }
         public static bool AchClaimed(AchDef a, int tier) => S.achievements.Contains("c:" + a.id + ":" + tier);
         public static int AchPending() { if (S == null) return 0; int n = 0; foreach (var a in Achievements) for (int i = 0; i < AchTier(a); i++) if (!AchClaimed(a, i)) n++; return n; }
-        public static double AchCredits(int tier) => Math.Round(4000 * Math.Pow(Cur.P.diff, .9) * (tier == 0 ? 1 : tier == 1 ? 6 : 30) * GoalF);
+        public static double AchCredits(int tier) => Math.Round(4000 * Math.Pow(Cur.P.diff, .9) * (tier == 0 ? 1 : tier == 1 ? 6 : 30) * GoalF * EarlyF(Cur)); /* 04.12.: am Anfang weniger */
         public static int AchDust(int tier) => tier == 0 ? 0 : tier == 1 ? 1 : 3;
         public static string AchRewardText(AchDef a, int tier) => Fmt(AchCredits(tier)) + " Cr" + (AchDust(tier) > 0 ? " + " + AchDust(tier) + " Sternenstaub" : "") + (a.titles != null && tier < a.titles.Length && a.titles[tier] != null ? " + Titel „" + a.titles[tier] + "“" : "");
         public static bool ClaimAch(AchDef a, int tier)

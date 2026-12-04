@@ -1988,7 +1988,7 @@
  "Reinige Poltergeist zu 80 %": "Clean 80% of Poltergeist",
  "Reinige den ganzen Planeten": "Clean the whole planet",
  "Reinige die Hälfte des Planeten": "Clean half the planet",
- "Reinige die Parzelle vollständig – sie bleibt dann für immer sauber": "Clean the plot completely – it stays clean forever",
+ "Reinige die Parzelle vollständig – dann kannst du ihre Nachbarn putzen": "Clean the plot completely – then you can clean its neighbours",
  "Reinige einen Planeten komplett": "Clean a planet completely",
  "Reinige gleich weiter – die Nachbarparzellen sind sofort reinigbar": "Keep cleaning – neighboring plots can be cleaned right away",
  "Reinige {0} Meteoriten-Parzellen": "Clean {0} meteor parcels",
@@ -2080,7 +2080,7 @@
  "Saubere Flächen bekommen mit der Zeit neuen Staub.": "Clean areas collect new dust over time.",
  "Saubere Parzelle": "Clean parcel",
  "Saubere Parzellen bekommen einen leuchtenden Rand – jetzt: ": "Clean parcels get a glowing border – now: ",
- "Saubere Parzellen bleiben für immer sauber. Ihre Nachbarn kannst du sofort putzen.": "Clean plots stay clean forever. You can clean their neighbours right away.",
+ "Saubere Parzellen verdrecken mit der Zeit wieder – Fahrzeuge halten sie später sauber. Ihre Nachbarn kannst du sofort putzen.": "Clean plots get dirty again over time – vehicles keep them clean later on. You can clean their neighbours right away.",
  "Saugkraft": "Suction",
  "Schaffe die volle Kombo ×10": "Get the full combo ×10",
  "Schaffe eine Kombo ×5": "Get a combo ×5",
@@ -3098,5 +3098,12 @@
  "Jeder Bohrturm bekommt eine Erzkanone und schießt seine Ladung in Kapseln zum Fangtrichter am Basisrand. Von dort läuft alles automatisch ins Rohstofflager – Fahrzeuge werden frei.": "Every drill rig gets an ore cannon and shoots its load in capsules to the catcher funnel at the edge of the base. From there everything flows into raw storage automatically – vehicles are freed up.",
  "Fangtrichter steht – die Erzkanonen schießen jetzt die Rohstoffe aller Bohrtürme zur Basis": "Catcher funnel built – the ore cannons now shoot the resources of all drill rigs to the base",
  "Bohrtürme nur auf den markierten Bohrplätzen – alle im gleichen Abstand zur Basis": "Drill rigs only on the marked drill sites – all at the same distance from the base",
- "Mit dem Fangtrichter schießen Erzkanonen die Rohstoffe deiner Bohrtürme zur Basis – ganz automatisch, auch offline.": "With the catcher funnel, ore cannons shoot your drill rigs' resources to the base – fully automatic, even offline."
+ "Mit dem Fangtrichter schießen Erzkanonen die Rohstoffe deiner Bohrtürme zur Basis – ganz automatisch, auch offline.": "With the catcher funnel, ore cannons shoot your drill rigs' resources to the base – fully automatic, even offline.",
+ "Putzflitzer freischalten": "Unlock Clean Racer",
+ "Dein eigenes Fahrzeug – putzt viel breiter als von Hand": "Your own vehicle – cleans much wider than by hand",
+ "Neu: Dein Putzflitzer kann jetzt freigeschaltet werden – unter „Upgrades“": "New: you can now unlock your Clean Racer – under “Upgrades”",
+ "Putzflitzer kommt später": "Clean Racer comes later",
+ "Am Anfang putzt du von Hand. Ab Basisstufe 3 schaltest du deinen Putzflitzer unter „Upgrades“ frei. Handgerät und Flitzer rüstest du jetzt getrennt auf.": "At first you clean by hand. From base level 3 you unlock your Clean Racer under “Upgrades”. Hand tool and racer are now upgraded separately.",
+ "Belohnungen": "Rewards",
+ "Medaillen und Erfolge bringen am Anfang weniger Credits und wachsen mit deiner Basisstufe.": "Medals and achievements give fewer credits at first and grow with your base level."
 }

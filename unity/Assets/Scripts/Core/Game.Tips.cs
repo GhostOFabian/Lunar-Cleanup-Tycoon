@@ -14,6 +14,7 @@ namespace LunarCleanup.Core
         {
             var l = new List<TipItem>(); void T(string title, string text, string sheet, string arg = "") { if (!l.Any(x => x.title == title)) l.Add(new TipItem { title = title, text = text, sheet = sheet, arg = arg }); }
             if (Hard) { T("Weiter putzen", "Im Hard Mode putzt du selbst: Leere den Behälter am Sammelshuttle und suche die Perks auf den Parzellen.", ""); return l; }
+            if (!CarOwned && !Tut && Gs(ps) >= CAR_STAGE) T("Putzflitzer freischalten", "Mit deinem eigenen Fahrzeug putzt du viel breiter als von Hand. Unter „Upgrades“ → „Hand & Flitzer“ (" + Fmt(UCost("car")) + " Cr).", "upgrades");
             foreach (var f in FlowReport(ps).Where(f => f.lvl >= 1).OrderByDescending(f => f.lvl)) T(f.name, f.why, "production");
             foreach (var id in GameData.BOrder)
             {
@@ -43,6 +44,11 @@ namespace LunarCleanup.Core
             return l;
         }
         /// <summary>Fahrzeug-Hinweis einmal je Planet und Klasse, wenn eine viel bessere Fahrzeugklasse bezahlbar ist.</summary>
+        static void CarHintStep(PState ps)
+        {
+            if (Hard || Tut || Offline || CarOwned || S.carHint || Gs(ps) < CAR_STAGE) return;
+            S.carHint = true; Toast("Neu: Dein Putzflitzer kann jetzt freigeschaltet werden – unter „Upgrades“", "good");
+        }
         static void VehHintStep(PState ps)
         {
             if (Hard || Offline || ps.pid != S.planet || ps.sv.veh.Count == 0) return;
