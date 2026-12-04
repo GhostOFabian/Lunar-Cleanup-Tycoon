@@ -44,6 +44,11 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
 18. **Putzflitzer erst später freischalten** (04.12., 09:24): Am Anfang nur von Hand putzen. „Fahren“-Knopf erst nach Freischaltung; Freischaltung als Kauf, sobald eine Bedingung erfüllt ist (Vorschlag: Basisstufe 3), mit Hinweis/Toast + Tipp „Dein Putzflitzer kann jetzt freigeschaltet werden“. Tutorial-Schritt „Steig in deinen Putzflitzer“ fällt raus. Bestehende Spielstände, die schon gefahren sind, behalten den Flitzer (neues Feld mit Default + normalize).
 19. **Handgerät und Putzflitzer getrennt aufwerten** (04.12., 09:24): Bisher nutzt die Flitzer-Saugkraft die Handgerät-Saugkraft (`power`), Turbo/Talente/Klasse (`PowerF`) und die Werkstatt-Stufe „hand“ mit (`Game.cs` Stroke). Künftig zählt beim Fahren nur noch „Flitzer-Saugkraft“ (`cpower`) + eigene Grundstärke; Handgerät-Upgrades wirken nur auf die Hand. Werte so wählen, dass der Flitzer beim Freischalten spürbar stärker ist als die Hand.
 
+## Für das nächste Update gesammelt
+20. **Menüführung einfacher: weniger Klicks, weniger Scrollen; Shop in Kategorien** (04.12., 10:30).
+    - Shop: eigener Knopf statt Einstellungen → Tab „Shop“ (z. B. Tipp auf die Credits oben links öffnet ihn). Tabs statt Liste nach Preisstufe: **Pakete** (Gründerpaket, Startpaket, Credits klein/groß), **Komfort** (Offline 24 h, Zeitsprung, Fracht ×2, XL-Lizenz, Hard Mode), **Skins** (Flitzerfarbe, Flotten-Skins, alle Skins), **Unterstützen** (Kaffee, Unterstützer). „Käufe wiederherstellen“ unten in jedem Tab.
+    - Alle großen Fenster durchgehen (Upgrades, Basis, Fahrzeuge, Produktion, Ziele, Einstellungen): Wichtigstes nach oben, kaufbare Zeilen zuerst, Erklärtexte kürzen/zuklappbar, ausgereizte Zeilen zusammenfassen; wo sinnvoll direkt aus der Hinweiszeile springen (ein Tipp statt Menü → Tab → Scrollen). Vorher Klickwege messen (Ziel: alles Wichtige in ≤ 2 Tipps, ohne Scrollen auf dem iPhone-Bildschirm).
+
 ## Von früher noch offen
 
 - Fahrzeuge (Flotte, Flitzer, Drohnen) in Blender neu bauen: schöneres Aussehen, Federung, echte Ketten.
