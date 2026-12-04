@@ -57,6 +57,16 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
     - Im Flotten-Tab: Name antippen → umbenennen (Tastatur, max. ~14 Zeichen, doppelte Namen abgelehnt mit Hinweis). Name erscheint in Flottenliste, Toasts („Kalle fährt zur Werkstatt“) und über dem Fahrzeug, wenn man es antippt.
     - **Eintauschen**: In der Flottenzeile Knopf „Tauschen“ → Auswahl der größeren freigeschalteten Typen; das alte Fahrzeug wird mit Restwert angerechnet (wie `ReplaceVeh`: 15 % + Anteil je nach Verschleiß), das neue übernimmt Name und Platz. Bisher gibt es nur „gleichen Typ neu kaufen“, wenn er verschlissen ist.
 23. **Unity-Diagnose aus** (04.12., 15:44, erledigt im Projekt): `InsightsSettings.m_EngineDiagnosticsEnabled` und `submitAnalytics` auf 0 (Befehl `nodiag`), damit „Keine Daten erfasst“ im App-Datenschutz stimmt. Gilt ab dem nächsten Build – **für die App-Store-Prüfung diesen neuen Build an Version 1.0 hängen, nicht 0.10.**
+24. **Englische Store-Seite** (04.12., 19:28, Fabian: gut): Beschreibung, Untertitel, Stichwörter, Werbetext auf Englisch in App Store Connect (Lokalisierung en-US), Screenshots dieselben.
+25. **App-Vorschauvideo** 15–30 s (iPhone + iPad): Putzen → Erzkanone → Boss → Planet, aus dem Editor (`gvsize`, Aufnahme), hochladen über `AscUpload`.
+26. **iPad-Oberfläche**: größere Knöpfe/Schrift auf dem iPad (CanvasScaler/Anker je Seitenverhältnis), Screenshots danach neu.
+27. **Neuer Spielbeginn – freiwillig** (Fabian: „mit dem Hinweis, dass man es auch ablehnen kann, sonst geht es mit dem normalen Spielstand weiter“): Bestehende Spieler sehen einmal ein Fenster „Der Spielanfang ist neu (Putzen von Hand, Flitzer ab Stufe 3) – neu starten oder weiterspielen?“. „Weiterspielen“ ist Standard und ändert nichts; „Neu starten“ legt vorher eine Sicherung an. Einmal-Flag im Spielstand (Default false, normalize).
+28. **Mitteilungen** (lokal, keine Daten): Lager voll, Boss greift an, Offline-Zeit fast voll, Event. Erst nach Rückfrage im Spiel erlauben lassen; in Einstellungen abschaltbar.
+29. **Haptik**: kurzes Vibrieren beim Putzen (gedrosselt), Kisten/Kristalle, Boss-Treffer, Kauf. In Einstellungen abschaltbar.
+30. **Game-Center-Bestenlisten**: besiegte Bosse, schnellste Planeten-Reinigung, Credits gesamt.
+31. **Weitere Saison-Events** mit dem Weihnachts-Rahmen: Silvester-Feuerwerk (31.12./1.1.), Ostern (versteckte Eier).
+32. **Absturzberichte** nach jedem Update in TestFlight/Xcode Organizer prüfen (Unity-Diagnose ist aus).
+33. **Auf dem Gerät prüfen**: Trophäen-Statue, Schlittenflug, Flitzer-Kanone, Erzkanonen aus der Nähe.
 
 ## Von früher noch offen
 
