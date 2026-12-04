@@ -52,6 +52,10 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
     - Geprüft: Gold kostet 0,99 € (Stufe 1), Chrom/Neon/Lava/Polarlicht 1,99 € (Stufe 2), „Alle Skins“ 3,99 €. → Alle normalen Flotten-Skins einheitlich **1,99 €** (Gold von Stufe 1 auf 2, auch in App Store Connect umstellen). „Alle Skins“ bleibt das günstige Paket. Nur **Special-Skins** dürfen mehr kosten (künftige animierte/besondere Skins, z. B. 2,99 €); verdiente Skins (Gründer, Trophäenjäger, Weihnachten) bleiben nicht kaufbar.
     - Skin-Tab als Karten-Raster: je Skin ein gerendertes Bild (Putzflitzer + Buggy im Skin, in Unity vorab gerendert → `Resources/LC/SkinBilder/`), Name, Preis, Knopf „Testfahrt“ bzw. „Kaufen“/„Anlegen“. Gekennzeichnet: „Special“-Plakette für die teureren.
     - **Testfahrt 30 Minuten** statt 15 s Vorschau: Skin wird für 30 min Echtzeit angelegt (einmal je Skin, Zeit im Spielstand: neues Feld mit Default), oben kleiner Zähler „Testfahrt Neon · 24 min · Kaufen“. Danach zurück zum vorherigen Skin + Hinweis „Gefällt er dir? Jetzt kaufen“.
+22. **Fahrzeugnamen + Eintauschen in der Flotte** (04.12., 11:22).
+    - Jedes Fahrzeug bekommt beim Kauf einen zufälligen Namen (Vorname-/Spitznamen-Liste, z. B. „Kalle“, „Staubi“, „Nova“), **keine doppelten** – über alle Planeten eindeutig; ist die Liste erschöpft, mit Zusatz („Nova II“). Alte Spielstände: fehlende Namen beim Laden vergeben (`VehSave.name`, Default leer → normalize).
+    - Im Flotten-Tab: Name antippen → umbenennen (Tastatur, max. ~14 Zeichen, doppelte Namen abgelehnt mit Hinweis). Name erscheint in Flottenliste, Toasts („Kalle fährt zur Werkstatt“) und über dem Fahrzeug, wenn man es antippt.
+    - **Eintauschen**: In der Flottenzeile Knopf „Tauschen“ → Auswahl der größeren freigeschalteten Typen; das alte Fahrzeug wird mit Restwert angerechnet (wie `ReplaceVeh`: 15 % + Anteil je nach Verschleiß), das neue übernimmt Name und Platz. Bisher gibt es nur „gleichen Typ neu kaufen“, wenn er verschlissen ist.
 
 ## Von früher noch offen
 
