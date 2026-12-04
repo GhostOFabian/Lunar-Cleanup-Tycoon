@@ -30,7 +30,7 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
 10. **Flitzer kämpft mit** (03.12., 21:27): Der selbst gesteuerte Flitzer kann helfen, den Boss zu besiegen.
    - Vorschlag Claude: Wasserwerfer auf dem Flitzer. Fährst du nah an den Boss, spritzt er automatisch mit und macht Schaden. Je besser ausgebaut, desto mehr Schaden.
 
-## Für 0.9 gesammelt
+## Umgesetzt in 0.9 (04.12.)
 
 11. **Erzkanone statt Schwebebahn** (04.12., 06:43): Schwebebahn sieht schlecht aus und fliegt raus. Jeder Bohrturm/Erzbagger hat eine Abschussrampe und schießt im Takt (wie bisher `TrainCycle`/`TrainLoad`, auch offline) eine leuchtende Erzkapsel im hohen Bogen zur Basis. Am Basisrand steht ein großer Fangtrichter, eine kurze Leitung führt ins Rohstofflager. Modelle (Rampe, Kapsel, Fangtrichter) **in Blender** bauen, mit Animation (Rampe lädt und kippt, Trichter-Klappen).
 12. **Feste Bohrplätze im gleichen Abstand zur Basis** (04.12., 06:43): Bohrtürme und Erzbagger nur noch auf festen Bohrplätzen – alle auf einem Ring im gleichen Abstand zur Basis, gleichmäßig verteilt (z. B. 6, weitere mit höheren Basisstufen). Bestehende Bohrtürme an anderen Stellen ziehen beim Laden auf den nächsten freien Bohrplatz um (Stufe und Inhalt bleiben).
