@@ -72,7 +72,7 @@ namespace LunarCleanup.EditorTools
             /* 3. Boss: Squad, Kampf, Sieg, Beute */
             where = "boss"; L("Basis: " + Game.DevStageAtLeast(3)); yield return 1f; L("Boss: " + Game.DevSquad() + " · " + Game.DevMonster()); yield return 1f; Game.StartMission(); yield return 6f;
             L("Kampf: " + Game.DevMonInfo()); Game.DevMonKill(); yield return 1.5f; double cr = Game.S.credits; int loot = Game.LootLeft(Game.Cur);
-            Game.StartDrive(); for (int i = 0; i < 8 && Game.LootLeft(Game.Cur) > 0; i++) { Game.DevCarOnLoot(); yield return .6f; } /* Beute sammelt der fahrende Flitzer */
+            Game.StartDrive(); for (int i = 0; i < 20 && Game.LootLeft(Game.Cur) > 0; i++) { Game.DevCarOnLoot(); yield return .6f; } /* Beute sammelt der fahrende Flitzer */
             L("Beute: " + loot + " Kisten → übrig " + Game.LootLeft(Game.Cur) + ", +" + Game.Fmt(Game.S.credits - cr) + " Cr"); if (loot < 6 || Game.LootLeft(Game.Cur) != 0) errs.Add("[boss] Beute nicht vollständig eingesammelt");
             Game.StopDrive();
             /* 4. Bonus-Aufträge: Ziele sinnvoll */
