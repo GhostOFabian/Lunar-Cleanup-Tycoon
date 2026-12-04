@@ -19,11 +19,26 @@ namespace LunarCleanup.EditorTools
         {
             string arch = Path.GetFullPath("Builds/LunarCleanup.xcarchive"), exp = Path.GetFullPath("Builds/Export"), plist = Path.GetFullPath("Builds/ExportOptions.plist");
             string team = PlayerSettings.iOS.appleDeveloperTeamID;
+            DedupePhases(); /* 04.12.: Unitys Anhängen-Modus doppelt Skript-Schritte → „Unexpected duplicate tasks“ */
             File.WriteAllText(plist, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>" +
                 "<key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string>" +
                 "<key>teamID</key><string>" + team + "</string><key>manageAppVersionAndBuildNumber</key><false/><key>uploadSymbols</key><true/></dict></plist>");
-            Run("-project \"" + Proj + "\" -scheme Unity-iPhone -configuration Release -destination generic/platform=iOS -archivePath \"" + arch + "\" archive -allowProvisioningUpdates DEVELOPMENT_TEAM=" + team,
+            Run("-project \"" + Proj + "\" -scheme Unity-iPhone -configuration Release -destination generic/platform=iOS -archivePath \"" + arch + "\" archive -allowProvisioningUpdates ENABLE_USER_SCRIPT_SANDBOXING=NO ENABLE_MODULE_VERIFIER=NO DEVELOPMENT_TEAM=" + team, /* 04.12.: Sandbox blockierte il2cpp */
                 "-exportArchive -archivePath \"" + arch + "\" -exportPath \"" + exp + "\" -exportOptionsPlist \"" + plist + "\" -allowProvisioningUpdates");
+        }
+        /// <summary>Entfernt doppelte Einträge in den buildPhases-Listen der Xcode-Ziele (gleiche Zeile direkt hintereinander).</summary>
+        static void DedupePhases()
+        {
+            string f = Path.Combine(Proj, "project.pbxproj"); if (!File.Exists(f)) return;
+            var lines = File.ReadAllLines(f); var o = new System.Collections.Generic.List<string>(); bool inPh = false; var seen = new System.Collections.Generic.HashSet<string>(); int n = 0;
+            foreach (var l in lines)
+            {
+                string t = l.Trim(); if (t == "buildPhases = (") { inPh = true; seen.Clear(); o.Add(l); continue; }
+                if (inPh && t == ");") inPh = false;
+                if (inPh && !seen.Add(t)) { n++; continue; }
+                o.Add(l);
+            }
+            if (n > 0) { File.WriteAllLines(f, o); UnityEngine.Debug.Log("Lunar Cleanup: " + n + " doppelte Xcode-Schritte entfernt"); }
         }
         [MenuItem("Lunar Cleanup/Xcode: nur hochladen (vorhandenes Archiv)")]
         public static void UploadOnly()
