@@ -146,7 +146,7 @@ namespace LunarCleanup.Core
             foreach (var v in sv.veh) { v.tank = Arr(v.tank); if (v.d.sqrMagnitude < .5f) v.d = ps.pd.PlanDir(ps.lay.start); }
             if (sv.outposts == null) sv.outposts = new List<StSave>(); foreach (var o in sv.outposts) { o.buf = Arr(o.buf); if (o.docks == null) o.docks = new int[0]; ps.st[o.id] = o; }
             if (sv.bRoutes == null) sv.bRoutes = new List<BeltRouteSave>(); foreach (var br in sv.bRoutes) { if (br.p == null) br.p = new List<Vector2>(); if (br.h == null) br.h = new List<float>(); while (br.h.Count < br.p.Count) br.h.Add(0); } sv.terra = Mathf.Clamp(sv.terra, 0, 5); /* Build 34 */
-            if (sv.rigs == null) sv.rigs = new List<RigSave>(); foreach (var r in sv.rigs) r.buf = Arr(r.buf); if (sv.endl) sv.endBuf = Arr(sv.endBuf);
+            if (sv.rigs == null) sv.rigs = new List<RigSave>(); foreach (var r in sv.rigs) r.buf = Arr(r.buf); if (!Hard) MigrateRigSites(ps); if (sv.endl) sv.endBuf = Arr(sv.endBuf);
             if (sv.lifters == null) sv.lifters = new List<LifterSave>(); foreach (var L in sv.lifters) if (L.d.sqrMagnitude < .5f) L.d = ps.pd.PlanDir(ps.lay.start);
             if (sv.drones == null) sv.drones = new List<DroneSave>(); foreach (var dr in sv.drones) { dr.tank = Arr(dr.tank); if (dr.d.sqrMagnitude < .5f) dr.d = ps.lay.pos.ContainsKey("hangar") ? ps.pd.PlanDir(ps.lay.pos["hangar"]) : ps.pd.PlanDir(ps.lay.start); }
             if (sv.cart.owned && sv.cart.d.sqrMagnitude < .5f) sv.cart.d = ps.pd.PlanDir(ps.lay.start);
@@ -1179,7 +1179,38 @@ namespace LunarCleanup.Core
         }
         /// <summary>Fabian 01.11.: bis zu 3 Bohrtürme/Bagger an jedem gebauten Außenlager plus 5 freie.</summary>
         public const int RIG_PER_OUTPOST = 3, RIG_FREE = 5;
-        public static int RigMax(PState ps) => RIG_FREE + RIG_PER_OUTPOST * ps.sv.outposts.Count;
+        public static int RigMax(PState ps) => OpenRigSites(ps).Count; /* 04.12. (Fabian): nur noch feste Bohrplätze, Außenlager schalten keine mehr frei */
+        /* ---------- 04.12. (Fabian): feste Bohrplätze – alle im gleichen Abstand zur Basis, gleichmäßig im Kreis ----------
+           Innerer Kreis: 6 Plätze (immer offen). Äußerer Kreis (2 Ringe weiter, um 30° versetzt): je 2 Plätze mit Basisstufe 6, 7 und 8. */
+        static readonly Dictionary<string, List<int>> RigSiteC = new Dictionary<string, List<int>>();
+        public static List<int> RigSites(string pid)
+        {
+            if (RigSiteC.TryGetValue(pid, out var l)) return l; var pd = PlanetData.Get(pid); var bc = pd.cells[pd.baseCell]; int maxR = pd.cells.Max(c => c.ring);
+            int r1 = Mathf.Clamp(Mathf.RoundToInt(maxR * .3f), 3, Math.Max(3, maxR - 3)), r2 = Mathf.Min(r1 + 2, maxR - 1); var outp = OutpostSites(pid); l = new List<int>();
+            void Ring(int ring, float off, int n)
+            {
+                var cand = pd.cells.Where(c => !c.IsBase && !c.Wet && c.ring == ring && !outp.Contains(c.id)).ToList(); if (cand.Count == 0) cand = pd.cells.Where(c => !c.IsBase && !c.Wet && Math.Abs(c.ring - ring) <= 1 && !outp.Contains(c.id)).ToList();
+                for (int k = 0; k < n; k++)
+                {
+                    float a = off + k * 2 * Mathf.PI / n; var u = bc.e1 * Mathf.Cos(a) + bc.e2 * Mathf.Sin(a); int best = -1; float bs = -1e9f;
+                    foreach (var c in cand) { if (l.Contains(c.id)) continue; var v = c.c - bc.c; float sc = Vector3.Dot(v.normalized, u); if (sc > bs) { bs = sc; best = c.id; } }
+                    if (best >= 0) l.Add(best);
+                }
+            }
+            Ring(r1, .2f, 6); Ring(r2, .2f + Mathf.PI / 6, 6); RigSiteC[pid] = l; return l;
+        }
+        public static List<int> OpenRigSites(PState ps) { var l = RigSites(ps.pid); int n = Mathf.Min(l.Count, 6 + 2 * Mathf.Clamp(ps.sv.stage - 5, 0, 3)); return l.GetRange(0, n); }
+        /// <summary>Beim Laden: alte Bohrtürme außerhalb der Bohrplätze ziehen auf den nächsten freien Platz um (Stufe und Inhalt bleiben).</summary>
+        static void MigrateRigSites(PState ps)
+        {
+            if (ps.sv.rigs == null || ps.sv.rigs.Count == 0) return; var all = RigSites(ps.pid); var open = OpenRigSites(ps);
+            foreach (var r in ps.sv.rigs)
+            {
+                if (all.Contains(r.cell)) continue; int best = -1; float bd = 1e9f;
+                foreach (int c in open) { if (ps.sv.rigs.Any(x => x.cell == c)) continue; float d = ps.pd.Arc(ps.pd.cells[c].c, ps.pd.cells[r.cell].c); if (d < bd) { bd = d; best = c; } }
+                if (best >= 0) { r.cell = best; r.claim = -1; r.dc = -1; ps.baseVersion++; }
+            }
+        }
         /// <summary>Gehört die Parzelle zum Bereich eines Außenlagers (das Lager selbst oder bis 2 Parzellen daneben)? Liefert die Lager-Zelle oder −1.</summary>
         public static int RigOutpost(PState ps, int id)
         {
@@ -1213,18 +1244,14 @@ namespace LunarCleanup.Core
             if (cl.Wet) return "Nicht auf " + GameData.Liq[cl.liq].name;
             if (ps.sv.rigs.Any(r => r.cell == id)) return "Hier steht schon ein Bohrturm"; if (ps.sv.outposts.Any(o => o.cell == id)) return "Hier steht ein Außenlager";
             if (OutpostSites(ps.pid).Contains(id)) return "Dieser Platz ist für ein Außenlager reserviert";
-            int oc = RigOutpost(ps, id);
-            if (oc < 0) { float minD = RigSpacing(ps); foreach (var r in ps.sv.rigs) if (RigOutpost(ps, r.cell) < 0 && ps.pd.Arc(ps.pd.cells[r.cell].c, cl.c) < minD) return "Zu nah am nächsten Bohrturm – freie Bohrtürme brauchen mindestens " + Mathf.RoundToInt(minD) + " m Abstand"; } /* 03.12. (Fabian): gleichmäßig über den Planeten verteilt */
-            if (oc >= 0) { if (RigsAt(ps, oc) >= RIG_PER_OUTPOST) return "An diesem Außenlager stehen schon " + RIG_PER_OUTPOST + " Bohrtürme – reiß einen ab oder bau woanders"; }
-            else if (ps.sv.rigs.Count(r => RigOutpost(ps, r.cell) < 0) >= RIG_FREE) return "Höchstens " + RIG_FREE + " freie Bohrtürme – weitere nur direkt an einem Außenlager (je " + RIG_PER_OUTPOST + ")";
+            var open = OpenRigSites(ps); if (!open.Contains(id)) { int k = RigSites(ps.pid).IndexOf(id); return k >= 0 ? "Dieser Bohrplatz wird mit Basisstufe " + (6 + (k - 6) / 2) + " frei" : "Bohrtürme nur auf den markierten Bohrplätzen – alle im gleichen Abstand zur Basis"; }
             return "";
         }
         /// <summary>Mindestabstand freier Bohrtürme (m): so passen alle freien Türme gleichmäßig verteilt auf den Planeten.</summary>
         public static float RigSpacing(PState ps) => ps.pd.R * Mathf.Sqrt(4 * Mathf.PI / (RIG_FREE + 1)) * .55f;
         public static int BestRigCell(PState ps)
         {
-            var cnt = new Dictionary<int, int>(); foreach (var r in ps.sv.rigs) { int q = RigMat(ps, r.cell); cnt[q] = (cnt.TryGetValue(q, out var n) ? n : 0) + 1; }
-            int best = -1; float bs = -1; foreach (var cl in ps.pd.cells) { if (cl.IsBase || RigWhy(ps, cl.id) != "") continue; int m = GameData.Dirt[cl.type].mat; float sc = RigRich(ps.pid, cl.id) / (1 + cl.ring * .05f) * (cnt.TryGetValue(m, out var k) ? 1f / (1 + k) : 3); float nd = float.MaxValue; foreach (var r in ps.sv.rigs) nd = Mathf.Min(nd, ps.pd.Arc(ps.pd.cells[r.cell].c, cl.c)); if (nd < float.MaxValue) sc *= Mathf.Clamp(nd / (ps.pd.R * 1.2f), .2f, 1.5f); /* weit weg von den anderen bevorzugen */ if (sc > bs) { bs = sc; best = cl.id; } }
+            int best = -1; float bs = -1; foreach (int c in OpenRigSites(ps)) { if (RigWhy(ps, c) != "") continue; float sc = RigRich(ps.pid, c); if (sc > bs) { bs = sc; best = c; } }
             return best;
         }
         public static bool BuildRig(int id)

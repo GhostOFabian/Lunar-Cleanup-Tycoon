@@ -37,7 +37,7 @@ namespace LunarCleanup.Core
                 }
             }
             if (ps.sv.veh.Count < VehSlots(ps)) T("Freier Fahrzeugplatz", "Du hast " + (VehSlots(ps) - ps.sv.veh.Count) + " freie Fahrzeugplätze – jedes Fahrzeug putzt und bringt Rohstoffe.", "vehicles");
-            if (!ps.sv.endl && ps.sv.rigs.Count > 0) T("Schwebebahn", "Mit dem zentralen Endlager holt eine Schwebebahn die Rohstoffe deiner Bohrtürme ab – ganz automatisch, auch offline.", "rig", ps.sv.rigs[0].cell.ToString());
+            if (!ps.sv.endl && ps.sv.rigs.Count > 0) T("Erzkanonen", "Mit dem Fangtrichter schießen Erzkanonen die Rohstoffe deiner Bohrtürme zur Basis – ganz automatisch, auch offline.", "rig", ps.sv.rigs[0].cell.ToString());
             if (ps.sv.stage < GameData.Stages.Count) { double c = StageCost(ps); if (S.credits < c) T("Sparziel", "Spar auf Basisstufe " + (ps.sv.stage + 1) + ": " + Lacks(c) + ". Mehr Fahrzeuge, volle Raketen und Upgrades in „Wirtschaft“ bringen schneller Geld.", "upgrades"); }
             if (l.Count == 0) T("Alles läuft", IsDone(ps.pid) ? "Dieser Planet ist sauber – reise weiter oder bau Bohrtürme für den Tiefenabbau." : "Deine Basis läuft rund. Putz weiter, die nächsten Parzellen bringen neue Rohstoffe.", "planets");
             return l;

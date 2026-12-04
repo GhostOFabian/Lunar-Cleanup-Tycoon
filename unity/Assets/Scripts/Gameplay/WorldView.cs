@@ -262,7 +262,7 @@ namespace LunarCleanup.Gameplay
                     var lampM = new Material(MeshKit.Glow(GameData.Hex("#6ff2d2"), 1.5f));
                     // Pipeline unsichtbar: läuft unter der Erde bis direkt an Pumpenhaus und Lagersockel und taucht dort von unten ein (nur Revisionsdeckel sichtbar)
                     /* Fabian 01.11.: Pipeline ganz im Boden – keine Trasse, keine Deckel, keine Steigrohre sichtbar */
-                    pipeLamps.Add((lampM, o)); BuildRail(o, d); /* Fabian 02.12.: Güterbahn statt Pipeline */
+                    pipeLamps.Add((lampM, o)); /* 04.12. (Fabian): kein Zug mehr – das Außenlager schießt per Erzkanone (WorldView.Endlager) */
                 }
                 else if (Game.ResDone("outpost") || Game.ResDone("drones"))
                 {

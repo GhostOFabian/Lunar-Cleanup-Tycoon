@@ -17,12 +17,12 @@ namespace LunarCleanup.Gameplay
             if (m == null || m.wins <= 0 || def == null) return;
             string path = LcKit.Has("Bosse/" + m.key) ? "Bosse/" + m.key : "Monster/" + m.key; if (!LcKit.Has(path)) return;
             /* freien Platz am Basisrand suchen: größter Abstand zu Gebäuden */
-            float rb = BaseRadius() + 2.5f; Vector2 best = Vector2.right * rb; float bs = -1;
+            float rb = BaseRadius() + 2.5f; Vector2 best = Vector2.right * rb; float bs = -1; var cp0 = CatcherPlan();
             for (int i = 0; i < 48; i++)
             {
                 float a = i / 48f * Mathf.PI * 2; var p = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rb; float md = float.MaxValue;
                 foreach (var kv in ps.lay.pos) { float fp = GameData.Bld.ContainsKey(kv.Key) ? GameData.Bld[kv.Key].fp : 2; md = Mathf.Min(md, (kv.Value - p).magnitude - fp); }
-                foreach (var o in ps.sv.outposts) { var op = (Vector2)pd.PlanLocal(pd.cells[o.cell].c); if (op.magnitude < 1e3f) { float ang = Vector2.Angle(op, p); md = Mathf.Min(md, ang * .3f); } }
+                md = Mathf.Min(md, (cp0 - p).magnitude - 9); /* 04.12.: dem Fangtrichter ausweichen */
                 if (md > bs) { bs = md; best = p; }
             }
             var d = pd.PlanDir(best); trophy = new GameObject("Trophäe " + def.name).transform; trophy.SetParent(baseRoot ? baseRoot.parent : transform, false);

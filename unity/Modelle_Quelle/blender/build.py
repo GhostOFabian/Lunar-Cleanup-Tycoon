@@ -13,6 +13,8 @@ i = 0
 while i < len(argv):
     if argv[i] == "--projekt": proj = argv[i + 1]; i += 2; continue
     if argv[i] == "boss": todo.append(("boss", argv[i + 1])); i += 2; continue
+    if argv[i] == "prop": todo.append(("prop", argv[i + 1])); i += 2; continue
+    if argv[i] == "props": todo += [("prop", f[5:-3]) for f in sorted(os.listdir(here)) if f.startswith("prop_") and f.endswith(".py")]; i += 1; continue
     if argv[i] == "alle": todo.append(("alle", "")); i += 1; continue
     i += 1
 if not todo: todo = [("alle", "")]
@@ -26,8 +28,21 @@ tmp = os.path.join(proj, "Temp", "blender"); os.makedirs(tmp, exist_ok=True)
 outdir = os.path.join(proj, "Assets", "Resources", "LC", "Bosse"); os.makedirs(outdir, exist_ok=True)
 blends = os.path.join(here, "out"); os.makedirs(blends, exist_ok=True)
 report = []
+propdir = os.path.join(proj, "Assets", "Resources", "LC", "Kanone"); os.makedirs(propdir, exist_ok=True)
 for kind, key in jobs:
     t0 = time.time()
+    if kind == "prop":  # 04.12.: Bauteile ohne Skelett (Erzkanone, Kapsel, Fangtrichter) – Teile mit eigenem Drehpunkt als Kinder
+        try:
+            importlib.reload(K); K.clear(); mod = importlib.import_module("prop_" + key); importlib.reload(mod); K.setup_render(720)
+            objs, center, size = mod.build(None); K.render_views(os.path.join(tmp, "prop_" + key), center, size)
+            for o in objs:
+                if o.name.startswith("Lauf"): o.rotation_euler = (0, 0, 0)  # Ruhelage exportieren
+            K.export_fbx(os.path.join(propdir, key + ".fbx"), objs)
+            tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
+            report.append("ok %s %d Dreiecke, %d Teile, %.0f s" % (key, tris, len(objs), time.time() - t0))
+        except Exception:
+            report.append("FEHLER %s\n%s" % (key, traceback.format_exc()))
+        continue
     try:
         importlib.reload(K); K.clear(); mod = importlib.import_module("boss_" + key); importlib.reload(mod)
         K.setup_render(720)

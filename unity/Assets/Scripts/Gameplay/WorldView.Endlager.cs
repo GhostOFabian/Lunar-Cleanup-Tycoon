@@ -1,7 +1,8 @@
-// Fabian 03.12.: Schwebebahn statt Ringbahn. Der Bahnhof (Endlager) steht außerhalb der Basis, eine Pumpstation schickt alles
-// unterirdisch ins Rohstofflager. Von jedem Bohrturm führt eine eigene gerade Hochbahn-Linie zum Bahnhof (Sternform) – jede Linie
-// hat ihre eigene Kabine und ihren eigenen Bahnsteig, so kreuzt sich nichts und keine Kabine fährt in eine andere.
-// Die Bahn hängt hoch genug, dass Fahrzeuge und Gebäude darunter passen. Takt und Ladung kommen aus der Simulation (RigSave.trT).
+// Fabian 04.12.: Erzkanone statt Schwebebahn. Am Basisrand steht der Fangtrichter (Blender-Modell Kanone/fangtrichter). Jeder Bohrturm
+// (nach Kauf des Fangtrichters) und jedes Außenlager hat eine Erzkanone (Kanone/erzkanone), die auf den Trichter zielt und im Takt eine
+// leuchtende Erzkapsel (Kanone/erzkapsel) im hohen Bogen hinüberschießt. Die Klappen des Trichters öffnen sich kurz vor dem Einschlag.
+// Takt der Bohrturm-Kanonen = Simulation (RigSave.trT, Game.TrainCycle) – ein Schuss je geleerter Ladung. Außenlager-Kanonen schießen,
+// solange das Außenlager pumpt (StSave.busy). Dazu: Markierungen für freie und gesperrte Bohrplätze.
 using System.Collections.Generic;
 using System.Linq;
 using LunarCleanup.Core;
@@ -11,106 +12,123 @@ namespace LunarCleanup.Gameplay
 {
     public partial class WorldView
     {
-        class RigTrain { public RigSave r; public Vector2 a, b; public float len; public Transform cab; public GameObject load; }
-        Transform endRoot; string endKey; readonly List<RigTrain> rigTrains = new List<RigTrain>(); Material endLamp;
-        const float MONO_H = 11f;
+        class Cannon { public RigSave r; public StSave o; public Transform turret, barrel; public Vector3 muzzle, dir; public Vector3 basePos; public float last, recoil, timer; }
+        class OreShot { public Transform t; public Vector3 a, b, up; public float u, dur, h; }
+        Transform endRoot, catcher; string endKey; Vector3 catchTop; readonly List<Cannon> cannons = new List<Cannon>(); readonly List<OreShot> oreShots = new List<OreShot>();
+        readonly List<(Transform t, Quaternion rest, Vector3 axis)> flaps = new List<(Transform, Quaternion, Vector3)>(); float flapOpen, flapT;
+        Vector2 catcherPlan; bool hasCatcher;
+
+        /// <summary>Platz des Fangtrichters (Plan): am Basisrand, wo am meisten Platz ist. Auch die Trophäe weicht ihm aus.</summary>
+        Vector2 CatcherPlan()
+        {
+            float rb = BaseRadius() + 6.5f; Vector2 best = Vector2.right * rb; float bs = -1;
+            for (int i = 0; i < 48; i++)
+            {
+                float a = i / 48f * Mathf.PI * 2; var p = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rb; float md = float.MaxValue;
+                foreach (var kv in ps.lay.pos) { float fp = GameData.Bld.ContainsKey(kv.Key) ? GameData.Bld[kv.Key].fp : 2; md = Mathf.Min(md, (kv.Value - p).magnitude - fp); }
+                foreach (int c in Game.RigSites(ps.pid)) { var q = (Vector2)pd.PlanLocal(pd.cells[c].c); if (q.magnitude < 1e3f) md = Mathf.Min(md, (q - p).magnitude - 6); }
+                if (md > bs) { bs = md; best = p; }
+            }
+            return best;
+        }
 
         void UpdateEndlager()
         {
             if (ps == null) return; var sv = ps.sv;
-            string key = ps.pid + "|" + sv.endl + "|" + string.Join(",", sv.rigs.Select(x => x.cell)) + "|" + ps.baseVersion;
+            string key = ps.pid + "|" + sv.endl + "|" + string.Join(",", sv.rigs.Select(x => x.cell)) + "|" + string.Join(",", sv.outposts.Select(x => x.cell)) + "|" + ps.baseVersion + "|" + Game.IsDone(ps.pid) + "|" + sv.stage;
             if (key != endKey) { endKey = key; BuildEndlager(); }
-            if (!endRoot) return;
-            foreach (var t in rigTrains) AnimateRigTrain(t);
-            if (endLamp) endLamp.SetColor("_EmissionColor", GameData.Hex("#ffbf4d") * (Game.EndSum(ps) > 1 ? 1.2f + .8f * Mathf.Sin(Time.time * 3) : .3f));
+            if (!endRoot) return; float dt = Time.deltaTime;
+            foreach (var c in cannons)
+            {
+                bool fire = false;
+                if (c.r != null) { if (c.r.trT < c.last - .5f) fire = true; c.last = c.r.trT; }
+                else if (c.o != null) { c.timer += dt; if (c.o.busy && c.timer > 6f) { c.timer = 0; fire = true; } }
+                if (fire && hasCatcher) Fire(c);
+                if (c.barrel) { c.recoil = Mathf.MoveTowards(c.recoil, 0, dt * 1.5f); c.barrel.position = c.basePos - c.dir * (.5f * c.recoil); }
+            }
+            /* Kapseln im Flug */
+            float soon = 99;
+            for (int i = oreShots.Count - 1; i >= 0; i--)
+            {
+                var s = oreShots[i]; s.u += dt / s.dur; if (s.u >= 1) { if (s.t) Destroy(s.t.gameObject); oreShots.RemoveAt(i); EmitDust(catchTop.normalized, new Color(1f, .8f, .4f), 4); continue; }
+                var p = Bez(s, s.u); var p2 = Bez(s, Mathf.Min(1, s.u + .01f)); s.t.position = p; if ((p2 - p).sqrMagnitude > 1e-6f) s.t.rotation = Quaternion.LookRotation(p2 - p, s.up);
+                soon = Mathf.Min(soon, (1 - s.u) * s.dur);
+            }
+            /* Klappen: öffnen kurz vor dem Einschlag, schließen danach langsam */
+            float want = soon < 1.4f ? 1 : 0; flapOpen = Mathf.MoveTowards(flapOpen, want, dt * (want > flapOpen ? 2.5f : .8f));
+            foreach (var f in flaps) if (f.t) { f.t.localRotation = f.rest; f.t.Rotate(f.axis, -70f * Mathf.SmoothStep(0, 1, flapOpen), Space.World); }
         }
 
-        /// <summary>Bahnhof-Position (Plan): außerhalb der Basis, in Richtung der meisten Bohrtürme.</summary>
-        Vector2 StationAt(out Vector2 outD)
+        Vector3 Bez(OreShot s, float u) => Vector3.Lerp(s.a, s.b, u) + s.up * (s.h * 4 * u * (1 - u));
+
+        void Fire(Cannon c)
         {
-            float rb = BaseRadius(); Vector2 avg = Vector2.zero;
-            foreach (var r in ps.sv.rigs) { var p = (Vector2)pd.PlanLocal(pd.cells[r.cell].c); if (p.magnitude < 1e3f) avg += p.normalized; }
-            outD = avg.sqrMagnitude > 1e-4f ? avg.normalized : Vector2.right; return outD * (rb + 9f);
+            var g = LcKit.Has("Kanone/erzkapsel") ? LcKit.Spawn("Kanone/erzkapsel", endRoot, Vector3.zero, 0, ps.P.col0, null, 1f) : null; if (!g) return;
+            var t = g.transform; foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var tr = g.AddComponent<TrailRenderer>(); tr.time = .9f; tr.minVertexDistance = .3f; tr.alignment = LineAlignment.View; tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            tr.widthCurve = new AnimationCurve(new Keyframe(0, .55f), new Keyframe(1, 0)); tr.material = GlowMat(MeshKit.GlowTex(), Color.white);
+            var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(new Color(1f, .85f, .45f), 0), new GradientColorKey(new Color(1f, .45f, .2f), 1) }, new[] { new GradientAlphaKey(.9f, 0), new GradientAlphaKey(0, 1) }); tr.colorGradient = gr;
+            float dist = (catchTop - c.muzzle).magnitude; var up = ((c.muzzle + catchTop) * .5f).normalized;
+            oreShots.Add(new OreShot { t = t, a = c.muzzle, b = catchTop, up = up, u = 0, dur = 2.6f + dist / 45f, h = Mathf.Clamp(dist * .38f, 8f, 140f) });
+            c.recoil = 1; EmitDust(c.muzzle.normalized, new Color(1f, .85f, .5f), 3);
         }
 
         void BuildEndlager()
         {
-            if (endRoot) Destroy(endRoot.gameObject); endRoot = null; rigTrains.Clear(); endLamp = null;
-            var sv = ps.sv; if (!sv.endl || sv.rigs.Count == 0 || Game.Hard) return;
-            endRoot = new GameObject("Schwebebahn und Endlager").transform; endRoot.SetParent(baseRoot ? baseRoot.parent : transform, false);
-            var S = StationAt(out var outD); var tanD = new Vector2(-outD.y, outD.x);
-            var steel = MeshKit.Mat(GameData.Hex("#8a93a3"), .85f, .6f); var dark = MeshKit.Mat(GameData.Hex("#2b313c"), .3f, .4f); var white = MeshKit.Mat(GameData.Hex("#d9dee6"), .35f, .55f);
-            var acc = MeshKit.Mat(ps.P.col0, .3f, .55f); var warn = MeshKit.Mat(GameData.Hex("#ffbf4d"), .3f, .5f); var concrete = MeshKit.Mat(GameData.Hex("#6b7280"), .05f, .25f);
-            var glass = MeshKit.Glow(GameData.Hex("#7fd8ff"), .8f); var ore = MeshKit.Mat(Color.Lerp(GameData.Dirt[ps.P.start].lightC, ps.P.col0, .25f), 0, .15f);
-            float rb = BaseRadius();
-            /* Linien nach Richtung sortiert → jede bekommt ihren eigenen Bahnsteig nebeneinander, nichts kreuzt sich */
-            var rigs = sv.rigs.Select(r => (r, p: (Vector2)pd.PlanLocal(pd.cells[r.cell].c))).Where(x => x.p.magnitude < 1e3f)
-                .OrderBy(x => Vector2.SignedAngle(outD, (x.p - S).sqrMagnitude > 1e-3f ? (x.p - S).normalized : outD)).ToList();
-            int n = rigs.Count; var beams = new List<CombineInstance>(); var posts = new List<CombineInstance>();
-            Matrix4x4 At(Vector2 p, Vector2 fwd, float h, Vector3 size) { var d = pd.PlanDir(p); return Matrix4x4.TRS(pd.Surf(d, h), Quaternion.LookRotation(Tangent(p, fwd), d), size); }
-            for (int i = 0; i < n; i++)
+            if (endRoot) Destroy(endRoot.gameObject); endRoot = null; cannons.Clear(); oreShots.Clear(); flaps.Clear(); catcher = null; hasCatcher = false;
+            var sv = ps.sv; if (Game.Hard) return;
+            endRoot = new GameObject("Erzkanonen und Fangtrichter").transform; endRoot.SetParent(baseRoot ? baseRoot.parent : transform, false);
+            /* Bohrplatz-Markierungen: frei = leuchtender Ring mit Pfosten, gesperrt (höhere Basisstufe) = grauer Ring */
+            if (Game.IsDone(ps.pid))
             {
-                var (r, P) = rigs[i]; var dock = S + tanD * ((i - (n - 1) / 2f) * 3.2f) + outD * 1.5f; var start = P + (dock - P).normalized * 2.8f;
-                var t = new RigTrain { r = r, a = start, b = dock }; t.len = (dock - start).magnitude; if (t.len < 2) continue; var dir = (dock - start) / t.len;
-                /* Träger (Doppel-T) in Stücken, Stützen alle 7 m – nur außerhalb der Basis und nicht direkt an Gebäuden */
-                for (float s = 0; s < t.len; s += 2f) { float l = Mathf.Min(2f, t.len - s); var p = start + dir * (s + l / 2); beams.Add(new CombineInstance { mesh = MeshKit.Cube, transform = At(p, dir, MONO_H, new Vector3(.5f, .35f, l + .02f)) }); }
-                for (float s = 0; s <= t.len; s += 7f)
+                var open = Game.OpenRigSites(ps); var glow = MeshKit.Glow(GameData.Hex("#ffbf4d"), 1.4f); var grey = MeshKit.Mat(GameData.Hex("#6b7280"), .2f, .3f); var post = MeshKit.Mat(GameData.Hex("#2b313c"), .3f, .4f);
+                foreach (int c in Game.RigSites(ps.pid))
                 {
-                    var p = start + dir * s; if (p.magnitude < rb + 1.5f) continue;
-                    posts.Add(new CombineInstance { mesh = MeshKit.Cube, transform = At(p, dir, MONO_H / 2, new Vector3(.35f, MONO_H, .35f)) });
-                    posts.Add(new CombineInstance { mesh = MeshKit.Cube, transform = At(p, dir, MONO_H - .3f, new Vector3(1.6f, .3f, .4f)) });
-                    posts.Add(new CombineInstance { mesh = MeshKit.Cube, transform = At(p, dir, .2f, new Vector3(1.0f, .4f, 1.0f)) });
+                    if (sv.rigs.Any(r => r.cell == c)) continue; var cl = pd.cells[c]; bool isOpen = open.Contains(c);
+                    var mk = new GameObject(isOpen ? "Bohrplatz frei" : "Bohrplatz gesperrt").transform; mk.SetParent(endRoot, false); mk.position = pd.Surf(cl.c, .03f); mk.rotation = Quaternion.LookRotation(cl.e1, cl.c);
+                    var ring = MeshKit.Part(mk, MeshKit.CylMesh(2.4f, 2.4f, .06f, 32), isOpen ? glow : grey, Vector3.zero, Vector3.one); NoShadow(ring);
+                    MeshKit.Part(mk, MeshKit.CylMesh(2.25f, 2.25f, .08f, 32), MeshKit.Mat(GameData.Hex("#1e2228"), 0, .2f), new Vector3(0, .01f, 0), Vector3.one);
+                    MeshKit.Box(mk, post, new Vector3(1.9f, .9f, 0), new Vector3(.12f, 1.8f, .12f)); MeshKit.Box(mk, isOpen ? glow : grey, new Vector3(1.9f, 1.9f, 0), new Vector3(.7f, .45f, .06f));
                 }
-                /* Mast am Bohrturm */
-                posts.Add(new CombineInstance { mesh = MeshKit.Cube, transform = At(start, dir, MONO_H / 2, new Vector3(.45f, MONO_H, .45f)) });
-                /* Kabine: hängt unter dem Träger, Glasfront, Lampe, Schüttgutladung */
-                var cab = new GameObject("Kabine").transform; cab.SetParent(endRoot, false); t.cab = cab;
-                MeshKit.Box(cab, steel, new Vector3(0, -.45f, 0), new Vector3(.25f, .6f, .25f));
-                MeshKit.Box(cab, acc, new Vector3(0, -1.6f, 0), new Vector3(1.5f, 1.4f, 3.2f)); MeshKit.Box(cab, white, new Vector3(0, -.85f, 0), new Vector3(1.55f, .14f, 3.3f));
-                MeshKit.Box(cab, glass, new Vector3(0, -1.45f, 1.62f), new Vector3(1.2f, .7f, .05f)); MeshKit.Box(cab, glass, new Vector3(0, -1.45f, -1.62f), new Vector3(1.2f, .7f, .05f));
-                MeshKit.Box(cab, warn, new Vector3(0, -2.32f, 0), new Vector3(1.55f, .06f, 3.25f)); MeshKit.Ball(cab, MeshKit.Glow(GameData.Hex("#fff0c8"), 3f), new Vector3(0, -1.9f, 1.66f), .16f);
-                t.load = MeshKit.Box(cab, ore, new Vector3(0, -2.45f, 0), new Vector3(1.2f, .35f, 2.6f));
-                rigTrains.Add(t);
             }
-            void Merge(List<CombineInstance> l, Material m, string nm)
-            {
-                if (l.Count == 0) return; var me = new Mesh { name = nm, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; me.CombineMeshes(l.ToArray(), true, true);
-                var g = new GameObject(nm); g.transform.SetParent(endRoot, false); g.AddComponent<MeshFilter>().sharedMesh = me; g.AddComponent<MeshRenderer>().sharedMaterial = m;
-            }
-            Merge(beams, steel, "Träger"); Merge(posts, dark, "Stützen");
-            /* Bahnhof: erhöhte Plattform mit Bahnsteigen je Linie, drei Silos, Pumpstation mit Leitung in den Boden */
-            var dep = new GameObject("Bahnhof Endlager").transform; dep.SetParent(endRoot, false); var dc = S + outD * 4.5f;
-            dep.position = pd.Surf(pd.PlanDir(dc), 0); dep.rotation = Quaternion.LookRotation(Tangent(dc, outD), pd.PlanDir(dc));
-            float w = Mathf.Max(6f, n * 3.2f + 2f);
-            MeshKit.Box(dep, concrete, new Vector3(0, MONO_H - 2.9f, -3f), new Vector3(w, .4f, 3.2f)); MeshKit.Box(dep, warn, new Vector3(0, MONO_H - 2.68f, -4.55f), new Vector3(w, .04f, .1f));
-            foreach (float x in new[] { -w / 2 + .3f, w / 2 - .3f }) MeshKit.Box(dep, dark, new Vector3(x, (MONO_H - 2.9f) / 2, -3f), new Vector3(.5f, MONO_H - 2.9f, .5f));
-            for (int k = 0; k < 3; k++)
-            {
-                float x = (k - 1) * 3.0f; MeshKit.Cyl(dep, white, new Vector3(x, 3.0f, 1.8f), 1.3f, 1.3f, 5.2f, 24); MeshKit.Cyl(dep, acc, new Vector3(x, 5.9f, 1.8f), .35f, 1.35f, .6f, 24);
-                MeshKit.Cyl(dep, dark, new Vector3(x, .5f, 1.8f), 1.4f, 1.45f, 1f, 24); MeshKit.Box(dep, steel, new Vector3(x, (MONO_H - 2.9f + 5.6f) / 2, -1.2f), new Vector3(.4f, MONO_H - 2.9f - 5.6f + .4f, .4f));
-            }
-            var pump = new GameObject("Pumpstation").transform; pump.SetParent(dep, false); pump.localPosition = new Vector3(0, 0, 5.2f);
-            MeshKit.Box(pump, white, new Vector3(0, 1.2f, 0), new Vector3(3f, 2.4f, 2.2f)); MeshKit.Box(pump, acc, new Vector3(0, 2.5f, 0), new Vector3(3.2f, .25f, 2.4f));
-            MeshKit.Cyl(pump, steel, new Vector3(0, .6f, -1.6f), .35f, .35f, 1.2f, 12, new Vector3(90, 0, 0)); MeshKit.Cyl(pump, dark, new Vector3(0, .05f, -2.4f), .7f, .7f, .1f, 16);
-            endLamp = new Material(MeshKit.Glow(GameData.Hex("#ffbf4d"), 1.5f)); MeshKit.Ball(pump, endLamp, new Vector3(1.2f, 2.9f, 0), .3f); MeshKit.Ball(dep, endLamp, new Vector3(0, MONO_H - 1.9f, -4.4f), .3f);
-            foreach (var t in rigTrains) AnimateRigTrain(t);
+            bool rigCannons = sv.endl && sv.rigs.Count > 0; bool any = rigCannons || sv.outposts.Count > 0; if (!any || !LcKit.Has("Kanone/fangtrichter")) return;
+            /* Fangtrichter */
+            catcherPlan = CatcherPlan(); var cd = pd.PlanDir(catcherPlan); var cg = LcKit.Spawn("Kanone/fangtrichter", endRoot, Vector3.zero, 0, ps.P.col0, null, 1f);
+            if (!cg) return; catcher = cg.transform; catcher.position = pd.Surf(cd, 0); catcher.rotation = Quaternion.LookRotation(Tangent(catcherPlan, -catcherPlan.normalized), cd); hasCatcher = true;
+            catchTop = catcher.position + cd * 7.4f;
+            foreach (var t in cg.GetComponentsInChildren<Transform>())
+                if (t.name.StartsWith("Klappe_")) { var rad = Vector3.ProjectOnPlane(t.position - catcher.position, cd).normalized; flaps.Add((t, t.localRotation, Vector3.Cross(cd, rad).normalized)); }
+            /* Kanonen */
+            if (rigCannons) foreach (var r in sv.rigs) AddCannon(pd.cells[r.cell].c, r, null);
+            foreach (var o in sv.outposts) if (o.cell >= 0 && o.cell < pd.N) AddCannon(pd.cells[o.cell].c, null, o);
         }
 
-        void AnimateRigTrain(RigTrain t)
+        void AddCannon(Vector3 site, RigSave r, StSave o)
         {
-            if (!t.cab) return; float cyc = Game.TrainCycle(ps, t.r), u = Mathf.Repeat(t.r.trT / Mathf.Max(1, cyc), 1);
-            /* Takt: 0–.12 laden am Turm, .12–.45 zum Bahnhof, .45–.57 abkippen, .57–.9 zurück, .9–1 am Turm */
-            float f; bool full;
-            if (u < .12f) { f = 0; full = u > .06f; }
-            else if (u < .45f) { f = Mathf.SmoothStep(0, 1, (u - .12f) / .33f); full = true; }
-            else if (u < .57f) { f = 1; full = u < .51f; }
-            else if (u < .9f) { f = 1 - Mathf.SmoothStep(0, 1, (u - .57f) / .33f); full = false; }
-            else { f = 0; full = false; }
-            if (Game.Sum(t.r.buf) < 1 && u < .12f) full = false;
-            float m = Mathf.Lerp(1.8f, t.len - 1.8f, f); var dir = (t.b - t.a) / t.len; var p = t.a + dir * m; var d = pd.PlanDir(p);
-            float sway = Mathf.Sin(Time.time * 1.7f + t.r.cell) * (u > .12f && u < .9f ? 3f : 1f);
-            t.cab.position = pd.Surf(d, MONO_H - .2f); t.cab.rotation = Quaternion.LookRotation(Tangent(p, dir), d) * Quaternion.Euler(0, 0, sway);
-            if (t.load && t.load.activeSelf != full) t.load.SetActive(full);
+            if (!LcKit.Has("Kanone/erzkanone")) return;
+            /* neben dem Bohrturm/Außenlager, auf der Seite zur Basis */
+            var toBase = Vector3.ProjectOnPlane(catchTop.normalized - site.normalized, site).normalized; if (toBase.sqrMagnitude < .1f) toBase = Vector3.ProjectOnPlane(Vector3.up, site).normalized;
+            var side = Vector3.Cross(site, toBase).normalized; var pos = (site.normalized * pd.R + toBase * (o != null ? 6.5f : 4.2f) + side * 2.5f).normalized; var up = pos;
+            var g = LcKit.Spawn("Kanone/erzkanone", endRoot, Vector3.zero, 0, ps.P.col0, null, o != null ? 1.15f : 1f); if (!g) return;
+            g.transform.position = pd.Surf(up, 0); g.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(toBase, up).normalized, up);
+            var c = new Cannon { r = r, o = o, last = r != null ? r.trT : 0 };
+            foreach (var t in g.GetComponentsInChildren<Transform>()) { if (t.name == "Drehkranz") c.turret = t; else if (t.name == "Lauf") c.barrel = t; }
+            if (c.barrel)
+            {
+                var rend = c.barrel.GetComponentInChildren<Renderer>();
+                Vector3 BarrelDir() => rend ? (rend.bounds.center - c.barrel.position).normalized : c.barrel.forward;
+                var tgt = Vector3.ProjectOnPlane(catchTop - c.barrel.position, up).normalized;
+                for (int k = 0; k < 4; k++)
+                {
+                    var bd = BarrelDir(); var bh = Vector3.ProjectOnPlane(bd, up).normalized; if (bh.sqrMagnitude < 1e-4f) break;
+                    float yaw = Vector3.SignedAngle(bh, tgt, up); (c.turret ? c.turret : c.barrel).Rotate(up, yaw, Space.World);
+                    bd = BarrelDir(); bh = Vector3.ProjectOnPlane(bd, up).normalized; float elev = 90 - Vector3.Angle(bd, up); var ax = Vector3.Cross(bh, up).normalized;
+                    c.barrel.Rotate(ax, 42 - elev, Space.World);
+                }
+                c.dir = BarrelDir(); c.basePos = c.barrel.position; float len = rend ? (rend.bounds.center - c.barrel.position).magnitude * 2f : 5f; c.muzzle = c.barrel.position + c.dir * len;
+            }
+            else { c.dir = up; c.muzzle = g.transform.position + up * 4; }
+            cannons.Add(c);
         }
     }
 }

@@ -3088,5 +3088,15 @@
  "Sparziel": "Savings goal",
  "Bessere Fahrzeuge": "Better vehicles",
  "Freier Fahrzeugplatz": "Free vehicle slot",
- "Nächste Basisstufe": "Next base stage"
+ "Nächste Basisstufe": "Next base stage",
+ "Erzkanonen": "Ore cannons",
+ "Die Schwebebahn ist weg. Mit dem Fangtrichter bekommt jeder Bohrturm eine Erzkanone und schießt seine Ladung in leuchtenden Kapseln im hohen Bogen zur Basis. Der Trichter öffnet seine Klappen und leitet alles ins Rohstofflager.": "The monorail is gone. With the catcher funnel every drill rig gets an ore cannon and shoots its load in glowing capsules in a high arc to the base. The funnel opens its flaps and sends everything into raw storage.",
+ "Feste Bohrplätze": "Fixed drill sites",
+ "Bohrtürme stehen jetzt auf festen Bohrplätzen, alle im gleichen Abstand zur Basis. 6 Plätze sind offen, mit den Basisstufen 6 bis 8 kommen weitere dazu. Deine alten Bohrtürme sind mit Stufe und Inhalt auf die Bohrplätze umgezogen.": "Drill rigs now stand on fixed drill sites, all at the same distance from the base. 6 sites are open, base stages 6 to 8 add more. Your old rigs moved to the sites with their level and contents.",
+ "Außenlager brauchst du nicht mehr für Bohrtürme. Sie bleiben Abladestelle für deine Fahrzeuge und schießen ihre Ladung ebenfalls per Erzkanone zur Basis – der Zug ist weg.": "You no longer need outposts for drill rigs. They stay as unloading points for your vehicles and also shoot their load to the base by ore cannon – the train is gone.",
+ "Fangtrichter mit Erzkanonen": "Catcher funnel with ore cannons",
+ "Jeder Bohrturm bekommt eine Erzkanone und schießt seine Ladung in Kapseln zum Fangtrichter am Basisrand. Von dort läuft alles automatisch ins Rohstofflager – Fahrzeuge werden frei.": "Every drill rig gets an ore cannon and shoots its load in capsules to the catcher funnel at the edge of the base. From there everything flows into raw storage automatically – vehicles are freed up.",
+ "Fangtrichter steht – die Erzkanonen schießen jetzt die Rohstoffe aller Bohrtürme zur Basis": "Catcher funnel built – the ore cannons now shoot the resources of all drill rigs to the base",
+ "Bohrtürme nur auf den markierten Bohrplätzen – alle im gleichen Abstand zur Basis": "Drill rigs only on the marked drill sites – all at the same distance from the base",
+ "Mit dem Fangtrichter schießen Erzkanonen die Rohstoffe deiner Bohrtürme zur Basis – ganz automatisch, auch offline.": "With the catcher funnel, ore cannons shoot your drill rigs' resources to the base – fully automatic, even offline."
 }

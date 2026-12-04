@@ -6,18 +6,12 @@ namespace LunarCleanup.Core
 {
     public static partial class Game
     {
-        public const string NewsVersion = "1.0 (0.8)";
+        public const string NewsVersion = "1.0 (0.9)";
         public static readonly (string title, string text)[] News =
         {
-            ("Schwebebahn", "Statt Ringbahn: Jeder Bohrturm hat seine eigene Schwebebahn zum Bahnhof außerhalb der Basis, nichts kreuzt sich mehr. Eine Pipeline pumpt alles automatisch ins Rohstofflager, Fahrzeuge fahren unten durch."),
-            ("Bohrtürme verteilt", "Freie Bohrtürme brauchen jetzt Abstand zueinander und verteilen sich über den ganzen Planeten."),
-            ("Tipp-Knopf", "Rechts unten gibt es jetzt eine Glühbirne: Sie zeigt dir, was du als Nächstes tun könntest – nur wenn du willst."),
-            ("Flitzer kämpft mit", "Fahr mit dem Flitzer nah an einen Boss – sein Wasserwerfer spritzt automatisch mit."),
-            ("Boss-Belohnungen", "Nach dem ersten Sieg steht der Boss als Trophäe in deiner Basis, und der Planet verkauft dauerhaft 10 % teurer. Nach 3 verschiedenen Bossen gibt es die Trophäenjäger-Flotte."),
-            ("Weihnachten", "Im Dezember schneit es, die Basis leuchtet, und ab und zu landet ein Rentierschlitten mit einem Geschenk. 5 Geschenke = Weihnachts-Flotte."),
-            ("Frachter", "Frachter fliegen manchmal im Konvoi und werfen ab und zu eine Versorgungskiste ab."),
-            ("Basisstufen 6–8", "Drei neue Basisstufen mit mehr Fahrzeugplätzen und höheren Verkaufspreisen."),
-            ("Windräder", "Auf Planeten mit Atmosphäre kannst du Windräder für mehr Strom bauen."),
+            ("Erzkanonen", "Die Schwebebahn ist weg. Mit dem Fangtrichter bekommt jeder Bohrturm eine Erzkanone und schießt seine Ladung in leuchtenden Kapseln im hohen Bogen zur Basis. Der Trichter öffnet seine Klappen und leitet alles ins Rohstofflager."),
+            ("Feste Bohrplätze", "Bohrtürme stehen jetzt auf festen Bohrplätzen, alle im gleichen Abstand zur Basis. 6 Plätze sind offen, mit den Basisstufen 6 bis 8 kommen weitere dazu. Deine alten Bohrtürme sind mit Stufe und Inhalt auf die Bohrplätze umgezogen."),
+            ("Außenlager", "Außenlager brauchst du nicht mehr für Bohrtürme. Sie bleiben Abladestelle für deine Fahrzeuge und schießen ihre Ladung ebenfalls per Erzkanone zur Basis – der Zug ist weg."),
         };
         const string NewsKey = "LunarCleanup.NewsSeen";
         public static bool NewsUnread => PlayerPrefs.GetString(NewsKey, "") != NewsVersion;

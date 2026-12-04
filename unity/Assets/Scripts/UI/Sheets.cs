@@ -825,8 +825,8 @@ namespace LunarCleanup.UI
                 if (!Game.Hard)
                 {
                     var rr = r;
-                    if (!ps.sv.endl) h.Row("Endlager mit Schwebebahn", () => "Von jedem Bohrturm fährt eine eigene Schwebebahn zum Bahnhof außerhalb der Basis. Eine Pipeline pumpt alles automatisch ins Rohstofflager – Fahrzeuge fahren unten durch und werden frei.", () => Cr(Game.EndlagerCost(ps)), () => Game.S.credits >= Game.EndlagerCost(ps), () => Game.BuildEndlager(), true);
-                    else h.Note("", () => "Schwebebahn: alle " + Mathf.RoundToInt(Game.TrainCycle(ps, rr)) + " s bis zu " + Mathf.RoundToInt(Game.TrainLoad(rr)) + " · Endlager " + Mathf.RoundToInt(Game.EndSum(ps)) + " / " + Mathf.RoundToInt(Game.EndCap(ps)));
+                    if (!ps.sv.endl) h.Row("Fangtrichter mit Erzkanonen", () => "Jeder Bohrturm bekommt eine Erzkanone und schießt seine Ladung in Kapseln zum Fangtrichter am Basisrand. Von dort läuft alles automatisch ins Rohstofflager – Fahrzeuge werden frei.", () => Cr(Game.EndlagerCost(ps)), () => Game.S.credits >= Game.EndlagerCost(ps), () => Game.BuildEndlager(), true);
+                    else h.Note("", () => "Erzkanone: alle " + Mathf.RoundToInt(Game.TrainCycle(ps, rr)) + " s bis zu " + Mathf.RoundToInt(Game.TrainLoad(rr)) + " · Endlager " + Mathf.RoundToInt(Game.EndSum(ps)) + " / " + Mathf.RoundToInt(Game.EndCap(ps)));
                 }
                 h.Note((r.bag ? "Gräbt alle Rohstoffe des Planeten zu gleichen Teilen aus. " : "") + "Fördert " + GameData.Mats[m].name + " aus der Tiefe und sammelt es im eigenen Lager. Deine Fahrzeuge holen es ab, sobald sie nichts zu reinigen haben oder das Lager zu 70 % voll ist. Braucht Strom – auch nachts.");
                 h.Row("Status", () => Game.RigStatus(ps, r));
@@ -842,8 +842,8 @@ namespace LunarCleanup.UI
             }
             h.Section("Tiefenabbau");
             string w = Game.RigWhy(ps, cell);
-            h.Note(w != "" ? w + "." : "Tiefenvorkommen: " + Game.RichTxt(rich) + " (×" + Dec(rich, 2) + ") " + GameData.Mats[m].name + ". Ein Bohrturm fördert hier dauerhaft, deine Fahrzeuge holen die Ladung ab.");
-            if (w == "") h.Row("Bohrturm bauen", () => { int oc = Game.RigOutpost(ps, cell); return oc >= 0 ? "Am Außenlager: " + Game.RigsAt(ps, oc) + " von " + Game.RIG_PER_OUTPOST : "Frei: " + ps.sv.rigs.Count(x => Game.RigOutpost(ps, x.cell) < 0) + " von " + Game.RIG_FREE; }, () => Cr(Game.RigCost(ps)), () => Game.S.credits >= Game.RigCost(ps), () => { if (Game.BuildRig(cell)) h.OpenSheet("rig", cell.ToString()); });
+            h.Note(w != "" ? w + "." : "Tiefenvorkommen: " + Game.RichTxt(rich) + " (×" + Dec(rich, 2) + ") " + GameData.Mats[m].name + ". Ein Bohrturm fördert hier dauerhaft – mit dem Fangtrichter schießt eine Erzkanone die Ladung zur Basis.");
+            if (w == "") h.Row("Bohrturm bauen", () => "Bohrplätze belegt: " + ps.sv.rigs.Count + " von " + Game.RigMax(ps) + (Game.RigMax(ps) < Game.RigSites(ps.pid).Count ? " · weitere mit Basisstufe 6–8" : ""), () => Cr(Game.RigCost(ps)), () => Game.S.credits >= Game.RigCost(ps), () => { if (Game.BuildRig(cell)) h.OpenSheet("rig", cell.ToString()); });
         }
 
         static void Outpost(Hud h, int cell)
