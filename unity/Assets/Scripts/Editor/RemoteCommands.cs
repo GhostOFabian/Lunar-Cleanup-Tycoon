@@ -124,6 +124,9 @@ namespace LunarCleanup.EditorTools
                         if (c == "b34") { var cs = LunarCleanup.Core.Game.Cur; var sb = new System.Text.StringBuilder("ok b34 planet=" + cs.pid + " done=" + LunarCleanup.Core.Game.IsDone(cs.pid) + " terra=" + cs.sv.terra + " hp=" + cs.sv.terraHp.ToString("0.000") + " supOk=" + cs.sv.supOk + " up=" + LunarCleanup.Core.Game.UpkeepH(cs) + " rate=" + LunarCleanup.Core.Game.GoodRate(cs) + " ms=" + cs.sv.msLv + " flak=" + cs.sv.flakLv + " goods:"); foreach (var g in LunarCleanup.Core.Game.S.goods ?? new System.Collections.Generic.List<LunarCleanup.Core.FKV>()) sb.Append(" " + g.k + "=" + g.v.ToString("0.0")); Write(sb.ToString()); break; }
                         if (c.StartsWith("skin ")) { LunarCleanup.Core.Skins.Preview(c.Substring(5)); Write("ok " + c); break; } /* 03.12.: Skin-Vorschau */
                         if (c == "hudinfo") { var hs = Object.FindObjectsByType<LunarCleanup.UI.Hud>(FindObjectsSortMode.None); string o = "huds=" + hs.Length; foreach (var hh in hs) { var f = typeof(LunarCleanup.UI.Hud).GetField("driveBtn", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); var go = f.GetValue(hh) as GameObject; o += " en=" + hh.isActiveAndEnabled + " btn=" + (go ? go.activeSelf + "/" + go.activeInHierarchy + " " + go.transform.parent.name : "null"); } Write("ok " + o); break; }
+                        if (c.StartsWith("gvsize ")) { var a = c.Split(' '); Write("ok " + GvSize(int.Parse(a[1]), int.Parse(a[2]))); break; } /* 04.12.: App-Store-Bilder in fester Auflösung */
+                        if (c.StartsWith("setcr ")) { var a = c.Split(); LunarCleanup.Core.Game.S.credits = double.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture); if (a.Length > 2) LunarCleanup.Core.Game.S.lk = float.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture); Write("ok " + c); break; } /* 04.12.: Werte für App-Store-Bilder */
+                        if (c == "noxmas") { LunarCleanup.Core.Game.DevNoXmas = true; Write("ok noxmas"); break; }
                         if (c == "hidemenu") { Object.FindFirstObjectByType<LunarCleanup.UI.Hud>().HideMenu(); Write("ok hidemenu"); break; }
                         if (c == "lookboss") { var mm = LunarCleanup.Core.Game.Cur.sv.mon; if (mm != null) LunarCleanup.Gameplay.GameRoot.FocusReq = mm.d; Write("ok lookboss"); break; }
                         if (c == "spawnboss") { Write("ok " + LunarCleanup.Core.Game.DevMonster()); break; }
@@ -193,5 +196,25 @@ namespace LunarCleanup.EditorTools
             gv.Repaint(); return "ok gameview " + w + "x" + h + " #" + idx;
         }
         static void Write(string s) { try { File.WriteAllText(Out, System.DateTime.Now.ToString("HH:mm:ss") + " " + s); } catch { } }
+            /// <summary>04.12.: Game-Ansicht auf feste Auflösung stellen (für App-Store-Screenshots mit Oberfläche).</summary>
+        static string GvSize(int w, int h)
+        {
+            var asm = typeof(Editor).Assembly; var sizesT = asm.GetType("UnityEditor.GameViewSizes"); var single = typeof(ScriptableSingleton<>).MakeGenericType(sizesT);
+            var inst = single.GetProperty("instance").GetValue(null); var gt = sizesT.GetProperty("currentGroupType").GetValue(inst);
+            var group = sizesT.GetMethod("GetGroup").Invoke(inst, new[] { gt }); var gT = group.GetType();
+            int total = (int)gT.GetMethod("GetTotalCount").Invoke(group, null); int idx = -1;
+            for (int i = 0; i < total; i++) { var sz = gT.GetMethod("GetGameViewSize").Invoke(group, new object[] { i }); var szT = sz.GetType(); if ((int)szT.GetProperty("width").GetValue(sz) == w && (int)szT.GetProperty("height").GetValue(sz) == h && szT.GetProperty("sizeType").GetValue(sz).ToString() == "FixedResolution") { idx = i; break; } }
+            if (idx < 0)
+            {
+                var sizeT = asm.GetType("UnityEditor.GameViewSize"); var typeT = asm.GetType("UnityEditor.GameViewSizeType");
+                var ctor = sizeT.GetConstructor(new[] { typeT, typeof(int), typeof(int), typeof(string) });
+                var nsz = ctor.Invoke(new object[] { System.Enum.Parse(typeT, "FixedResolution"), w, h, "LC " + w + "x" + h });
+                gT.GetMethod("AddCustomSize").Invoke(group, new[] { nsz }); idx = (int)gT.GetMethod("GetTotalCount").Invoke(group, null) - 1;
+            }
+            var gvT = asm.GetType("UnityEditor.GameView"); var gv = EditorWindow.GetWindow(gvT);
+            var prop = gvT.GetProperty("selectedSizeIndex", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic); prop.SetValue(gv, idx);
+            var sm = gvT.GetMethod("SnapZoom", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic); gv.Repaint();
+            return "gvsize " + w + "x" + h + " idx " + idx;
+        }
     }
 }

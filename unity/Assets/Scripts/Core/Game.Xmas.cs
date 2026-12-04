@@ -9,8 +9,8 @@ namespace LunarCleanup.Core
 {
     public static partial class Game
     {
-        public static bool DevXmas; public const int XMAS_SKIN_AT = 5; public const float XMAS_EVERY = 240f;
-        public static bool Xmas => DevXmas || DateTime.Now.Month == 12;
+        public static bool DevXmas, DevNoXmas; /* 04.12.: App-Store-Bilder ohne Schnee */ public const int XMAS_SKIN_AT = 5; public const float XMAS_EVERY = 240f;
+        public static bool Xmas => !DevNoXmas && (DevXmas || DateTime.Now.Month == 12);
         public static event Action<Vector3> OnSleigh;
         public static string DevSleigh() { DevXmas = true; S.xmasT = XMAS_EVERY; return "Schlitten kommt"; }
         static void XmasStep(float dt)
