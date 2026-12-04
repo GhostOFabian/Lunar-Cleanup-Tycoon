@@ -412,3 +412,4 @@ Je eine Zeile: Entscheidung – Grund. Neue Einträge unten anfügen.
 - 04.12. (Fabian): Putzflitzer wird ab Basisstufe 3 für 2.500 Cr freigeschaltet (Upgrade `car`); alte Stände mit Fahrstrecke, Flitzer-Upgrades oder fertigem Planeten behalten ihn. Flitzer-Saugkraft hängt nicht mehr an Handgerät/Turbo/Talenten/Werkstatt (DRIVE_PF 3→5). Medaillen-Schritte und Erfolge × EarlyF (Stufe 1: 25 %, ab Stufe 5 bzw. nach dem ersten fertigen Planeten: 100 %).
 - 04.12.: Unity Engine Diagnostics/Analytics aus – die App erfasst keine Daten (App-Datenschutz: „Keine Daten erfasst“).
 - 04.12. (Fabian): China (Festland) aus der Verfügbarkeit genommen (Sicherheitsbewertung/KI-Erklärung/Spiele-Lizenz nicht machbar). Branch update-0.5 nach main übernommen.
+- 04.12. (Fabian): App wird nicht veröffentlicht. App Store Connect aufgeräumt; das Spiel gibt es nur noch als Privatversion (per Xcode aufs iPhone) und als Web-Version auf GitHub Pages – beide ohne Käufe, Shop kostenlos.
