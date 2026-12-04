@@ -36,6 +36,10 @@ Fabian sammelt hier Wünsche. **Erst umsetzen, wenn Fabian sagt: „jetzt das ne
 12. **Feste Bohrplätze im gleichen Abstand zur Basis** (04.12., 06:43): Bohrtürme und Erzbagger nur noch auf festen Bohrplätzen – alle auf einem Ring im gleichen Abstand zur Basis, gleichmäßig verteilt (z. B. 6, weitere mit höheren Basisstufen). Bestehende Bohrtürme an anderen Stellen ziehen beim Laden auf den nächsten freien Bohrplatz um (Stufe und Inhalt bleiben).
 13. **Außenlager** (04.12., 06:43): schalten keine Bohrplätze mehr frei; bleiben als Abladestelle für die Putzfahrzeuge weit draußen; ihr Zug fällt weg, sie schießen ihre Ladung ebenfalls per Erzkanone zur Basis. (Fabian hat „so einbauen“ gesagt – Variante „bleiben mit Erzkanone“.)
 
+## Für das nächste Update gesammelt
+14. **Fangtrichter stand auf der Landebahn** (04.12., 08:34, Screenshot Mond): `CatcherPlan` hält jetzt Abstand zur U-Landebahn und zur An-/Abflugschneise (40 m × 2·4 m, `PadClear`). Geprüft im Editor: Mond 57 m, Mars 25 m frei. **Erledigt, im Editor.**
+15. **Schnee als weiße Quadrate im Build** (gleicher Screenshot): Schnee nutzt jetzt den Partikel-Shader mit runder Textur (wie Meteore) statt Unlit + Textur. **Erledigt, im Editor rund; im Build noch zu prüfen.**
+
 ## Von früher noch offen
 
 - Fahrzeuge (Flotte, Flitzer, Drohnen) in Blender neu bauen: schöneres Aussehen, Federung, echte Ketten.

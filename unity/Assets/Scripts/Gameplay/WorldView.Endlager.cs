@@ -16,9 +16,17 @@ namespace LunarCleanup.Gameplay
         class OreShot { public Transform t; public Vector3 a, b, up; public float u, dur, h; }
         Transform endRoot, catcher; string endKey; Vector3 catchTop; readonly List<Cannon> cannons = new List<Cannon>(); readonly List<OreShot> oreShots = new List<OreShot>();
         readonly List<(Transform t, Quaternion rest, Vector3 axis)> flaps = new List<(Transform, Quaternion, Vector3)>(); float flapOpen, flapT;
-        Vector2 catcherPlan; bool hasCatcher;
+        Vector2 catcherPlan; bool hasCatcher; public static Vector3 DevCatchDir; public static string DevCatchInfo = "-";
 
         /// <summary>Platz des Fangtrichters (Plan): am Basisrand, wo am meisten Platz ist. Auch die Trophäe weicht ihm aus.</summary>
+        float PadClear(Vector2 p)
+        {
+            var P = ps.plan; var c = (Vector2)P.pad; float H = P.padH + .5f; var u = Game.RunwayDir(P, ps.pid, pd, true); var side = new Vector2(-u.y, u.x);
+            float Box(Vector2 q, float hx, float hy) { var a = new Vector2(Mathf.Max(0, Mathf.Abs(q.x) - hx), Mathf.Max(0, Mathf.Abs(q.y) - hy)); return a.magnitude; }
+            var d = p - c; float sq = Box(d, H, H);
+            float along = Vector2.Dot(d, u) - H - 20f, across = Vector2.Dot(d, side); float lane = Box(new Vector2(along, across), 20f, 4f);
+            return Mathf.Min(sq, lane);
+        }
         Vector2 CatcherPlan()
         {
             float rb = BaseRadius() + 6.5f; Vector2 best = Vector2.right * rb; float bs = -1;
@@ -27,6 +35,8 @@ namespace LunarCleanup.Gameplay
                 float a = i / 48f * Mathf.PI * 2; var p = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rb; float md = float.MaxValue;
                 foreach (var kv in ps.lay.pos) { float fp = GameData.Bld.ContainsKey(kv.Key) ? GameData.Bld[kv.Key].fp : 2; md = Mathf.Min(md, (kv.Value - p).magnitude - fp); }
                 foreach (int c in Game.RigSites(ps.pid)) { var q = (Vector2)pd.PlanLocal(pd.cells[c].c); if (q.magnitude < 1e3f) md = Mathf.Min(md, (q - p).magnitude - 6); }
+                /* 04.12. (Fabian: Trichter stand in der Landebahn): Abstand zur U-Bahn und zur An-/Abflugschneise (40 m lang, 4 m zu jeder Seite) */
+                if (ps.plan != null && ps.plan.hasPad) md = Mathf.Min(md, PadClear(p) - 5.5f);
                 if (md > bs) { bs = md; best = p; }
             }
             return best;
@@ -95,7 +105,7 @@ namespace LunarCleanup.Gameplay
             /* Fangtrichter */
             catcherPlan = CatcherPlan(); var cd = pd.PlanDir(catcherPlan); var cg = LcKit.Spawn("Kanone/fangtrichter", endRoot, Vector3.zero, 0, ps.P.col0, null, 1f);
             if (!cg) return; catcher = cg.transform; catcher.position = pd.Surf(cd, 0); catcher.rotation = Quaternion.LookRotation(Tangent(catcherPlan, -catcherPlan.normalized), cd); hasCatcher = true;
-            catchTop = catcher.position + cd * 7.4f;
+            catchTop = catcher.position + cd * 7.4f; DevCatchDir = cd; DevCatchInfo = ps.pid + " Abstand Landebahn/Schneise " + (ps.plan != null && ps.plan.hasPad ? PadClear(catcherPlan).ToString("0.0") : "-") + " m";
             foreach (var t in cg.GetComponentsInChildren<Transform>())
                 if (t.name.StartsWith("Klappe_")) { var rad = Vector3.ProjectOnPlane(t.position - catcher.position, cd).normalized; flaps.Add((t, t.localRotation, Vector3.Cross(cd, rad).normalized)); }
             /* Kanonen */

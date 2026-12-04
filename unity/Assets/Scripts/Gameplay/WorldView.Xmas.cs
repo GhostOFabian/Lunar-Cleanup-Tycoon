@@ -68,7 +68,7 @@ namespace LunarCleanup.Gameplay
             var main = ps0.main; main.startLifetime = 6; main.startSpeed = 0; main.startSize = new ParticleSystem.MinMaxCurve(.08f, .2f); main.maxParticles = 1500; main.simulationSpace = ParticleSystemSimulationSpace.World; main.startColor = new Color(1, 1, 1, .9f);
             var em = ps0.emission; em.rateOverTime = 220; var sh = ps0.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(40, 40, 2);
             var vel = ps0.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.Local; vel.x = new ParticleSystem.MinMaxCurve(-.5f, .5f); vel.y = new ParticleSystem.MinMaxCurve(-1.6f, -.9f); vel.z = new ParticleSystem.MinMaxCurve(-.3f, .3f);
-            var r = go.GetComponent<ParticleSystemRenderer>(); r.material = MeshKit.Unlit(Color.white, true); r.material.mainTexture = MeshKit.GlowTex(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.material = Glow(Color.white, .9f); /* 04.12. (Fabian: Schnee als Quadrate im Build): Partikel-Shader mit runder Textur wie Meteore */ r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ps0.Play(); return ps0;
         }
 
