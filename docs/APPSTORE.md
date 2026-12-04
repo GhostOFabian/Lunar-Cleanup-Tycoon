@@ -1,6 +1,7 @@
 # 04.12.2026 15:30 – Stand Prüfung
 - Erledigt: Build 0.10 an Version 1.0 gehängt; Game Center auf der Version an; Screenshots hochgeladen (iPhone 6,1" `APP_IPHONE_61` 1206×2622 und iPad 13" `APP_IPAD_PRO_3GEN_129` 2064×2752, je 5: Basis, Boss, Fahren, Fangtrichter, Planet; Vorschau `docs/bilder/appstore_screenshots_iphone.jpg`). Erzeugt im Editor mit `gvsize`, `setcr`, `noxmas`, `shot`; Upload über `AscUpload` (Temp/asc_ops.json).
-- Offen (Fabian): Telefonnummer für Prüfungs-Kontakt (Name + E-Mail vorbereitet, Apple verlangt Telefon), Inhaltsrechte, App-Datenschutz, Preis.
+- 15:52 mit Fabian erledigt: Prüfungs-Kontakt inkl. Telefon, „Anmeldung erforderlich“ aus; Inhaltsrechte = nutzt Drittinhalte mit Rechten (Schriften OFL); App-Datenschutz „Keine Daten erfasst“ veröffentlicht (Unity Engine Diagnostics dafür aus, ab nächstem Build); Preis kostenlos, Basis Deutschland, 175 Länder; Mac-Verfügbarkeit aus (ungetestet).
+- Offen: neuen Build (Diagnose aus) an Version 1.0 hängen, dann „Zur Prüfung hinzufügen“ – nur mit Fabians OK.
 
 # 04.12.2026 – Zur Prüfung freigeben: was fehlt (Meldung aus App Store Connect)
 Fabian: „später alle diese Sachen vorbereiten“. Aufteilung:
