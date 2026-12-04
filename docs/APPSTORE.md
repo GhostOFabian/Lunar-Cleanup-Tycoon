@@ -1,3 +1,16 @@
+# 04.12.2026 – Zur Prüfung freigeben: was fehlt (Meldung aus App Store Connect)
+Fabian: „später alle diese Sachen vorbereiten“. Aufteilung:
+- **Claude macht (braucht ASC-Anmeldung):**
+  - Screenshots iPhone mit Dynamic Island (mittleres Display, 1206×2622 bzw. 1179×2556) und iPad 13 Zoll (2064×2752), aus Unity gerendert (`rshot` in passender Größe), 5–6 Motive: Basis, Selbstfahren, Boss, Planetenkarte, Erzkanone, Weihnachten.
+  - Häkchen „Game Center“ auf der Versionsseite setzen (App nutzt Erfolge, Bestenlisten, GKSavedGame).
+  - Kontaktinformationen für die Prüfung mit Name + fabiwalm@gmail.com vorausfüllen.
+  - Vorschlag für „App-Datenschutz“ aus dem Code: keine eigene Datenerfassung, kein Tracking, keine Werbung; Käufe/Game Center/iCloud laufen über Apple.
+- **Fabian entscheidet/trägt ein:**
+  - Telefonnummer für die Prüfungs-Kontaktinfos (nur Apple sieht sie).
+  - Inhaltsrechte (App-Informationen) – Erklärung, dass er die Rechte an allen Inhalten hat (alles prozedural/selbst gebaut, Schriften frei).
+  - Datenschutz-Angaben bestätigen und veröffentlichen.
+  - Preis: kostenlos (mit In-App-Käufen) – bestätigen.
+
 # Stand 02.12.2026 – Weg zu TestFlight
 
 - Apple Developer Program bezahlt (Auftragsbestätigung da), Freischaltung läuft (bis 48 h). Xcode-Account eingetragen.
