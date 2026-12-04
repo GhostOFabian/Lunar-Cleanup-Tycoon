@@ -5,7 +5,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR && !LC_PRIVAT
 using System.Runtime.InteropServices;
 #endif
 
@@ -13,7 +13,7 @@ namespace LunarCleanup.Core
 {
     public static class Store
     {
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR && !LC_PRIVAT
         [DllImport("__Internal")] static extern void LC_StoreInit(string idsCsv);
         [DllImport("__Internal")] static extern bool LC_StoreCanPay();
         [DllImport("__Internal")] static extern bool LC_StoreBuy(string pid);
@@ -36,7 +36,7 @@ namespace LunarCleanup.Core
         {
             if (!Native) return; AppleBridge.Ensure();
             var ids = new List<string>(); foreach (var o in Platform.Offers) ids.Add(Prefix + o.id);
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR && !LC_PRIVAT
             LC_StoreInit(string.Join(",", ids));
 #endif
         }
@@ -50,10 +50,17 @@ namespace LunarCleanup.Core
             }
             Ready = true;
         }
+        /// <summary>04.12. (Fabian: App nicht veröffentlichen): Privatversion ohne App Store – alles im Shop ist kostenlos.</summary>
+#if LC_PRIVAT
+        public const bool Privat = true;
+#else
+        public const bool Privat = false;
+#endif
         public static void Buy(ShopOffer o, Action<bool> done)
         {
+            if (Privat) { Platform.Grant(o.id); Game.Toast(o.name + " freigeschaltet (Privatversion)", "good"); Game.Save(); done?.Invoke(true); return; }
             if (!Native || !Ready || !o.live) { done?.Invoke(false); Game.Toast(Native ? "Der App Store ist gerade nicht erreichbar – versuch es gleich noch einmal" : "Käufe gibt es nur in der App", "bad"); return; }
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR && !LC_PRIVAT
             if (!LC_StoreCanPay()) { done?.Invoke(false); Game.Toast("Käufe sind auf diesem Gerät gesperrt (Bildschirmzeit)", "bad"); return; }
             if (Busy) return; Busy = true; pendingCb = done; pendingId = o.id;
             if (!LC_StoreBuy(Prefix + o.id)) { Busy = false; pendingCb = null; done?.Invoke(false); }
@@ -62,7 +69,7 @@ namespace LunarCleanup.Core
         public static void Restore()
         {
             if (!Native) return; Game.Toast("Käufe werden wiederhergestellt …", "");
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR && !LC_PRIVAT
             LC_StoreRestore();
 #endif
         }
@@ -77,7 +84,7 @@ namespace LunarCleanup.Core
                 else Platform.Grant(pid);
                 if (!restored && pid != "coffee" && pid != "supporter") Game.Toast(o.name + " gekauft – danke!", "good");
             }
-#if UNITY_IOS && !UNITY_EDITOR
+#if UNITY_IOS && !UNITY_EDITOR && !LC_PRIVAT
             LC_StoreFinish(tid); /* erst nach dem Vergeben abschließen – sonst ginge ein Kauf bei einem Absturz verloren */
 #endif
             if (pendingId == pid) { Busy = false; var cb = pendingCb; pendingCb = null; pendingId = null; cb?.Invoke(true); }

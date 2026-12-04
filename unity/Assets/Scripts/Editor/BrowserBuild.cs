@@ -34,6 +34,7 @@ namespace LunarCleanup.EditorTools
             PlayerSettings.WebGL.maximumMemorySize = 4096; /* Fabian 02.11.: „OOM“ beim Riesenmeteor mit voll ausgebauten Planeten – 2 GB reichten nicht */
             PlayerSettings.defaultWebScreenWidth = 540; PlayerSettings.defaultWebScreenHeight = 960;
             PlayerSettings.runInBackground = true;
+            { var web = UnityEditor.Build.NamedBuildTarget.WebGL; var dl = new System.Collections.Generic.List<string>(PlayerSettings.GetScriptingDefineSymbols(web).Split(';')); dl.RemoveAll(d => d == ""); if (!dl.Contains("LC_PRIVAT")) dl.Add("LC_PRIVAT"); PlayerSettings.SetScriptingDefineSymbols(web, string.Join(";", dl)); } /* 04.12.: keine Veröffentlichung – Shop überall kostenlos */
             PlayerSettings.stripEngineCode = false; // sonst fehlen z. B. Collider-Klassen (Meldung „SphereCollider doesn't exist“)
             // Ein Paket im Projekt benutzt embind (Fehler "undefined symbol _embind_register_class") – Bibliothek beim Linken mitnehmen
             PlayerSettings.WebGL.emscriptenArgs = "-lembind -sERROR_ON_UNDEFINED_SYMBOLS=0"; // KI-Paket (nur Editor) bringt embind-Code mit, den das Spiel nicht benutzt

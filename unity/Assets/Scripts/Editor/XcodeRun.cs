@@ -40,6 +40,21 @@ namespace LunarCleanup.EditorTools
             }
             if (n > 0) { File.WriteAllLines(f, o); UnityEngine.Debug.Log("Lunar Cleanup: " + n + " doppelte Xcode-Schritte entfernt"); }
         }
+        /// <summary>04.12. (Fabian: ohne TestFlight): Release bauen und per devicectl auf das per Kabel/WLAN verbundene iPhone installieren.</summary>
+        [MenuItem("Lunar Cleanup/Xcode: privat aufs angeschlossene iPhone")]
+        public static void PrivateInstall()
+        {
+            DedupePhases(); string team = PlayerSettings.iOS.appleDeveloperTeamID; string dd = Path.GetFullPath("Builds/DerivedPrivat");
+            string app = Path.Combine(dd, "Build/Products/Release-iphoneos/LunarCleanupTycoon.app"), sh = Path.GetFullPath("Temp/lc_install.sh");
+            File.WriteAllText(sh, "#!/bin/sh\n" +
+                "xcrun devicectl list devices -j /tmp/lc_dev.json >/dev/null 2>&1\n" +
+                "ID=$(/usr/bin/python3 - <<'PY'\nimport json\nd=json.load(open('/tmp/lc_dev.json'))['result']['devices']\nd=[x for x in d if x.get('hardwareProperties',{}).get('platform')=='iOS']\nprint(d[0]['identifier'] if d else '')\nPY\n)\n" +
+                "echo \"Geraet: $ID\"\n" +
+                "if [ -z \"$ID\" ]; then echo 'Kein iPhone gefunden – per Kabel anschliessen und entsperren'; exit 3; fi\n" +
+                "xcrun devicectl device install app --device \"$ID\" \"" + app + "\"\n");
+            Run("-project \"" + Proj + "\" -scheme Unity-iPhone -configuration Release -destination generic/platform=iOS -derivedDataPath \"" + dd + "\" build -allowProvisioningUpdates -allowProvisioningDeviceRegistration ENABLE_USER_SCRIPT_SANDBOXING=NO ENABLE_MODULE_VERIFIER=NO" + (team != "" ? " DEVELOPMENT_TEAM=" + team : ""),
+                "@sh " + sh);
+        }
         [MenuItem("Lunar Cleanup/Xcode: nur hochladen (vorhandenes Archiv)")]
         public static void UploadOnly()
         {
@@ -60,7 +75,7 @@ namespace LunarCleanup.EditorTools
         }
         static int Exec(string args, string log, string cwd)
         {
-            var psi = new ProcessStartInfo("/usr/bin/xcodebuild", args) { WorkingDirectory = cwd, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            var psi = args.StartsWith("@sh ") ? new ProcessStartInfo("/bin/sh", "\"" + args.Substring(4) + "\"") : new ProcessStartInfo("/usr/bin/xcodebuild", args); psi.WorkingDirectory = cwd; psi.UseShellExecute = false; psi.RedirectStandardOutput = true; psi.RedirectStandardError = true; psi.CreateNoWindow = true;
             using (var p = new Process { StartInfo = psi })
             using (var w = new StreamWriter(log, true) { AutoFlush = true })
             {

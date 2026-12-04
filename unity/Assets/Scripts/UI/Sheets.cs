@@ -1052,8 +1052,8 @@ namespace LunarCleanup.UI
                 /* 02.12.: „Mit Apple anmelden“ ausgeblendet – nur Game Center */
             }
             } if (stab == 4) {
-            h.Section(Store.Native ? "Shop" : "Shop (Vorschau)");
-            if (!Store.Native) h.Note("Vorschau: Kaufen kannst du nur in der App auf iPhone und iPad.");
+            h.Section(Store.Privat ? "Shop (Privatversion)" : Store.Native ? "Shop" : "Shop (Vorschau)");
+            if (Store.Privat) h.Note("Privatversion: alles im Shop ist kostenlos – einfach antippen."); else if (!Store.Native) h.Note("Vorschau: Kaufen kannst du nur in der App auf iPhone und iPad.");
             h.Note("Keine Werbung – nie. Kein Kauf ist nötig, um alles zu schaffen. Käufe gelten auf diesem Gerät für beide Spielstände (normal und Hard Mode).");
             if (Platform.Supporter) h.Note(Raw + "<color=#e3b341><b>Unterstützer</b></color> – danke, dass du Lunar Cleanup möglich machst!");
             if (Platform.Coffees > 0) h.Note("Kaffee spendiert: " + Platform.Coffees + "× – danke!");
@@ -1065,11 +1065,11 @@ namespace LunarCleanup.UI
             {
                 var kk = sk; var off = Platform.Offers.FirstOrDefault(x => x.id == kk.id);
                 h.Row(kk.name, () => kk.desc + (Skins.Owned(kk.id) ? "" : Skins.Exclusive(kk.id) ? (kk.id == "skin_xmas" ? " · Geschenke: " + Game.S.gifts + " / " + Game.XMAS_SKIN_AT : kk.id == "skin_boss" ? " · besiegte Bosse: " + Game.BossesBeaten() + " / " + Game.BOSS_SKIN_AT : " · nur im Gründer-Paket (unten im Shop)") : " · " + (off?.price ?? "") + " – im Shop unten kaufen"),
-                    () => Skins.Owned(kk.id) ? (Skins.Equipped == kk.id ? "Aktiv" : "Anlegen") : "Vorschau",
+                    () => Skins.Owned(kk.id) ? (Skins.Equipped == kk.id ? "Aktiv" : "Anlegen") : Store.Privat && !Skins.Exclusive(kk.id) ? "Kostenlos" : "Vorschau",
                     () => !(Skins.Owned(kk.id) && Skins.Equipped == kk.id),
-                    () => { if (Skins.Owned(kk.id)) Skins.Equip(kk.id); else { Skins.Preview(kk.id); h.CloseSheet(); Game.CarPose(Game.Cur, out var cd, out _); LunarCleanup.Gameplay.GameRoot.FocusReq = cd; LunarCleanup.Gameplay.GameRoot.ZoomReq = 30; } }, false); /* Kamera fährt zum Flitzer */
+                    () => { if (Skins.Owned(kk.id)) Skins.Equip(kk.id); else if (Store.Privat && !Skins.Exclusive(kk.id)) { Platform.Grant(kk.id); Skins.Equip(kk.id); Game.Save(); } else { Skins.Preview(kk.id); h.CloseSheet(); Game.CarPose(Game.Cur, out var cd, out _); LunarCleanup.Gameplay.GameRoot.FocusReq = cd; LunarCleanup.Gameplay.GameRoot.ZoomReq = 30; } }, false); /* Kamera fährt zum Flitzer */
             }
-            int lastTier = -1; foreach (var o in Platform.Offers) { if (!o.Visible || (Store.Native && !o.live)) continue; /* 03.12.: im echten Store nur Produkte, die Apple geliefert hat – keine toten Knöpfe */ if (o.tier != lastTier) { lastTier = o.tier; h.Section("Preisstufe " + o.tier + " · " + Platform.TierPrice[o.tier]); } var oo = o; h.Row(o.name, () => oo.Desc, () => !oo.consumable && Platform.Owned(oo.id) ? "Gekauft" : oo.price, () => oo.consumable || !Platform.Owned(oo.id), () => Platform.Buy(oo, null), true); }
+            int lastTier = -1; foreach (var o in Platform.Offers) { if (!o.Visible || (Store.Native && !o.live)) continue; /* 03.12.: im echten Store nur Produkte, die Apple geliefert hat – keine toten Knöpfe */ if (o.tier != lastTier) { lastTier = o.tier; h.Section("Preisstufe " + o.tier + " · " + Platform.TierPrice[o.tier]); } var oo = o; h.Row(o.name, () => oo.Desc, () => !oo.consumable && Platform.Owned(oo.id) ? "Gekauft" : Store.Privat ? "Kostenlos" : oo.price, () => oo.consumable || !Platform.Owned(oo.id), () => Platform.Buy(oo, null), true); }
             if (Store.Native) h.Row("Käufe wiederherstellen", () => "Holt dauerhafte Käufe zurück, z. B. auf einem neuen Gerät", () => "Wiederherstellen", () => true, () => Store.Restore(), false);
             } if (stab == 0) {
             h.Section("Über");

@@ -23,6 +23,8 @@ namespace LunarCleanup.EditorTools
         public static void BuildAndRun() => Run(true, true);
         [MenuItem("Lunar Cleanup/iPhone-Version nur bauen (Xcode-Projekt)")]
         public static void BuildOnly() => Run(false, true);
+        [MenuItem("Lunar Cleanup/iPhone privat: bauen (ohne Testmodus)")]
+        public static void BuildPrivate() => Run(false, false); /* danach „Xcode: privat aufs angeschlossene iPhone“ */
         [MenuItem("Lunar Cleanup/iPhone-Version für TestFlight bauen (ohne Testmodus)")]
         public static void BuildRelease() => Run(false, false);
         [MenuItem("Lunar Cleanup/iPhone-Version für den Simulator bauen (Mac)")]
@@ -113,8 +115,8 @@ namespace LunarCleanup.EditorTools
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
             PlayerSettings.iOS.appInBackgroundBehavior = iOSAppInBackgroundBehavior.Suspend;
 
-            // Fabian 02.12.: Game Center + Spielstand im Konto (iCloud) sind an – Define LC_STORE
-            var defs = PlayerSettings.GetScriptingDefineSymbols(ios); if (!defs.Split(';').Contains("LC_STORE")) PlayerSettings.SetScriptingDefineSymbols(ios, (defs.Length > 0 ? defs + ";" : "") + "LC_STORE");
+            // Fabian 04.12.: App wird nicht veröffentlicht – Privatversion: ohne Game Center/iCloud (LC_STORE aus), Shop kostenlos (LC_PRIVAT)
+            { var dl = PlayerSettings.GetScriptingDefineSymbols(ios).Split(';').Where(d => d != "" && d != "LC_STORE").ToList(); if (!dl.Contains("LC_PRIVAT")) dl.Add("LC_PRIVAT"); PlayerSettings.SetScriptingDefineSymbols(ios, string.Join(";", dl)); }
 
             // Signieren: automatisch über das Team aus Xcode
             var team = EditorPrefs.GetString(TeamKey, "RULPUY392S");
